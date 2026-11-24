@@ -1,0 +1,81 @@
+// Tipos estrictos del catálogo: toda la UI lee de aquí, así añadir un proyecto solo toca projects.ts
+export type LocaleCode = 'en' | 'es'
+
+export interface LocalizedText {
+  readonly en: string
+  readonly es: string
+}
+
+export type Deployment = 'PRODUCTION' | 'DEMO' | 'IN_DEVELOPMENT'
+export type RepoVisibility = 'PUBLIC' | 'PRIVATE'
+export type ProjectCategory = 'FULL_STACK' | 'BACKEND' | 'FRONTEND'
+export type ProjectBadge =
+  'PRODUCTION' | 'PRIVATE_REPO' | 'OPEN_SOURCE' | 'CLIENT' | 'BACKEND_API' | 'SPA'
+
+export interface ArchitecturalDecision {
+  readonly title: LocalizedText
+  readonly description: LocalizedText
+}
+
+// Dimensiones explícitas para evitar CLS
+export interface ImageAsset {
+  readonly src: string
+  readonly width: number
+  readonly height: number
+}
+
+// Unión discriminada: cada tipo de media solo admite los campos que le corresponden
+export type ProjectMedia =
+  | {
+      readonly kind: 'video'
+      readonly src?: string
+      readonly srcWebm?: string
+      readonly poster?: ImageAsset
+      readonly alt: LocalizedText
+    }
+  | {
+      readonly kind: 'diagram'
+      readonly diagram: 'gearflow-state-machine'
+      readonly alt: LocalizedText
+    }
+  | {
+      readonly kind: 'image'
+      readonly image?: ImageAsset
+      readonly alt: LocalizedText
+    }
+
+export interface ProjectLinks {
+  readonly live?: string
+  readonly swagger?: string
+  readonly github?: string
+}
+
+export interface PortfolioProject {
+  readonly slug: string
+  readonly title: string
+  readonly crossedIndex: number
+  readonly year: string
+  readonly role: LocalizedText
+  readonly deployment: Deployment
+  readonly repo: RepoVisibility
+  readonly category: ProjectCategory
+  readonly badges: readonly ProjectBadge[]
+  readonly summary: LocalizedText
+  readonly context: LocalizedText
+  readonly decisions: readonly ArchitecturalDecision[]
+  readonly challenges: readonly LocalizedText[]
+  readonly stack: readonly string[]
+  readonly links: ProjectLinks
+  readonly media: ProjectMedia
+}
+
+export interface SiteConfig {
+  readonly url: string
+  readonly email: string
+  readonly github: string
+  readonly linkedin: string
+  readonly sourceRepo: string
+  readonly location: LocalizedText
+  // null mientras el PDF no exista: la UI oculta o deshabilita la descarga
+  readonly cv: Readonly<Record<LocaleCode, string | null>>
+}

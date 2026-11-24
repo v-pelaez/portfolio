@@ -1,0 +1,5 @@
+# TODO(deploy): sustituir https://example.com por la URL pública (misma que site.url en app/config/site.ts)
+User-agent: *
+Allow: /
+
+Sitemap: https://example.com/sitemap.xml

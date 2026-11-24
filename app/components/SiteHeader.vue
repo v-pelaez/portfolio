@@ -1,0 +1,91 @@
+<script setup lang="ts">
+const localePath = useLocalePath()
+const route = useRoute()
+const { open, ariaExpanded, toggle, close, onKeydown } = useMenu()
+const menuButton = ref<HTMLButtonElement | null>(null)
+
+const links = computed(() => {
+  const home = localePath('/')
+  return [
+    { key: 'work', href: `${home}#work` },
+    { key: 'about', href: `${home}#about` },
+    { key: 'contact', href: `${home}#contact` },
+  ]
+})
+
+// Por qué: Esc cierra el menú y devuelve el foco al botón para no perder la posición del teclado
+function handleKeydown(event: KeyboardEvent) {
+  if (onKeydown(event)) menuButton.value?.focus()
+}
+
+onMounted(() => document.addEventListener('keydown', handleKeydown))
+onBeforeUnmount(() => document.removeEventListener('keydown', handleKeydown))
+
+// El menú se cierra al navegar (cambio de ruta o de hash)
+watch(() => route.fullPath, close)
+
+const navLink =
+  'focus-ring inline-flex min-h-11 items-center font-display text-[13px] font-bold tracking-[0.14em] uppercase'
+</script>
+
+<template>
+  <header class="relative z-30 flex min-h-18 items-center justify-between gap-4 px-4 py-2 sm:px-8 lg:px-12">
+    <NuxtLink
+      :to="localePath('/')"
+      :aria-label="$t('nav.home')"
+      class="focus-ring inline-flex min-h-11 items-center font-serif text-[34px] leading-none font-light text-fg italic"
+      style="font-variation-settings: 'WONK' 1, 'opsz' 144"
+    >
+      vp<span class="text-hot">.</span>
+    </NuxtLink>
+
+    <nav :aria-label="$t('nav.label')" class="hidden items-center gap-8 lg:flex">
+      <a
+        v-for="link in links"
+        :key="link.key"
+        :href="link.href"
+        :class="navLink"
+        class="hover:underline hover:decoration-2 hover:underline-offset-[0.4em]"
+        >{{ $t(`nav.${link.key}`) }}</a
+      >
+      <span class="inline-flex items-center gap-[18px]">
+        <LanguageSwitcher />
+        <ThemeToggle />
+      </span>
+    </nav>
+
+    <button
+      ref="menuButton"
+      type="button"
+      class="focus-ring inline-flex min-h-11 items-center gap-2.5 px-1 font-display text-[13px] font-extrabold tracking-[0.14em] uppercase lg:hidden"
+      :aria-expanded="ariaExpanded"
+      aria-controls="mobile-menu"
+      @click="toggle"
+    >
+      <span aria-hidden="true" class="text-lg tracking-[-0.1em] text-hot">|||</span>
+      {{ open ? $t('nav.close') : $t('nav.menu') }}
+    </button>
+
+    <div
+      v-show="open"
+      id="mobile-menu"
+      class="absolute inset-x-4 top-[calc(100%-4px)] bg-field px-[22px] pt-2 pb-[18px] text-field-fg shadow-2xl sm:inset-x-8 lg:hidden [&_:focus-visible]:outline-field-fg"
+    >
+      <nav :aria-label="$t('nav.label')" class="grid">
+        <a
+          v-for="link in links"
+          :key="link.key"
+          :href="link.href"
+          :class="navLink"
+          class="min-h-14! border-b border-field-fg/30 text-[26px]! font-extrabold tracking-[-0.01em]!"
+          @click="close"
+          >{{ $t(`nav.${link.key}`) }}</a
+        >
+      </nav>
+      <div class="mt-2 flex w-full items-center justify-between">
+        <LanguageSwitcher on-field />
+        <ThemeToggle />
+      </div>
+    </div>
+  </header>
+</template>

@@ -1,0 +1,49 @@
+/* Tokens Gruvbox: único sitio con colores literales. Dark por defecto en :root.
+   Contraste AA auditado (ticket PF-23, sin cambios de token: todo pasó). Ratios sobre --bg:
+   dark: fg 14.45, muted 7.53, display 6.95, hot/acid/focus 12.78; light: fg/display/focus 14.45, muted 5.74,
+   hot 3.86 (solo texto >= 24px o decorativo), acid 2.23 (nunca texto, solo relleno/decoración).
+   --field-fg sobre --field: 6.27 en ambos temas. */
+:root {
+  --bg: #1d2021;
+  --fg: #fbf1c7;
+  --muted: #bdae93;
+  --line: rgb(251 241 199 / 18%);
+  --display: #ff8a1a;
+  --hot: #2bffd5;
+  --field: #ff7a00;
+  --field-fg: #1d2021;
+  --acid: #2bffd5;
+  --focus: #2bffd5;
+  color-scheme: dark;
+}
+
+html.light {
+  --bg: #fbf1c7;
+  --fg: #1d2021;
+  --muted: #665c54;
+  --line: rgb(29 32 33 / 20%);
+  --display: #1d2021;
+  --hot: #e03a1e;
+  --field: #ff7a00;
+  --field-fg: #1d2021;
+  --acid: #00b894;
+  --focus: #1d2021;
+  color-scheme: light;
+}
+
+/* Sin JS no hay clase en <html>: se respeta el esquema del sistema (dark si no hay preferencia) */
+@media (prefers-color-scheme: light) {
+  :root:not(.dark) {
+    --bg: #fbf1c7;
+    --fg: #1d2021;
+    --muted: #665c54;
+    --line: rgb(29 32 33 / 20%);
+    --display: #1d2021;
+    --hot: #e03a1e;
+    --field: #ff7a00;
+    --field-fg: #1d2021;
+    --acid: #00b894;
+    --focus: #1d2021;
+    color-scheme: light;
+  }
+}
