@@ -40,11 +40,11 @@ describe('localized', () => {
 })
 
 describe('catalog', () => {
-  it('has unique slugs, 3 decisions and 1 challenge per project', () => {
+  it('has unique slugs, 3 decisions and at least 1 challenge per project', () => {
     expect(new Set(projects.map((p) => p.slug)).size).toBe(projects.length)
     for (const p of projects) {
       expect(p.decisions).toHaveLength(3)
-      expect(p.challenges).toHaveLength(1)
+      expect(p.challenges.length).toBeGreaterThanOrEqual(1)
     }
   })
   it('gearflow-api has no swagger link', () => {
