@@ -3,7 +3,7 @@ import { renderToString } from 'vue/server-renderer'
 import { describe, expect, it } from 'vitest'
 import ProjectCard from '../app/components/home/ProjectCard.vue'
 import { projects } from '../app/data/projects'
-import { hasDemoVideo } from '../app/utils/capture'
+import { captureAltOf, captureOf, hasDemoVideo } from '../app/utils/capture'
 import type { PortfolioProject } from '../app/types/portfolio'
 
 const bySlug = (slug: string): PortfolioProject => {
@@ -61,7 +61,7 @@ describe('ProjectCard', () => {
   })
 
   it('renders only the actions whose link exists', async () => {
-    const bare: PortfolioProject = { ...bySlug('rpg-adventures'), links: {} }
+    const bare: PortfolioProject = { ...bySlug('oasis-climb-ui'), links: {} }
     const html = await render(bare, 3)
     expect(html).toContain('actions.caseStudy')
     expect(html).not.toContain('actions.github')
@@ -69,9 +69,51 @@ describe('ProjectCard', () => {
   })
 
   it('renders the full title accessibly and a placeholder when there is no capture', async () => {
-    const html = await render(bySlug('compendium'), 0)
+    const compendium = bySlug('compendium')
+    const bare: PortfolioProject = { ...compendium, media: { kind: 'image', alt: compendium.media.alt } }
+    const html = await render(bare, 0)
     expect(html).toContain('<span class="sr-only">Compendium</span>')
     expect(html).toContain('<svg')
     expect(html).not.toContain('<img')
+  })
+
+  it('gearflow-api card shows the playground capture with its own alt', async () => {
+    const gearflow = bySlug('gearflow-api')
+    const shot = captureOf(gearflow)
+    expect(shot).toBeDefined()
+    const html = await render(gearflow, 1)
+    expect(html).toContain(`src="${shot?.src}"`)
+    expect(html).toContain(`alt="${captureAltOf(gearflow, 'en')}"`)
+    const imageLink = html.match(/<a[^>]*data-testid="card-image".*?<\/a>/)?.[0] ?? ''
+    expect(imageLink).not.toContain('<svg')
+  })
+
+  it('the image is a decorative link to the case study (no tab stop, hidden from AT)', async () => {
+    const html = await render(bySlug('hnospelaez'), 2, 'es')
+    const link = html.match(/<a[^>]*data-testid="card-image"[^>]*>/)?.[0] ?? ''
+    expect(link).toContain('href="/es/projects/hnospelaez"')
+    expect(link).toContain('tabindex="-1"')
+    expect(link).toContain('aria-hidden="true"')
+  })
+})
+
+describe('captureOf / captureAltOf', () => {
+  it('returns the screenshot of a diagram project and its alt', () => {
+    const gearflow = bySlug('gearflow-api')
+    if (gearflow.media.kind !== 'diagram') throw new Error('expected diagram')
+    expect(captureOf(gearflow)).toBe(gearflow.media.screenshot?.image)
+    expect(captureAltOf(gearflow, 'es')).toBe(gearflow.media.screenshot?.alt.es)
+  })
+
+  it('falls back to the media alt and to undefined without a capture', () => {
+    const compendium = bySlug('compendium')
+    const bare: PortfolioProject = { ...compendium, media: { kind: 'image', alt: compendium.media.alt } }
+    expect(captureOf(bare)).toBeUndefined()
+    expect(captureAltOf(bare, 'en')).toBe(compendium.media.alt.en)
+    const gf = bySlug('gearflow-api')
+    if (gf.media.kind !== 'diagram') throw new Error('expected diagram')
+    const noShot: PortfolioProject = { ...gf, media: { ...gf.media, screenshot: undefined } }
+    expect(captureOf(noShot)).toBeUndefined()
+    expect(captureAltOf(noShot, 'en')).toBe(gf.media.alt.en)
   })
 })

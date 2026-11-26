@@ -2,7 +2,7 @@
 import type { NuxtError } from '#app'
 import { errorLocaleFromPath } from '~/utils/errorLocale'
 import { pageTitle } from '~/utils/seo'
-import { splitCrossed } from '~/utils/crossedHeading'
+import ActionLink from '~/components/home/ActionLink.vue'
 
 defineProps<{ error: NuxtError }>()
 
@@ -22,7 +22,8 @@ if (locale.value !== target) await setLocale(target as 'en' | 'es')
 watch(() => route.fullPath, () => clearError())
 
 const home = computed(() => localePath('/'))
-const big = splitCrossed('404', 1)
+// Por qué: el cero de 404 es un dígito, no una letra de la regla de la letra cruzada, así que se pinta a mano
+const big = { before: '4', crossed: '0', after: '4' }
 usePageSeo({
   title: () => pageTitle(t('notFound.title'), t('site.brand')),
   description: () => t('seo.notFoundDescription'),
@@ -30,8 +31,6 @@ usePageSeo({
   noindex: true,
 })
 
-const actionClass =
-  'focus-ring group inline-flex min-h-11 items-center gap-[0.55em] font-serif text-[17px] font-semibold tracking-[0.06em] text-fg uppercase italic lg:text-[19px]'
 </script>
 
 <template>
@@ -48,7 +47,7 @@ const actionClass =
               <span class="sr-only">404 {{ t('notFound.heading') }}</span>
               <span aria-hidden="true">
                 <span class="mb-[0.08em] block text-[2.2em] leading-[0.8]">{{ big.before }}<span
-                    class="mx-[0.02em] inline-block origin-[50%_70%] -rotate-4 font-serif leading-[0.6] font-light tracking-normal text-hot normal-case italic"
+                    class="relative top-[0.09em] mx-[0.02em] inline-block origin-[50%_50%] -rotate-4 font-serif text-[1.45em] leading-[0.6] font-light tracking-normal text-hot normal-case italic"
                     style="font-variation-settings: 'WONK' 1, 'opsz' 144"
                     >{{ big.crossed }}</span>{{ big.after }}</span>
                 <span class="block text-balance">{{ t('notFound.heading') }}</span>
@@ -56,18 +55,9 @@ const actionClass =
             </h1>
             <p class="mt-6 max-w-[34em] text-lg sm:mt-[min(4cqi,40px)]">{{ t('notFound.lead') }}</p>
             <div class="mt-3.5 flex flex-wrap gap-x-7 gap-y-0.5">
-              <NuxtLink :to="home" :class="actionClass">
-                <span class="group-hover:underline group-hover:decoration-2 group-hover:underline-offset-[0.25em]">{{ t('notFound.back') }}</span>
-                <span aria-hidden="true" class="font-sans text-[1.25em] leading-none font-extrabold not-italic text-hot">↗&#xFE0E;</span>
-              </NuxtLink>
-              <NuxtLink :to="`${home}#work`" :class="actionClass">
-                <span class="group-hover:underline group-hover:decoration-2 group-hover:underline-offset-[0.25em]">{{ t('notFound.work') }}</span>
-                <span aria-hidden="true" class="font-sans text-[1.25em] leading-none font-extrabold not-italic text-hot">↗&#xFE0E;</span>
-              </NuxtLink>
-              <NuxtLink :to="`${home}#contact`" :class="actionClass">
-                <span class="group-hover:underline group-hover:decoration-2 group-hover:underline-offset-[0.25em]">{{ t('notFound.contact') }}</span>
-                <span aria-hidden="true" class="font-sans text-[1.25em] leading-none font-extrabold not-italic text-hot">↗&#xFE0E;</span>
-              </NuxtLink>
+              <ActionLink :route="home" to="back">{{ t('notFound.back') }}</ActionLink>
+              <ActionLink :route="`${home}#work`" to="go">{{ t('notFound.work') }}</ActionLink>
+              <ActionLink :route="`${home}#contact`" to="reach">{{ t('notFound.contact') }}</ActionLink>
             </div>
           </div>
           <div class="relative aspect-[4/3] min-h-65 overflow-hidden bg-field text-field-fg">

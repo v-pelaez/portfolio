@@ -1,22 +1,20 @@
 <script setup lang="ts">
+import { headlineCrossIndex } from '../../utils/crossedHeadlines'
 import { site } from '../../config/site'
-import { projects } from '../../data/projects'
 import { pickCv } from '../../utils/cv'
 import type { LocaleCode } from '../../types/portfolio'
 import ActionLink from './ActionLink.vue'
 import HeroFragments from './HeroFragments.vue'
-import ShotPlaceholder from './ShotPlaceholder.vue'
 
 const { locale } = useI18n()
 const cv = computed(() => pickCv(site.cv, locale.value as LocaleCode))
-const featured = projects[0]
 </script>
 
 <template>
   <section
     id="top"
     aria-labelledby="home-title"
-    class="relative px-4 pt-[clamp(24px,5cqi,56px)] pb-[clamp(56px,9cqi,112px)] sm:px-8 lg:px-12"
+    class="relative px-4 pt-[clamp(24px,5cqi,56px)] pb-[clamp(56px,9cqi,112px)] sm:px-8 lg:px-[max(48px,calc((100cqi-1280px)/2))]"
   >
     <HeroFragments />
 
@@ -35,31 +33,18 @@ const featured = projects[0]
         <span class="sr-only">{{ $t('hero.title') }}</span>
         <span class="block" aria-hidden="true">
           <CrossedHeading class="block whitespace-nowrap" level="span" :text="$t('hero.lines.first')" :cross-index="-1" />
-          <CrossedHeading class="block whitespace-nowrap" level="span" :text="$t('hero.lines.second')" :cross-index="4" />
+          <CrossedHeading class="block whitespace-nowrap" level="span" :text="$t('hero.lines.second')" :cross-index="headlineCrossIndex('hero.lines.second', $t('hero.lines.second'))" />
           <CrossedHeading class="block whitespace-nowrap" level="span" :text="$t('hero.lines.third')" :cross-index="-1" />
         </span>
       </h1>
 
-      <div class="grid gap-2 sm:grid-cols-[0.85fr_1.15fr] sm:items-end sm:gap-8 lg:grid-cols-[5fr_6fr] lg:gap-16">
-        <!-- Captura nítida: solo desde 640px, abajo a la izquierda y fuera del texto de lectura -->
-        <figure v-if="featured" class="group/sharp hidden max-w-[340px] self-end pb-2 pl-2 sm:block lg:max-w-[440px]">
-          <div class="-rotate-3 rounded-md shadow-[0_24px_48px_-14px_rgb(0_0_0/55%)] transition-transform duration-[450ms] group-hover/sharp:rotate-0">
-            <ShotPlaceholder kind="c" marked />
-          </div>
-          <figcaption class="mt-[18px] font-display text-[11px] leading-[1.4] font-bold tracking-[0.14em] text-muted uppercase">
-            {{ $t('home.capture.label', { name: featured.title }) }}
-          </figcaption>
-        </figure>
-
-        <div class="lg:max-w-[560px] lg:justify-self-end">
-          <p class="max-w-[36em] text-[17px] leading-normal sm:text-[18px] lg:text-[20px]">{{ $t('hero.subtitle') }}</p>
-          <div class="mt-3.5 flex flex-wrap gap-x-7 gap-y-0.5 lg:justify-end">
-            <ActionLink href="#work" arrow="↓">{{ $t('actions.selectedWork') }}</ActionLink>
-            <ActionLink v-if="cv" :href="cv.href" download>
-              {{ cv.fallback ? $t('home.cvOther', { lang: cv.locale.toUpperCase() }) : $t('actions.downloadCv') }}
-            </ActionLink>
-          </div>
-        </div>
+      <p class="max-w-[36em] text-[17px] leading-normal sm:text-[18px] lg:text-[20px]">{{ $t('hero.subtitle') }}</p>
+      <div class="mt-3.5 flex flex-wrap gap-x-7 gap-y-0.5">
+        <ActionLink href="#work" to="go">{{ $t('actions.selectedWork') }}</ActionLink>
+        <ActionLink href="#contact" to="reach">{{ $t('actions.getInTouch') }}</ActionLink>
+        <ActionLink v-if="cv" :href="cv.href" to="download" download>
+          {{ cv.fallback ? $t('home.cvOther', { lang: cv.locale.toUpperCase() }) : $t('actions.downloadCv') }}
+        </ActionLink>
       </div>
     </div>
   </section>

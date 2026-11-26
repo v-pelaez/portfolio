@@ -1,23 +1,20 @@
-import { nextTheme, resolveTheme, readStoredTheme, writeStoredTheme } from '~/utils/theme'
+import { nextTheme, writeStoredTheme } from '~/utils/theme'
 import type { Theme } from '~/utils/theme'
 
+// Light es el estado sin atributo; dark añade data-theme="dark" (ver tokens.css)
 function applyToDocument(theme: Theme) {
   const root = document.documentElement
-  root.classList.remove('dark', 'light')
-  root.classList.add(theme)
+  if (theme === 'dark') root.setAttribute('data-theme', 'dark')
+  else root.removeAttribute('data-theme')
 }
 
 export function useTheme() {
-  const theme = useState<Theme>('theme', () => 'dark')
+  const theme = useState<Theme>('theme', () => 'light')
 
-  // El script inline del head ya puso la clase antes del primer pintado: se sincroniza el estado con ella
+  // El script inline del head ya puso el atributo antes del primer pintado: se sincroniza el estado con él
   function init() {
     if (!import.meta.client) return
-    const cl = document.documentElement.classList
-    const fromDom: Theme | null = cl.contains('light') ? 'light' : cl.contains('dark') ? 'dark' : null
-    theme.value =
-      fromDom ??
-      resolveTheme(readStoredTheme(window.localStorage), window.matchMedia('(prefers-color-scheme: light)').matches)
+    theme.value = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'
     applyToDocument(theme.value)
   }
 

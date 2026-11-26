@@ -14,6 +14,7 @@
   },
   "actions": {
     "selectedWork": "TRABAJO SELECCIONADO",
+    "getInTouch": "HABLEMOS",
     "downloadCv": "DESCARGAR CV",
     "copyEmail": "COPIAR EMAIL",
     "emailCopied": "EMAIL COPIADO",
@@ -40,11 +41,11 @@
   "seo": {
     "homeTitle": "Víctor Peláez — Desarrollador Full-Stack TypeScript",
     "homeDescription": "Construyo aplicaciones web mantenibles y backends transaccionales con Vue.js, Nuxt, NestJS y PostgreSQL.",
-    "ogImageAlt": "Víctor Peláez, Desarrollador Full-Stack TypeScript: nombre y rol sobre fondo oscuro",
+    "ogImageAlt": "Víctor Peláez, Desarrollador Full-Stack TypeScript: nombre, rol y stack en una tarjeta tipográfica clara con la P de Peláez cruzada en rojo",
     "notFoundDescription": "Página no encontrada"
   },
   "hero": {
-    "kicker": "DISPONIBLE PARA ROLES FULL-STACK / FRONTEND TS",
+    "kicker": "DISPONIBLE · FULL-STACK TYPESCRIPT",
     "lines": {
       "first": "FULL-STACK",
       "second": "TYPESCRIPT",
@@ -142,7 +143,7 @@
   },
   "contact": {
     "title": "CONTACTO",
-    "lead": "TODO: Llamada a la acción de contacto (ES)",
+    "lead": "¿Buscas un desarrollador full-stack TypeScript? Escríbeme y te respondo en dos días laborables.",
     "emailLabel": "Email",
     "headline": {
       "first": "TRABAJEMOS",
@@ -169,7 +170,8 @@
     "deployment": {
       "PRODUCTION": "PRODUCCIÓN",
       "DEMO": "DEMO",
-      "IN_DEVELOPMENT": "EN DESARROLLO"
+      "IN_DEVELOPMENT": "EN DESARROLLO",
+      "SOURCE_ONLY": "SOLO CÓDIGO"
     },
     "repo": {
       "PUBLIC": "REPO PÚBLICO",
@@ -178,11 +180,26 @@
   },
   "diagram": {
     "gearflow": {
-      "title": "Máquina de estados de un pedido de alquiler en gearflow-api",
-      "desc": "Un pedido de alquiler empieza como DRAFT y pasa a CONFIRMED, PREPARING, DISPATCHED y RETURNED. DRAFT y CONFIRMED también pueden pasar a CANCELLED. El paso de DRAFT a CONFIRMED está protegido por una restricción de exclusión de PostgreSQL que rechaza reservas solapadas de la misma unidad de equipo.",
-      "guardTitle": "BARRERA · SIN SOLAPES",
-      "explanationTitle": "¿Por qué EXCLUDE USING gist?",
-      "explanation": "La restricción vive en PostgreSQL, no en el código de la aplicación: dos reservas activas de la misma unidad no pueden tener rangos de fechas solapados, así que una doble reserva falla de forma atómica aunque dos peticiones compitan. Los alquileres consecutivos siguen permitidos porque el rango es semiabierto."
+      "title": "Ciclo de vida de un pedido y colisión de fechas de la Sony FX6 #PG-01 en gearflow-api",
+      "desc": "Un pedido de alquiler pasa de DRAFT a CONFIRMED, PREPARING, DISPATCHED y RETURNED; DRAFT o CONFIRMED pueden pasar a CANCELLED, que libera las fechas. Confirmar bloquea las fechas: para la Sony FX6 #PG-01 entre el 27 de nov y el 8 de dic de 2026, una reserva ya ocupa del 27 al 30 de nov más un margen el 1 de dic. La primera petición del 4 al 7 de dic recibe 200 y las otras cuatro con las mismas fechas reciben 409.",
+      "gridTitle": "Sony FX6 #PG-01 · 27 nov – 8 dic 2026",
+      "monthNov": "Nov",
+      "monthDec": "Dic",
+      "held": "Reservado",
+      "legendHeld": "Reservado",
+      "legendBuffer": "Margen",
+      "legendOk": "200 aceptada",
+      "legendConflict": "409 conflicto",
+      "gridProse": "Cinco peticiones piden la misma unidad del 4 al 7 de dic. La primera gana y las otras cuatro reciben 409, porque PostgreSQL rechaza fechas solapadas para una unidad aunque las peticiones compitan.",
+      "cancelNote": "DRAFT o CONFIRMED pueden pasar a CANCELLED, que libera las fechas.",
+      "lifecycleProse": "Confirmar un pedido bloquea sus fechas: mientras esté activo, ningún otro pedido puede tomar la misma unidad en días solapados.",
+      "states": {
+        "DRAFT": "Creado, todavía no bloquea nada.",
+        "CONFIRMED": "Las fechas quedan bloqueadas para esta unidad.",
+        "PREPARING": "Se está preparando el equipo.",
+        "DISPATCHED": "El equipo está con el cliente.",
+        "RETURNED": "De vuelta en el almacén. El pedido se cierra."
+      }
     }
   },
   "notFound": {
@@ -196,9 +213,6 @@
     "capture": "Captura no encontrada · 16:10"
   },
   "home": {
-    "capture": {
-      "label": "Captura · {name}"
-    },
     "cvOther": "CV ({lang})",
     "badgesLabel": "Etiquetas del proyecto"
   },

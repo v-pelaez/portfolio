@@ -32,16 +32,59 @@ export const GEARFLOW_TRANSITIONS: readonly GearflowTransition[] = [
   { from: 'CONFIRMED', to: 'CANCELLED', kind: 'cancel', guarded: false },
 ]
 
-export const GEARFLOW_CONSTRAINT_LINES = [
-  'EXCLUDE USING gist (',
-  'equipment_unit_id WITH =,',
-  'blocked_range WITH &&)',
+// Ejemplo del playground de gearflow-api: Sony FX6 #PG-01, ventana 27 nov - 8 dic 2026 (12 días).
+// Índices de día base 0 sobre esa ventana; `from`..`to` son inclusivos.
+export const GEARFLOW_DAYS = [27, 28, 29, 30, 1, 2, 3, 4, 5, 6, 7, 8] as const
+// Los 4 primeros días son noviembre y los 8 siguientes diciembre
+export const GEARFLOW_MONTHS = [
+  { key: 'nov', span: 4 },
+  { key: 'dec', span: 8 },
 ] as const
 
+export interface GearflowSegment {
+  from: number
+  to: number
+  // 'held' = reservado, 'buffer' = margen de preparación, 'ok' = 200, 'conflict' = 409
+  kind: 'held' | 'buffer' | 'ok' | 'conflict'
+  label?: string
+}
+
+export interface GearflowRow {
+  id: 'held' | 'first' | 'rest'
+  label: string
+  segments: readonly GearflowSegment[]
+}
+
+export const GEARFLOW_ROWS: readonly GearflowRow[] = [
+  {
+    id: 'held',
+    label: 'Held',
+    segments: [
+      { from: 0, to: 3, kind: 'held' },
+      { from: 4, to: 4, kind: 'buffer' },
+    ],
+  },
+  { id: 'first', label: '#1', segments: [{ from: 7, to: 10, kind: 'ok', label: '200' }] },
+  { id: 'rest', label: '#2 – #5', segments: [{ from: 7, to: 10, kind: 'conflict', label: '409' }] },
+]
+
+const K = 'diagram.gearflow'
+
 export const GEARFLOW_I18N_KEYS = {
-  title: 'diagram.gearflow.title',
-  desc: 'diagram.gearflow.desc',
-  guardTitle: 'diagram.gearflow.guardTitle',
-  explanationTitle: 'diagram.gearflow.explanationTitle',
-  explanation: 'diagram.gearflow.explanation',
+  title: `${K}.title`,
+  desc: `${K}.desc`,
+  gridTitle: `${K}.gridTitle`,
+  monthNov: `${K}.monthNov`,
+  monthDec: `${K}.monthDec`,
+  held: `${K}.held`,
+  legendHeld: `${K}.legendHeld`,
+  legendBuffer: `${K}.legendBuffer`,
+  legendOk: `${K}.legendOk`,
+  legendConflict: `${K}.legendConflict`,
+  gridProse: `${K}.gridProse`,
+  cancelNote: `${K}.cancelNote`,
+  lifecycleProse: `${K}.lifecycleProse`,
 } as const
+
+// Descripción de cada estado del ciclo de vida (vista móvil)
+export const gearflowStateKey = (id: GearflowStateId): string => `${K}.states.${id}`

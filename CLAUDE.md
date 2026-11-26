@@ -23,6 +23,6 @@ Each ticket runs in its own git worktree: run `npm install` there. No services o
 Run `npm run check` and `npm run generate` on the epic branch before pushing.
 
 ## UI rules
-Display font: Unbounded (expanded, OFL). Dark theme by default (no FOUC), crossed letter and action arrows in aqua (`--hot` = `--acid` in dark), Gruvbox tokens via Tailwind `@theme`, WCAG AA contrast, respect `prefers-reduced-motion`.
+Display font: Unbounded (expanded, OFL). Light theme by default (no FOUC; ignores `prefers-color-scheme`): light tokens live in `:root`, dark (option B) in `[data-theme="dark"]`, set by the head script only if `localStorage.theme === 'dark'`. Dark palette: `--hot`/`--acid`/`--focus` `#8ec07c` (7.79:1 on bg), `--display` `#fe8019` (6.49:1), `--field` `#e8731f` (`--field-fg` on it 5.39:1). Crossed letter and action arrows use `--hot`. Gruvbox tokens via Tailwind `@theme`, WCAG AA contrast, respect `prefers-reduced-motion`.
 
-AA audit (PF-23): all token pairs pass AA, no token changed (ratios in a comment in `tokens.css`). Rules: `--hot` in light only on text >= 24px or decorative (3.86:1); `--acid` in light never on text (2.23:1); never use `text-field-fg/<opacity>` on `--field` (70% = 3.74:1, fails). The `.spec.ts` suite forces the theme with `localStorage.theme`.
+AA audit (PF-23, dark palette recalculated in PF-65): all token pairs pass AA (ratios in a comment in `tokens.css`). Rules: `--hot` in light only on text >= 24px or decorative (3.86:1); `--acid` in light never on text (2.23:1); never use `text-field-fg/<opacity>` on `--field` (70% = 3.74:1, fails). The `.spec.ts` suite forces the theme with `localStorage.theme`.

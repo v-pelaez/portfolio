@@ -6,7 +6,8 @@ export interface LocalizedText {
   readonly es: string
 }
 
-export type Deployment = 'PRODUCTION' | 'DEMO' | 'IN_DEVELOPMENT'
+// SOURCE_ONLY: implementación completa en el repo, sin despliegue visitable
+export type Deployment = 'PRODUCTION' | 'DEMO' | 'IN_DEVELOPMENT' | 'SOURCE_ONLY'
 export type RepoVisibility = 'PUBLIC' | 'PRIVATE'
 export type ProjectCategory = 'FULL_STACK' | 'BACKEND' | 'FRONTEND'
 export type ProjectBadge =
@@ -37,6 +38,8 @@ export type ProjectMedia =
       readonly kind: 'diagram'
       readonly diagram: 'gearflow-state-machine'
       readonly alt: LocalizedText
+      // Captura opcional que acompaña al diagrama en la ficha (la tarjeta sigue usando el placeholder)
+      readonly screenshot?: { readonly image: ImageAsset; readonly alt: LocalizedText }
     }
   | {
       readonly kind: 'image'

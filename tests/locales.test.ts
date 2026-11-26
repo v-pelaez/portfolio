@@ -16,4 +16,17 @@ describe('locales', () => {
   it('EN and ES have identical key sets', () => {
     expect(keyPaths(load('es')).sort()).toEqual(keyPaths(load('en')).sort())
   })
+
+  it('the full-stack positioning has no "frontend" in hero.kicker, contact.lead or seo.*', () => {
+    for (const name of ['en', 'es']) {
+      const l = load(name) as {
+        hero: { kicker: string }
+        contact: { lead: string }
+        seo: Record<string, string>
+      }
+      const texts = [l.hero.kicker, l.contact.lead, ...Object.values(l.seo)]
+      for (const t of texts) expect(t).not.toMatch(/frontend/i)
+      expect(l.contact.lead).not.toContain('TODO:')
+    }
+  })
 })

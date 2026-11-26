@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { site } from '../config/site'
+import ActionIcon from './home/ActionIcon.vue'
 
 // Año fijado en el build: el sitio es estático y se regenera al desplegar
 const year = new Date().getFullYear()
@@ -13,9 +14,9 @@ const year = new Date().getFullYear()
     <a
       :href="site.sourceRepo"
       rel="noopener"
-      class="focus-ring inline-flex min-h-11 items-center text-fg underline underline-offset-[0.25em]"
-      >{{ $t('footer.sourceCode') }} ↗&#xFE0E;</a
-    >
+      class="focus-ring inline-flex min-h-11 items-center gap-1.5 text-fg underline underline-offset-[0.25em]"
+      >{{ $t('footer.sourceCode') }}<ActionIcon kind="reach"
+    /></a>
     <p class="flex min-h-11 items-center">{{ $t('footer.builtWith') }}</p>
   </footer>
 </template>

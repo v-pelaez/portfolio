@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import CrossedHeading from '../CrossedHeading.vue'
-import { captureOf, hasDemoVideo, shotKindOf } from '../../utils/capture'
+import { captureAltOf, captureOf, hasDemoVideo, shotKindOf } from '../../utils/capture'
 import { projectIndex } from '../../utils/projects'
 import type { LocaleCode, PortfolioProject } from '../../types/portfolio'
 import ActionLink from './ActionLink.vue'
@@ -38,8 +38,13 @@ const tilt = computed(() => ['-3deg', '2deg', '-2deg', '3deg'][props.index % 4])
         data-testid="index"
         >{{ projectIndex(index) }}</span
       >
-      <div
-        class="absolute top-[36%] right-[-8%] left-[30%] rounded-md shadow-[0_22px_40px_-14px_rgb(0_0_0/50%)] transition-transform duration-[450ms] ease-out group-focus-within:-translate-y-[3%] group-focus-within:rotate-0 group-hover:-translate-y-[3%] group-hover:rotate-0 rotate-(--tilt) motion-reduce:transition-none"
+      <!-- Enlace decorativo: el título y «Case study» ya son enlaces, así que no entra en el orden de tabulación ni en el árbol accesible -->
+      <NuxtLink
+        :to="caseHref"
+        tabindex="-1"
+        aria-hidden="true"
+        data-testid="card-image"
+        class="absolute block top-[36%] right-[-8%] left-[30%] rounded-md shadow-[0_22px_40px_-14px_rgb(0_0_0/50%)] transition-transform duration-[450ms] ease-out group-focus-within:-translate-y-[3%] group-focus-within:rotate-0 group-hover:-translate-y-[3%] group-hover:rotate-0 rotate-(--tilt) motion-reduce:transition-none"
         :style="{ '--tilt': tilt }"
       >
         <img
@@ -47,12 +52,12 @@ const tilt = computed(() => ['-3deg', '2deg', '-2deg', '3deg'][props.index % 4])
           :src="capture.src"
           :width="capture.width"
           :height="capture.height"
-          :alt="project.media.alt[locale]"
+          :alt="captureAltOf(project, locale)"
           loading="lazy"
           class="block h-auto w-full rounded-md"
         />
         <ShotPlaceholder v-else :kind="shotKindOf(project)" marked />
-      </div>
+      </NuxtLink>
     </div>
 
     <div class="pt-5">
@@ -71,17 +76,17 @@ const tilt = computed(() => ['-3deg', '2deg', '-2deg', '3deg'][props.index % 4])
         :text="project.title"
         :cross-index="project.crossedIndex"
       />
-      <p class="max-w-[44ch]">{{ project.summary[locale] }}</p>
+      <p class="max-w-[44ch]"><RichText :text="project.summary[locale]" /></p>
       <div class="mt-2 flex flex-wrap gap-x-7 gap-y-0.5">
-        <ActionLink :to="caseHref">{{ $t('actions.caseStudy') }}</ActionLink>
-        <ActionLink v-if="demoHref" :to="demoHref" arrow="▶">{{ $t('actions.watchDemo') }}</ActionLink>
-        <ActionLink v-if="project.links.live" :href="project.links.live" arrow="↗" external>{{
+        <ActionLink :route="caseHref">{{ $t('actions.caseStudy') }}</ActionLink>
+        <ActionLink v-if="demoHref" :route="demoHref">{{ $t('actions.watchDemo') }}</ActionLink>
+        <ActionLink v-if="project.links.live" :href="project.links.live" to="reach" external>{{
           project.deployment === 'DEMO' ? $t('actions.liveDemo') : $t('actions.liveSite')
         }}</ActionLink>
-        <ActionLink v-if="project.links.swagger" :href="project.links.swagger" arrow="↗" external>{{
+        <ActionLink v-if="project.links.swagger" :href="project.links.swagger" to="reach" external>{{
           $t('actions.swagger')
         }}</ActionLink>
-        <ActionLink v-if="project.links.github" :href="project.links.github" arrow="↗" external>{{
+        <ActionLink v-if="project.links.github" :href="project.links.github" to="reach" external>{{
           $t('actions.github')
         }}</ActionLink>
       </div>

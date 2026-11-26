@@ -67,27 +67,27 @@ export const projects: readonly PortfolioProject[] = [
       },
     ],
     stack: ['Vue 3', 'PrimeVue', 'Tailwind CSS', 'NestJS', 'TypeORM', 'PostgreSQL', 'TypeScript', 'Docker', 'Nginx'],
-    links: {
-      live: 'TODO: https://compendium live URL',
-    },
+    links: {},
+    // Captura con datos ficticios hasta que exista el vídeo demo (PF-26), que la usará como póster
     media: {
-      kind: 'video',
+      kind: 'image',
+      image: { src: '/images/projects/compendium.jpg', width: 1600, height: 806 },
       alt: {
-        en: 'Compendium demo video showing lore entries, secret knowledge, proposals and version history',
-        es: 'Vídeo demo de Compendium con entradas de lore, conocimiento secreto, propuestas e historial de versiones',
+        en: 'Compendium lore page for a fictional faction, with a secret fragment tagged with its knowledge, as seen by the Dungeon Master',
+        es: 'Página de lore de Compendium de una facción ficticia, con un fragmento secreto marcado con su conocimiento, vista por el director de juego',
       },
     },
   },
   {
     slug: 'gearflow-api',
     title: 'gearflow-api',
-    crossedIndex: 1,
+    crossedIndex: 6,
     year: '2026',
     role: {
       en: 'Sole developer: designed the domain and database model, implemented the API and its tests, and set up CI and the Docker environment.',
       es: 'Desarrollador único: diseñé el dominio y el modelo de datos, implementé la API y sus tests, y configuré la CI y el entorno Docker.',
     },
-    deployment: 'DEMO',
+    deployment: 'SOURCE_ONLY',
     repo: 'PUBLIC',
     category: 'BACKEND',
     badges: ['OPEN_SOURCE', 'BACKEND_API'],
@@ -152,11 +152,18 @@ export const projects: readonly PortfolioProject[] = [
         en: 'State machine diagram of gearflow-api and the EXCLUDE USING gist constraint',
         es: 'Diagrama de la máquina de estados de gearflow-api y la restricción EXCLUDE USING gist',
       },
+      screenshot: {
+        image: { src: '/images/projects/gearflow-playground.jpg', width: 1600, height: 858 },
+        alt: {
+          en: 'gearflow-api double-booking playground: five parallel confirmations for the same unit and dates, one confirmed and four rejected with 409',
+          es: 'Playground de doble reserva de gearflow-api: cinco confirmaciones en paralelo para la misma unidad y fechas, una confirmada y cuatro rechazadas con 409',
+        },
+      },
     },
   },
   {
     slug: 'hnospelaez',
-    title: 'Hermanos Peláez',
+    title: 'Hnos. Peláez',
     crossedIndex: 2,
     year: '2026',
     role: {
@@ -240,78 +247,83 @@ export const projects: readonly PortfolioProject[] = [
     },
   },
   {
-    slug: 'rpg-adventures',
-    title: 'RPG-Adventures',
-    crossedIndex: 3,
+    slug: 'oasis-climb-ui',
+    title: 'Oasis Climb UI',
+    crossedIndex: 0,
     year: '2026',
     role: {
-      en: 'Developer: sole author of the app, from the Vue 3 and PrimeVue front end to the i18n, charts and GitHub Pages deployment.',
-      es: 'Desarrollador: autor único de la aplicación, desde el front end con Vue 3 y PrimeVue hasta la i18n, los gráficos y el despliegue en GitHub Pages.',
+      en: 'Developer: sole author of the refactor, from the TypeScript migration and own Sass design system to the i18n, search, media optimisation, tests and CI.',
+      es: 'Desarrollador: autor único del refactor, desde la migración a TypeScript y el sistema de diseño propio en Sass hasta la i18n, la búsqueda, la optimización de medios, los tests y la CI.',
     },
     deployment: 'DEMO',
     repo: 'PUBLIC',
     category: 'FRONTEND',
     badges: ['OPEN_SOURCE', 'SPA'],
     summary: {
-      en: 'Single-page app for tabletop RPG communities to browse open campaigns, publish new adventures and register as a player. It is a front-end-only demo: the 150-campaign catalogue comes from static JSON and the forms validate on the client without sending data anywhere.',
-      es: 'Aplicación de una sola página para comunidades de rol de mesa donde explorar campañas abiertas, publicar aventuras nuevas e inscribirse como jugador. Es una demo solo de front end: el catálogo de 150 campañas sale de JSON estático y los formularios validan en el cliente sin enviar datos a ningún sitio.',
+      en: 'Refactor of a climbing-community landing page from a Bootstrap prototype to a typed, tested, bilingual Vue 3 SPA: CSS from 70 kB to 6 kB gzipped, media from 55 MB to 14 MB and Lighthouse accessibility from 81 to 100.',
+      es: 'Refactor de una landing de comunidad de escalada de un prototipo con Bootstrap a una SPA Vue 3 tipada, con tests y bilingüe: CSS de 70 kB a 6 kB en gzip, medios de 55 MB a 14 MB y accesibilidad en Lighthouse de 81 a 100.',
     },
     context: {
-      en: 'Built in January 2026 as a front-end showcase with no backend, so the data layer is two JSON files (`games.json` and `rpgs.json`) fetched at runtime. The goal was to show a realistic catalogue UI (filterable table, forms, charts, bilingual content) that is typed end to end and deploys as plain static files.',
-      es: 'Construida en enero de 2026 como muestra de front end sin backend, así que la capa de datos son dos archivos JSON (`games.json` y `rpgs.json`) cargados en tiempo de ejecución. El objetivo era mostrar una interfaz de catálogo realista (tabla filtrable, formularios, gráficos, contenido bilingüe) tipada de extremo a extremo y desplegable como archivos estáticos.',
+      en: 'A fictional brand site built as a frontend showcase. The original looked finished but was not maintainable: Bootstrap loaded twice, no TypeScript in its components, the brand yellow hard-coded in more than 10 places, icons that were never installed, 13 lint errors, no tests or CI, 55 MB of media and a carousel on timers. The goal was to keep the look and leave code a team could maintain, measuring the untouched commit first so the before and after are comparable.',
+      es: 'Web de una marca ficticia hecha como escaparate de frontend. La original parecía terminada pero no se podía mantener: Bootstrap cargado dos veces, sin TypeScript en los componentes, el amarillo de marca escrito a mano en más de 10 sitios, iconos que nunca se instalaron, 13 errores de lint, sin tests ni CI, 55 MB de medios y un carrusel con temporizadores. El objetivo era mantener el aspecto y dejar un código que un equipo pueda mantener, midiendo antes el commit original para que el antes y el después sean comparables.',
     },
     decisions: [
       {
         title: {
-          en: 'Composables and one shared types file',
-          es: 'Composables y un único archivo de tipos',
+          en: 'Sass tokens and Reka UI instead of a CSS framework',
+          es: 'Tokens Sass y Reka UI en lugar de un framework CSS',
         },
         description: {
-          en: 'Statistics aggregation and language switching live in Vue 3 composables, separate from the components. `Game` and `Rpg` are declared once in `types.ts` and shared by the JSON loading, the table and the charts, and `vue-tsc -b` runs before `vite build`, so a mismatch fails the build.',
-          es: 'La agregación de estadísticas y el cambio de idioma viven en composables de Vue 3, separados de los componentes. `Game` y `Rpg` se declaran una sola vez en `types.ts` y los comparten la carga del JSON, la tabla y los gráficos; `vue-tsc -b` se ejecuta antes de `vite build`, así que una incoherencia rompe la compilación.',
+          en: 'Every brand value lives in one `tokens.scss` as `--oc-*` custom properties (a test enforces that the yellow is written only there) and components use scoped styles. Dialogs, popovers, tooltips, tabs and the search combobox come from unstyled, accessible Reka UI primitives, because focus trapping and keyboard handling is where hand-written widgets break. Tailwind v4 was discarded: with a small design and a fixed style guide it would move the design values into the markup. The cost is more JavaScript (79 kB to 116 kB gzipped).',
+          es: 'Todos los valores de marca viven en un único `tokens.scss` como propiedades `--oc-*` (un test exige que el amarillo solo se escriba ahí) y los componentes usan estilos con scope. Diálogos, popovers, tooltips, pestañas y el combobox del buscador salen de primitivas de Reka UI accesibles y sin estilos, porque atrapar el foco y el teclado es donde fallan los widgets hechos a mano. Se descartó Tailwind v4: con un diseño pequeño y una guía de estilos fija llevaría los valores de diseño al marcado. El coste es más JavaScript (de 79 kB a 116 kB en gzip).',
         },
       },
       {
         title: {
-          en: 'Two validation approaches by form complexity',
-          es: 'Dos enfoques de validación según la complejidad del formulario',
+          en: 'Language detection with a button, and a client-side search index',
+          es: 'Detección de idioma con botón e índice de búsqueda en cliente',
         },
         description: {
-          en: 'The player form is small, so it validates name, email and message with plain regular expressions on blur and on submit. The publishing form depends on state (online games ask for a platform and invitation link instead of a city and address, and the date must be in the future), so it uses Vuelidate rules with localized messages.',
-          es: 'El formulario de jugador es pequeño, así que valida nombre, email y mensaje con expresiones regulares simples al perder el foco y al enviar. El de publicar aventuras depende del estado (las partidas en línea piden plataforma y enlace de invitación en vez de ciudad y dirección, y la fecha debe ser futura), así que usa reglas de Vuelidate con mensajes localizados.',
+          en: 'vue-i18n picks the saved or browser language (Spanish or English, else English), the button names the other language in that language, and dates, countries and numbers are formatted with `Intl`; a test checks both locale files have the same keys. URL-based locales were discarded for a single-page demo. Search is a pure in-memory index over news, rankings and sections, accent and case insensitive, with no service or extra dependency.',
+          es: 'vue-i18n elige el idioma guardado o el del navegador (español o inglés, si no inglés), el botón nombra el otro idioma en ese idioma y las fechas, países y números se formatean con `Intl`; un test comprueba que los dos ficheros de idioma tienen las mismas claves. Se descartó el idioma en la URL para una demo de una sola página. La búsqueda es un índice puro en memoria sobre noticias, rankings y secciones, sin distinguir tildes ni mayúsculas, sin servicio ni dependencias extra.',
         },
       },
       {
         title: {
-          en: 'Vue I18n with browser detection and no locale routes',
-          es: 'Vue I18n con detección del navegador y sin rutas por idioma',
+          en: 'Event-driven hero carousel and optimised media',
+          es: 'Carrusel de portada por eventos y medios optimizados',
         },
         description: {
-          en: 'The locale comes from `localStorage`, then the browser language, with English as fallback, and a header button toggles EN/ES and stores the choice. It is a client-side toggle rather than URL-based locales because the app is a static SPA with two views.',
-          es: 'El idioma sale de `localStorage`, luego del idioma del navegador, con inglés como respaldo, y un botón en la cabecera alterna EN/ES y guarda la elección. Es un cambio en el cliente y no rutas por idioma porque la app es una SPA estática con dos vistas.',
+          en: 'Each hero video advances on its own `ended` event instead of a 6 s timer that cut videos mid-play, progress comes from the video\'s own time, there is a pause button and only the active and next videos load. Videos were re-encoded to two-pass VP9 and images to WebP with reproducible scripts, cutting media from 55.4 MB to 13.9 MB.',
+          es: 'Cada vídeo de la portada avanza con su propio evento `ended` en lugar de un temporizador de 6 s que los cortaba a medias, el progreso sale del tiempo del propio vídeo, hay botón de pausa y solo se cargan el vídeo activo y el siguiente. Los vídeos se recodificaron a VP9 en dos pasadas y las imágenes a WebP con scripts reproducibles, con lo que los medios pasan de 55,4 MB a 13,9 MB.',
         },
       },
     ],
     challenges: [
       {
-        en: 'Charts stay readable with many systems: `useGroupOthers` counts campaigns per game system and folds every system under 5% of the total (minimum 1) into a localized "Others" bucket before feeding the Chart.js bar, doughnut and pie charts. The results table uses PrimeVue `DataTable` with expandable rows, keyword filter and sorting over the 150 records.',
-        es: 'Gráficos legibles con muchos sistemas: `useGroupOthers` cuenta campañas por sistema de juego y agrupa todo sistema por debajo del 5% del total (mínimo 1) en una categoría "Otros" localizada antes de alimentar los gráficos de barras, anillo y tarta de Chart.js. La tabla de resultados usa `DataTable` de PrimeVue con filas expandibles, filtro por palabra clave y ordenación sobre los 150 registros.',
+        en: 'Removing Bootstrap without changing the look: the layout was rebuilt section by section on own styles, then Bootstrap and CoreUI were removed with a test that fails if their packages or classes come back. The suite grew from 0 to 117 Vitest tests, and a GitHub Actions workflow runs lint (no warnings allowed), type-check, tests and build on every pull request.',
+        es: 'Quitar Bootstrap sin cambiar el aspecto: la maquetación se rehízo sección a sección con estilos propios y después se eliminaron Bootstrap y CoreUI con un test que falla si vuelven sus paquetes o sus clases. La suite pasó de 0 a 117 tests de Vitest, y un workflow de GitHub Actions ejecuta lint (sin warnings), tipos, tests y build en cada pull request.',
       },
       {
-        en: 'Deploying a Vite SPA to a GitHub Pages subpath took a run of nine commits on 27 January 2026 after the first commit, with messages such as route deploy, fix routes and Vite-deploy. The app is served under `/RPG-Adventures/`, so Vite needs `base` set to that path, and the router and the data `fetch` calls must resolve relative to it. The workflow now installs, builds and publishes the static output on pushes to `main`.',
-        es: 'Desplegar una SPA de Vite en una subruta de GitHub Pages llevó una tanda de nueve commits el 27 de enero de 2026 tras el primero, con mensajes como route deploy, fix routes y Vite-deploy. La app se sirve bajo `/RPG-Adventures/`, así que Vite necesita `base` apuntando a esa ruta y el router y los `fetch` de datos deben resolverse relativos a ella. El workflow instala, compila y publica la salida estática en cada push a `main`.',
+        en: 'Chaining videos by `ended` replayed a finished video while it was fading out, because the fading element kept `data-active`; videos are now looked up by slide index. Chrome and Edge on Windows do not draw emoji flags either, so ranking countries use inline SVG flags and `Intl.DisplayNames`.',
+        es: 'Encadenar los vídeos por `ended` repetía un vídeo terminado mientras se desvanecía, porque el elemento conservaba `data-active`; ahora se buscan por índice de diapositiva. Además, Chrome y Edge en Windows no dibujan las banderas emoji, así que los países del ranking usan banderas SVG en línea e `Intl.DisplayNames`.',
+      },
+      {
+        en: 'What did not improve: Lighthouse mobile Performance went from 92 to 86 (LCP 2.8 s to 3.5 s) because of the added JavaScript, even though the page now transfers 4.9 MB instead of 14.9 MB, while accessibility went from 81 to 100 and SEO from 82 to 100. I accepted it for accessibility, i18n and search; lazy-loading the combobox and the second locale is the next step.',
+        es: 'Lo que no mejoró: el Performance de Lighthouse en móvil bajó de 92 a 86 (LCP de 2,8 s a 3,5 s) por el JavaScript añadido, aunque la página transfiere ahora 4,9 MB en lugar de 14,9 MB, mientras la accesibilidad pasó de 81 a 100 y el SEO de 82 a 100. Lo acepté a cambio de accesibilidad, i18n y búsqueda; cargar de forma diferida el combobox y el segundo idioma es el siguiente paso.',
       },
     ],
-    stack: ['Vue 3', 'TypeScript', 'Vite', 'PrimeVue', 'Tailwind CSS', 'Chart.js', 'Vue I18n', 'Vuelidate'],
+    stack: ['Vue 3', 'TypeScript', 'Vite', 'Vue Router', 'vue-i18n', 'Reka UI', 'Sass', 'Vitest', 'GitHub Actions'],
     links: {
-      live: 'https://v-pelaez.github.io/RPG-Adventures/',
-      github: 'https://github.com/v-pelaez/RPG-Adventures',
+      live: 'https://v-pelaez.github.io/oasis-climb-ui/',
+      github: 'https://github.com/v-pelaez/oasis-climb-ui',
     },
     media: {
       kind: 'image',
+      image: { src: '/images/projects/oasis-climb-ui.jpg', width: 1600, height: 806 },
       alt: {
-        en: 'Desktop screenshot of the RPG-Adventures single-page app',
-        es: 'Captura de escritorio de la aplicación RPG-Adventures',
+        en: 'Desktop screenshot of the Oasis Climb UI home page with its video hero',
+        es: 'Captura de escritorio de la portada de Oasis Climb UI con su carrusel de vídeo',
       },
     },
   },

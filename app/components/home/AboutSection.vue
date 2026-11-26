@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { headlineCrossIndex } from '../../utils/crossedHeadlines'
 import CrossedHeading from '../CrossedHeading.vue'
 
 withDefaults(defineProps<{ portraitSrc?: string; location: string }>(), { portraitSrc: undefined })
@@ -8,7 +9,7 @@ withDefaults(defineProps<{ portraitSrc?: string; location: string }>(), { portra
   <section
     id="about"
     aria-labelledby="about-title"
-    class="relative scroll-mt-16 border-t border-line px-4 py-[clamp(56px,11cqi,128px)] sm:px-8 lg:px-12"
+    class="relative scroll-mt-20 border-t border-line px-4 py-[clamp(56px,11cqi,128px)] sm:px-8 lg:px-12"
   >
     <div class="grid">
       <!-- Retrato en duotono: gris multiplicado sobre --field y capa --field-fg en "lighten" que sube los negros -->
@@ -52,8 +53,8 @@ withDefaults(defineProps<{ portraitSrc?: string; location: string }>(), { portra
         <span class="sr-only">{{ $t('about.title.first') }} {{ $t('about.title.second') }} {{ $t('about.title.third') }}</span>
         <span class="block" aria-hidden="true">
           <CrossedHeading class="block whitespace-nowrap" level="span" :text="$t('about.title.first')" :cross-index="-1" />
-          <CrossedHeading class="block whitespace-nowrap" level="span" by="word" :text="$t('about.title.second')" :cross-index="0" />
-          <CrossedHeading class="block whitespace-nowrap" level="span" :text="$t('about.title.third')" :cross-index="-1" />
+          <CrossedHeading class="block whitespace-nowrap" level="span" :text="$t('about.title.second')" :cross-index="-1" />
+          <CrossedHeading class="block whitespace-nowrap" level="span" :text="$t('about.title.third')" :cross-index="headlineCrossIndex('about.title.third', $t('about.title.third'))" />
         </span>
       </h2>
     </div>

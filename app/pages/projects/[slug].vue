@@ -3,6 +3,8 @@ import type { LocaleCode } from '~/types/portfolio'
 import { getProject, localized, nextProject, projectIndex } from '~/utils/projects'
 import { projects } from '~/data/projects'
 import { pageTitle } from '~/utils/seo'
+import ActionIcon from '~/components/home/ActionIcon.vue'
+import ActionLink from '~/components/home/ActionLink.vue'
 
 const route = useRoute()
 const { t, locale } = useI18n()
@@ -43,14 +45,11 @@ usePageSeo({
   type: 'article',
 })
 
-// @container en la raíz del template: los titulares usan cqi como el mockup (verificado a 360/752/desktop)
-const actionClass =
-  'focus-ring group inline-flex min-h-11 items-center gap-[0.55em] font-serif text-[17px] font-semibold tracking-[0.06em] text-fg uppercase italic lg:text-[19px]'
 </script>
 
 <template>
   <div class="@container">
-    <div class="px-4 pt-2 pb-10 sm:px-8 sm:pb-14 lg:px-12 lg:pb-20">
+    <div class="mx-auto w-full max-w-[1280px] px-4 pt-2 pb-10 sm:px-8 sm:pb-14 lg:px-12 lg:pb-20">
       <nav :aria-label="t('projectPage.breadcrumb')" class="flex flex-wrap items-center justify-between gap-x-6">
         <ol class="flex flex-wrap items-center gap-x-2.5 font-display text-xs leading-[1.3] font-bold tracking-[0.14em] uppercase">
           <li>
@@ -61,10 +60,7 @@ const actionClass =
           <li aria-hidden="true">/</li>
           <li aria-current="page" class="text-muted">{{ index }} — {{ project.title }}</li>
         </ol>
-        <NuxtLink :to="`${home}#work`" :class="actionClass">
-          <span aria-hidden="true" class="font-sans text-[1.25em] leading-none font-extrabold not-italic text-hot">←</span>
-          <span>{{ t('actions.back') }}</span>
-        </NuxtLink>
+        <ActionLink :route="`${home}#work`" to="back">{{ t('actions.back') }}</ActionLink>
       </nav>
 
       <CrossedHeading
@@ -76,19 +72,11 @@ const actionClass =
 
       <div class="grid gap-7 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
         <div>
-          <p class="max-w-[32em] text-[clamp(18px,1.4cqi+10px,26px)] leading-[1.35]">{{ loc(project.summary) }}</p>
+          <p class="max-w-[32em] text-[clamp(18px,1.4cqi+10px,26px)] leading-[1.35]"><RichText :text="loc(project.summary)" /></p>
           <div v-if="actions.length" class="mt-5 flex flex-wrap gap-x-7 gap-y-0.5">
-            <a
-              v-for="action in actions"
-              :key="action.key"
-              :href="action.href"
-              target="_blank"
-              rel="noopener noreferrer"
-              :class="actionClass"
-            >
-              <span class="group-hover:underline group-hover:decoration-2 group-hover:underline-offset-[0.25em]">{{ action.label }}</span>
-              <span aria-hidden="true" class="font-sans text-[1.25em] leading-none font-extrabold not-italic text-hot">↗&#xFE0E;</span>
-            </a>
+            <ActionLink v-for="action in actions" :key="action.key" :href="action.href" to="reach" external>{{
+              action.label
+            }}</ActionLink>
           </div>
         </div>
         <ProjectMeta :items="metaItems" />
@@ -99,9 +87,19 @@ const actionClass =
     <section
       v-if="project.media.kind === 'diagram'"
       :aria-label="t('projectPage.visual')"
-      class="px-4 pb-10 sm:px-8 lg:px-12"
+      class="grid place-items-center gap-8 overflow-hidden bg-field px-4 py-7 text-field-fg sm:px-8 sm:py-14 lg:px-12 lg:py-[min(7cqi,88px)]"
     >
-      <ProjectGearflowStateDiagram />
+      <!-- Por qué: mismo marco (fondo --field, figura de 920px con esquinas redondeadas) que el visual de los demás proyectos -->
+      <div class="w-[min(100%,920px)] rounded-md bg-bg p-5 text-fg">
+        <ProjectGearflowStateDiagram />
+      </div>
+      <figure v-if="project.media.screenshot" class="w-[min(100%,920px)] overflow-hidden rounded-md">
+        <ProjectImage
+          :image="project.media.screenshot.image"
+          :alt="loc(project.media.screenshot.alt)"
+          :pending-label="t('projectPage.capturePending')"
+        />
+      </figure>
     </section>
     <section
       v-else
@@ -126,49 +124,43 @@ const actionClass =
       </figure>
     </section>
 
-    <section class="grid gap-7 border-t border-line px-4 py-12 sm:px-8 sm:py-[min(9cqi,104px)] lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:gap-14 lg:px-12">
-      <h2 class="font-display text-[clamp(24px,3cqi,40px)] leading-[0.95] font-extrabold tracking-[-0.02em] text-display uppercase wrap-anywhere">
-        {{ t('project.context') }}
-      </h2>
-      <p class="max-w-[60ch] min-w-0 text-lg wrap-anywhere">{{ loc(project.context) }}</p>
-    </section>
+    <div class="mx-auto w-full max-w-[1280px] px-4 sm:px-8 lg:px-12">
+      <ProjectCaseSection :index="projectIndex(0)" :title="t('project.context')">
+        <p class="max-w-[60ch] text-lg wrap-anywhere"><RichText :text="loc(project.context)" /></p>
+      </ProjectCaseSection>
 
-    <section class="grid gap-7 border-t border-line px-4 py-12 sm:px-8 sm:py-[min(9cqi,104px)] lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:gap-14 lg:px-12">
-      <h2 class="font-display text-[clamp(24px,3cqi,40px)] leading-[0.95] font-extrabold tracking-[-0.02em] text-display uppercase wrap-anywhere">
-        {{ t('project.decisions') }}
-      </h2>
-      <ol class="min-w-0">
-        <li
-          v-for="(decision, i) in project.decisions"
-          :key="i"
-          class="grid gap-x-6 gap-y-1.5 border-t border-line py-6 last:border-b sm:grid-cols-[clamp(72px,12cqi,140px)_1fr]"
-        >
-          <span
-            aria-hidden="true"
-            class="font-serif text-[clamp(48px,8cqi,92px)] leading-[0.85] font-light text-hot italic"
-            style="font-variation-settings: 'WONK' 1, 'opsz' 144"
-            >{{ projectIndex(i) }}</span
+      <ProjectCaseSection :index="projectIndex(1)" :title="t('project.decisions')">
+        <ol>
+          <li
+            v-for="(decision, i) in project.decisions"
+            :key="i"
+            class="grid gap-x-6 gap-y-1.5 pb-8 last:pb-0 sm:grid-cols-[clamp(72px,12cqi,140px)_1fr]"
           >
-          <div class="min-w-0">
-            <h3 class="mb-2.5 font-display text-[clamp(19px,1.6cqi+9px,26px)] leading-[1.1] font-extrabold tracking-[-0.01em] uppercase wrap-anywhere">
-              {{ loc(decision.title) }}
-            </h3>
-            <p class="max-w-[56ch] wrap-anywhere">{{ loc(decision.description) }}</p>
-          </div>
-        </li>
-      </ol>
-    </section>
+            <span
+              aria-hidden="true"
+              class="font-serif text-[clamp(48px,8cqi,92px)] leading-[0.85] font-light text-hot italic"
+              style="font-variation-settings: 'WONK' 1, 'opsz' 144"
+              >{{ projectIndex(i) }}</span
+            >
+            <div class="min-w-0">
+              <h3 class="mb-2.5 font-display text-[clamp(19px,1.6cqi+9px,26px)] leading-[1.1] font-extrabold tracking-[-0.01em] uppercase wrap-anywhere">
+                <RichText :text="loc(decision.title)" />
+              </h3>
+              <p class="max-w-[56ch] wrap-anywhere"><RichText :text="loc(decision.description)" /></p>
+            </div>
+          </li>
+        </ol>
+      </ProjectCaseSection>
 
-    <section class="grid gap-7 border-t border-line px-4 py-12 sm:px-8 sm:py-[min(9cqi,104px)] lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:gap-14 lg:px-12">
-      <h2 class="font-display text-[clamp(24px,3cqi,40px)] leading-[0.95] font-extrabold tracking-[-0.02em] text-display uppercase wrap-anywhere">
-        {{ t('project.challenges') }}
-      </h2>
-      <ul class="min-w-0">
-        <li v-for="(challenge, i) in project.challenges" :key="i" class="max-w-[60ch] border-t border-line py-3.5 last:border-b wrap-anywhere">
-          {{ loc(challenge) }}
-        </li>
-      </ul>
-    </section>
+      <ProjectCaseSection :index="projectIndex(2)" :title="t('project.challenges')">
+        <ul>
+          <li v-for="(challenge, i) in project.challenges" :key="i" class="flex max-w-[60ch] gap-3 pb-4 last:pb-0 wrap-anywhere">
+            <span aria-hidden="true" class="mt-[0.6em] size-2 shrink-0 rotate-45 bg-hot"></span>
+            <span class="min-w-0"><RichText :text="loc(challenge)" /></span>
+          </li>
+        </ul>
+      </ProjectCaseSection>
+    </div>
 
     <NuxtLink
       v-if="next"
@@ -178,7 +170,7 @@ const actionClass =
       <p class="font-display text-xs leading-[1.4] font-bold tracking-[0.08em] uppercase">{{ t('project.nextProject') }} — {{ nextIndex }}</p>
       <span class="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <CrossedHeading :text="next.title" :cross-index="next.crossedIndex" level="span" class="block min-w-0 text-[min(7.4cqi,96px)] leading-[0.95]! wrap-anywhere" />
-        <span aria-hidden="true" class="font-sans text-[min(10.4cqi,124px)] leading-[0.8] font-extrabold text-hot motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:translate-x-2.5">→</span>
+        <ActionIcon kind="go" class="size-[min(10.4cqi,124px)]! motion-safe:duration-300 motion-safe:group-hover:translate-x-2.5" />
       </span>
     </NuxtLink>
   </div>

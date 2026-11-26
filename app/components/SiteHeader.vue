@@ -24,12 +24,31 @@ onBeforeUnmount(() => document.removeEventListener('keydown', handleKeydown))
 // El menú se cierra al navegar (cambio de ruta o de hash)
 watch(() => route.fullPath, close)
 
+// Cabecera sticky: se oculta al bajar y reaparece sólida al subir (headerState)
+const headerEl = ref<HTMLElement | null>(null)
+const focusInside = ref(false)
+const { hidden, solid, update } = useHideOnScroll(open, focusInside)
+function onFocusIn() {
+  focusInside.value = true
+  update()
+}
+function onFocusOut(event: FocusEvent) {
+  focusInside.value = !!headerEl.value?.contains(event.relatedTarget as Node | null)
+}
+watch(open, update)
+
 const navLink =
   'focus-ring inline-flex min-h-11 items-center font-display text-[13px] font-bold tracking-[0.14em] uppercase'
 </script>
 
 <template>
-  <header class="relative z-30 flex min-h-18 items-center justify-between gap-4 px-4 py-2 sm:px-8 lg:px-12">
+  <header
+    ref="headerEl"
+    class="sticky top-0 z-30 flex min-h-18 items-center justify-between gap-4 border-b px-4 py-2 transition-transform duration-300 motion-reduce:transition-none sm:px-8 lg:px-[max(48px,calc((100cqi-1280px)/2))]"
+    :class="[solid ? 'border-line bg-bg' : 'border-transparent', hidden ? '-translate-y-full' : 'translate-y-0']"
+    @focusin="onFocusIn"
+    @focusout="onFocusOut"
+  >
     <NuxtLink
       :to="localePath('/')"
       :aria-label="$t('nav.home')"

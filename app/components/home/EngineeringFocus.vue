@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { headlineCrossIndex } from '../../utils/crossedHeadlines'
 const { tm, rt, t } = useI18n()
 
 const KEYS = ['frontend', 'backend', 'delivery'] as const
@@ -10,14 +11,9 @@ const columns = computed(() =>
   })),
 )
 
-// Por qué: el cruce cae en la "I" de ENGINEERING / en la "N" tras la "I" de INGENIERÍA, como en la maqueta
+// Por qué: el cruce cae en la G (ENGINEERING / INGENIERÍA); la regla de letras vive en crossedHeadlines
 const title = computed(() => t('focus.title'))
-const crossIndex = computed(() => {
-  const en = title.value.indexOf('ENGINEERING')
-  if (en >= 0) return en + 8
-  const es = title.value.indexOf('INGENIERÍA')
-  return es >= 0 ? es + 1 : -1
-})
+const crossIndex = computed(() => headlineCrossIndex('focus.title', title.value))
 </script>
 
 <template>

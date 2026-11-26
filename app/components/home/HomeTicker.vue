@@ -15,10 +15,9 @@ const items = computed(() => (tm('ticker') as string[]).map((m) => rt(m)))
         :class="copy === 2 ? 'motion-reduce:hidden' : ''"
       >
         <li
-          v-for="(item, i) in items"
+          v-for="item in items"
           :key="item"
-          class="inline-flex items-center gap-3.5 px-7 py-[15px] font-display text-[15px] leading-none font-extrabold tracking-[0.08em] whitespace-nowrap uppercase after:ml-3.5 after:size-2 after:rotate-45 after:bg-field-fg after:content-[''] before:size-2.5 before:rounded-full before:bg-field-fg"
-          :class="i === 0 ? 'before:content-[\'\']' : ''"
+          class="inline-flex items-center gap-3.5 px-7 py-[15px] font-display text-[15px] leading-none font-extrabold tracking-[0.08em] whitespace-nowrap uppercase after:ml-3.5 after:size-2 after:rotate-45 after:bg-field-fg after:content-['']"
         >
           {{ item }}
         </li>

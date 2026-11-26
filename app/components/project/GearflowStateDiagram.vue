@@ -1,178 +1,141 @@
 <script setup lang="ts">
-import { GEARFLOW_CONSTRAINT_LINES, GEARFLOW_I18N_KEYS, GEARFLOW_STATES } from '~/utils/gearflowDiagram'
+import {
+  GEARFLOW_DAYS,
+  GEARFLOW_I18N_KEYS as K,
+  GEARFLOW_MONTHS,
+  GEARFLOW_ROWS,
+  GEARFLOW_STATES,
+  gearflowStateKey,
+} from '~/utils/gearflowDiagram'
+import type { GearflowSegment } from '~/utils/gearflowDiagram'
 
 const { t } = useI18n()
-// useId evita ids duplicados (marcadores, aria-labelledby) si el componente se monta más de una vez
+// useId evita ids duplicados si el componente se monta más de una vez
 const uid = useId()
 
-// Posiciones de cada estado por variante; los trazos de las flechas se escriben a mano abajo
-const H_POS: Record<string, number> = { DRAFT: 4, CONFIRMED: 170, PREPARING: 336, DISPATCHED: 502, RETURNED: 668 }
-const V_POS: Record<string, number> = { DRAFT: 10, CONFIRMED: 196, PREPARING: 276, DISPATCHED: 356, RETURNED: 436 }
-const mainStates = GEARFLOW_STATES.filter((s) => s.id !== 'CANCELLED')
+// CANCELLED no es un paso del camino: se cuenta aparte en una nota
+const steps = GEARFLOW_STATES.filter((s) => s.id !== 'CANCELLED')
+
+// Por qué: estilos por tipo de tramo; el 409 lleva borde discontinuo en --hot
+const SEGMENT_CLASS: Record<GearflowSegment['kind'], string> = {
+  held: 'bg-field',
+  buffer: 'border-2 border-dashed border-fg',
+  ok: 'bg-fg text-bg',
+  conflict: 'border-2 border-dashed border-hot text-fg',
+}
+
+// +2: la columna 1 es la etiqueta de la fila y las rejillas CSS empiezan en 1
+const place = (s: GearflowSegment) => ({ gridColumn: `${s.from + 2} / span ${s.to - s.from + 1}` })
+const legend = [
+  { kind: 'held', key: K.legendHeld },
+  { kind: 'buffer', key: K.legendBuffer },
+  { kind: 'ok', key: K.legendOk },
+  { kind: 'conflict', key: K.legendConflict },
+] as const
 </script>
 
 <template>
-  <figure class="mt-7 border-t border-line pt-5">
-    <!-- Variante horizontal: el texto sigue legible desde md; por debajo se usa la vertical (sin scroll lateral a 360) -->
-    <svg
-      class="hidden h-auto w-full md:block"
-      viewBox="0 0 800 310"
-      role="img"
-      :aria-labelledby="`${uid}-ht ${uid}-hd`"
-      focusable="false"
-    >
-      <title :id="`${uid}-ht`">{{ t(GEARFLOW_I18N_KEYS.title) }}</title>
-      <desc :id="`${uid}-hd`">{{ t(GEARFLOW_I18N_KEYS.desc) }}</desc>
-      <defs>
-        <marker :id="`${uid}-ha`" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
-          <path class="fill-fg" d="M0 0L10 5L0 10z" />
-        </marker>
-        <marker :id="`${uid}-hx`" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
-          <path class="fill-hot" d="M0 0L10 5L0 10z" />
-        </marker>
-      </defs>
+  <figure>
+    <!-- Una sola imagen accesible para las dos vistas; el texto largo va en un nodo oculto referenciado -->
+    <div role="img" :aria-label="t(K.title)" :aria-describedby="`${uid}-desc`">
+      <!-- Móvil (< 752 px): solo el ciclo de vida -->
+      <div class="min-[752px]:hidden">
+        <ol class="m-0 list-none p-0">
+          <li v-for="(s, i) in steps" :key="s.id" class="flex gap-4">
+            <!-- Raíl: columna de 16 px; el tramo de línea llena el resto de la fila y arranca 5 px bajo el punto -->
+            <div class="flex w-4 shrink-0 flex-col items-center" aria-hidden="true">
+              <span
+                class="box-border size-4 rounded-full border-2"
+                :class="[
+                  s.id === 'RETURNED' ? 'border-fg bg-fg' : 'bg-bg',
+                  s.id === 'CONFIRMED' ? 'border-hot' : 'border-fg',
+                ]"
+              />
+              <span
+                v-if="i < steps.length - 1"
+                class="mt-[5px] w-0.5 flex-1"
+                :class="s.id === 'DRAFT' ? 'bg-hot' : 'bg-fg'"
+              />
+            </div>
+            <div class="min-w-0 pb-6" :class="{ 'pb-0': i === steps.length - 1 }">
+              <div class="flex items-baseline gap-3">
+                <span class="font-serif text-base text-muted italic">{{
+                  String(i + 1).padStart(2, '0')
+                }}</span>
+                <span
+                  class="font-display text-lg leading-tight font-extrabold tracking-wide text-fg"
+                  >{{ s.id }}</span
+                >
+              </div>
+              <p class="mt-1 text-sm text-muted">{{ t(gearflowStateKey(s.id)) }}</p>
+            </div>
+          </li>
+        </ol>
+        <p class="mt-5 border-t border-dashed border-hot pt-4 text-sm text-fg">
+          {{ t(K.cancelNote) }}
+        </p>
+      </div>
 
-      <!-- Transiciones -->
-      <g class="fill-none stroke-fg stroke-2">
-        <path d="M132 164H168" :marker-end="`url(#${uid}-ha)`" />
-        <path d="M298 164H334" :marker-end="`url(#${uid}-ha)`" />
-        <path d="M464 164H500" :marker-end="`url(#${uid}-ha)`" />
-        <path d="M630 164H666" :marker-end="`url(#${uid}-ha)`" />
-      </g>
-      <g class="fill-none stroke-hot stroke-2" stroke-dasharray="6 4">
-        <path d="M68 188V248" :marker-end="`url(#${uid}-hx)`" />
-        <path d="M234 188V224H68" />
-      </g>
-      <path class="fill-none stroke-fg stroke-2" stroke-dasharray="3 4" d="M151 140V110" />
-
-      <!-- Estados -->
-      <g v-for="s in mainStates" :key="s.id">
-        <rect
-          class="stroke-fg stroke-2"
-          :class="s.terminal ? 'fill-fg/10' : 'fill-bg'"
-          :x="H_POS[s.id]"
-          y="140"
-          width="128"
-          height="48"
-          rx="10"
-        />
-        <text
-          class="fill-fg font-display text-[11px] font-extrabold tracking-wider"
-          text-anchor="middle"
-          dominant-baseline="middle"
-          :x="(H_POS[s.id] ?? 0) + 64"
-          y="165"
+      <!-- Desde 752 px: solo la colisión de fechas -->
+      <div class="hidden min-[752px]:block">
+        <p class="m-0 font-display text-sm font-extrabold tracking-wide text-fg">
+          {{ t(K.gridTitle) }}
+        </p>
+        <div
+          class="mt-4 grid grid-cols-[5.5rem_repeat(12,minmax(0,1fr))] gap-y-2"
+          aria-hidden="true"
         >
-          {{ s.id }}
-        </text>
-      </g>
-      <rect class="fill-fg/10 stroke-fg stroke-2" x="4" y="250" width="128" height="48" rx="10" />
-      <text
-        class="fill-fg font-display text-[11px] font-extrabold tracking-wider"
-        text-anchor="middle"
-        dominant-baseline="middle"
-        x="68"
-        y="275"
-      >
-        CANCELLED
-      </text>
-
-      <!-- Barrera EXCLUDE USING gist -->
-      <rect class="fill-acid stroke-fg stroke-2" x="31" y="10" width="240" height="100" rx="4" />
-      <text class="fill-field-fg font-display text-[11px] font-extrabold tracking-widest" x="45" y="32">
-        {{ t(GEARFLOW_I18N_KEYS.guardTitle) }}
-      </text>
-      <text
-        v-for="(line, i) in GEARFLOW_CONSTRAINT_LINES"
-        :key="line"
-        class="fill-field-fg font-mono text-[12px]"
-        x="45"
-        :y="56 + i * 20"
-      >
-        {{ line }}
-      </text>
-    </svg>
-
-    <!-- Variante vertical para móvil: mismo contenido, viewBox estrecho para que el texto no se encoja -->
-    <svg
-      class="mx-auto block h-auto w-full max-w-[360px] md:hidden"
-      viewBox="0 0 330 490"
-      role="img"
-      :aria-labelledby="`${uid}-vt ${uid}-vd`"
-      focusable="false"
-    >
-      <title :id="`${uid}-vt`">{{ t(GEARFLOW_I18N_KEYS.title) }}</title>
-      <desc :id="`${uid}-vd`">{{ t(GEARFLOW_I18N_KEYS.desc) }}</desc>
-      <defs>
-        <marker :id="`${uid}-va`" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
-          <path class="fill-fg" d="M0 0L10 5L0 10z" />
-        </marker>
-        <marker :id="`${uid}-vx`" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
-          <path class="fill-hot" d="M0 0L10 5L0 10z" />
-        </marker>
-      </defs>
-
-      <g class="fill-none stroke-fg stroke-2">
-        <path d="M80 54V194" :marker-end="`url(#${uid}-va)`" />
-        <path d="M80 240V274" :marker-end="`url(#${uid}-va)`" />
-        <path d="M80 320V354" :marker-end="`url(#${uid}-va)`" />
-        <path d="M80 400V434" :marker-end="`url(#${uid}-va)`" />
-      </g>
-      <g class="fill-none stroke-hot stroke-2" stroke-dasharray="6 4">
-        <path d="M150 32H260V274" :marker-end="`url(#${uid}-vx)`" />
-        <path d="M150 218H260" />
-      </g>
-
-      <g v-for="s in mainStates" :key="s.id">
-        <rect
-          class="stroke-fg stroke-2"
-          :class="s.terminal ? 'fill-fg/10' : 'fill-bg'"
-          x="10"
-          :y="V_POS[s.id]"
-          width="140"
-          height="44"
-          rx="10"
-        />
-        <text
-          class="fill-fg font-display text-[11px] font-extrabold tracking-wider"
-          text-anchor="middle"
-          dominant-baseline="middle"
-          x="80"
-          :y="(V_POS[s.id] ?? 0) + 23"
+          <template v-for="m in GEARFLOW_MONTHS" :key="m.key">
+            <span
+              v-if="m.key === 'nov'"
+              class="col-start-2 border-b border-line pb-1 text-sm font-semibold text-muted"
+              :style="{ gridColumnEnd: `span ${m.span}` }"
+            >
+              {{ t(K.monthNov) }}
+            </span>
+            <span
+              v-else
+              class="border-b border-line pb-1 text-sm font-semibold text-muted"
+              :style="{ gridColumnEnd: `span ${m.span}` }"
+            >
+              {{ t(K.monthDec) }}
+            </span>
+          </template>
+          <span />
+          <span v-for="d in GEARFLOW_DAYS" :key="d" class="text-center text-sm text-muted">{{
+            d
+          }}</span>
+          <template v-for="row in GEARFLOW_ROWS" :key="row.id">
+            <span class="col-start-1 self-center font-display text-sm font-extrabold text-fg">
+              {{ row.id === 'held' ? t(K.held) : row.label }}
+            </span>
+            <span
+              v-for="s in row.segments"
+              :key="s.kind"
+              class="box-border flex h-9 items-center justify-center rounded-sm text-sm font-semibold"
+              :class="SEGMENT_CLASS[s.kind]"
+              :style="place(s)"
+            >
+              {{ s.label }}
+            </span>
+          </template>
+        </div>
+        <ul
+          class="mt-4 flex list-none flex-wrap gap-x-5 gap-y-2 p-0 text-sm text-fg"
+          aria-hidden="true"
         >
-          {{ s.id }}
-        </text>
-      </g>
-      <rect class="fill-fg/10 stroke-fg stroke-2" x="205" y="276" width="115" height="44" rx="10" />
-      <text
-        class="fill-fg font-display text-[10px] font-extrabold tracking-wider"
-        text-anchor="middle"
-        dominant-baseline="middle"
-        x="262"
-        y="299"
-      >
-        CANCELLED
-      </text>
+          <li v-for="l in legend" :key="l.kind" class="flex items-center gap-2">
+            <span class="box-border size-4 rounded-sm" :class="SEGMENT_CLASS[l.kind]" />
+            {{ t(l.key) }}
+          </li>
+        </ul>
+      </div>
+    </div>
+    <span :id="`${uid}-desc`" class="sr-only">{{ t(K.desc) }}</span>
 
-      <!-- La barrera se dibuja encima de la flecha DRAFT -> CONFIRMED: es lo que esa transición debe cruzar -->
-      <rect class="fill-acid stroke-fg stroke-2" x="10" y="76" width="220" height="100" rx="4" />
-      <text class="fill-field-fg font-display text-[10px] font-extrabold tracking-widest" x="22" y="98">
-        {{ t(GEARFLOW_I18N_KEYS.guardTitle) }}
-      </text>
-      <text
-        v-for="(line, i) in GEARFLOW_CONSTRAINT_LINES"
-        :key="line"
-        class="fill-field-fg font-mono text-[12px]"
-        x="22"
-        :y="122 + i * 20"
-      >
-        {{ line }}
-      </text>
-    </svg>
-
-    <figcaption class="mt-3 text-[13px] text-muted">
-      <strong class="font-display text-fg">{{ t(GEARFLOW_I18N_KEYS.explanationTitle) }}</strong>
-      {{ t(GEARFLOW_I18N_KEYS.explanation) }}
+    <figcaption class="mt-4 text-sm text-muted">
+      <span class="min-[752px]:hidden">{{ t(K.lifecycleProse) }}</span>
+      <span class="hidden min-[752px]:inline">{{ t(K.gridProse) }}</span>
     </figcaption>
   </figure>
 </template>

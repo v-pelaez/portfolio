@@ -24,13 +24,13 @@ export default defineNuxtConfig({
 
   app: {
     head: {
-      // Bloqueante y crítico para fijar la clase de tema antes del primer pintado (sin FOUC).
+      // Bloqueante y crítico para fijar el atributo data-theme antes del primer pintado (sin FOUC).
       // Debe mantenerse equivalente a resolveTheme() en app/utils/theme.ts.
       script: [
         {
           key: 'theme-init',
           tagPriority: 'critical',
-          innerHTML: "(function(){var t='dark';try{var s=localStorage.getItem('theme');if(s==='dark'||s==='light'){t=s}else if(window.matchMedia('(prefers-color-scheme: light)').matches){t='light'}}catch(e){}document.documentElement.classList.add(t)})()",
+          innerHTML: "(function(){try{if(localStorage.getItem('theme')==='dark'){document.documentElement.setAttribute('data-theme','dark')}}catch(e){}})()",
         },
       ],
     },

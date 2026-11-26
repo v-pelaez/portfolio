@@ -14,6 +14,7 @@
   },
   "actions": {
     "selectedWork": "SELECTED WORK",
+    "getInTouch": "GET IN TOUCH",
     "downloadCv": "DOWNLOAD CV",
     "copyEmail": "COPY EMAIL",
     "emailCopied": "EMAIL COPIED",
@@ -40,11 +41,11 @@
   "seo": {
     "homeTitle": "Víctor Peláez — Full-Stack TypeScript Developer",
     "homeDescription": "I build maintainable web applications and transactional backends with Vue.js, Nuxt, NestJS, and PostgreSQL.",
-    "ogImageAlt": "Víctor Peláez, Full-Stack TypeScript Developer: name and role on a dark background",
+    "ogImageAlt": "Víctor Peláez, Full-Stack TypeScript Developer: name, role and stack on a light typographic card with the P of Peláez crossed in red",
     "notFoundDescription": "Page not found"
   },
   "hero": {
-    "kicker": "AVAILABLE FOR FULL-STACK / FRONTEND TS ROLES",
+    "kicker": "AVAILABLE FOR HIRE · FULL-STACK TYPESCRIPT",
     "lines": {
       "first": "FULL-STACK",
       "second": "TYPESCRIPT",
@@ -142,7 +143,7 @@
   },
   "contact": {
     "title": "CONTACT",
-    "lead": "TODO: Contact call to action (EN)",
+    "lead": "Hiring a full-stack TypeScript developer? Email me and I'll reply within two working days.",
     "emailLabel": "Email",
     "headline": {
       "first": "LET'S WORK",
@@ -169,7 +170,8 @@
     "deployment": {
       "PRODUCTION": "PRODUCTION",
       "DEMO": "DEMO",
-      "IN_DEVELOPMENT": "IN DEVELOPMENT"
+      "IN_DEVELOPMENT": "IN DEVELOPMENT",
+      "SOURCE_ONLY": "SOURCE ONLY"
     },
     "repo": {
       "PUBLIC": "PUBLIC REPO",
@@ -178,11 +180,26 @@
   },
   "diagram": {
     "gearflow": {
-      "title": "Rental order state machine in gearflow-api",
-      "desc": "A rental order starts as DRAFT and moves to CONFIRMED, PREPARING, DISPATCHED and RETURNED. DRAFT and CONFIRMED can also go to CANCELLED. The step from DRAFT to CONFIRMED is guarded by a PostgreSQL exclusion constraint that rejects overlapping bookings of the same equipment unit.",
-      "guardTitle": "GUARD · NO OVERLAP",
-      "explanationTitle": "Why EXCLUDE USING gist?",
-      "explanation": "The constraint lives in PostgreSQL, not in application code: two active bookings of the same unit cannot have overlapping date ranges, so a double booking fails atomically even when two requests race. Back-to-back rentals are still allowed because the range is half-open."
+      "title": "Sony FX6 #PG-01 booking lifecycle and date collision in gearflow-api",
+      "desc": "A rental order moves from DRAFT to CONFIRMED, PREPARING, DISPATCHED and RETURNED; DRAFT or CONFIRMED can go to CANCELLED, which releases the dates. Confirming blocks the dates: for the Sony FX6 #PG-01 over 27 Nov to 8 Dec 2026, one booking already holds 27 to 30 Nov plus a buffer on 1 Dec. The first request for 4 to 7 Dec gets 200, and the four others for the same dates get 409.",
+      "gridTitle": "Sony FX6 #PG-01 · 27 Nov – 8 Dec 2026",
+      "monthNov": "Nov",
+      "monthDec": "Dec",
+      "held": "Held",
+      "legendHeld": "Reserved",
+      "legendBuffer": "Buffer",
+      "legendOk": "200 accepted",
+      "legendConflict": "409 conflict",
+      "gridProse": "Five requests ask for the same unit on 4 to 7 Dec. The first one wins and the other four are rejected with 409, because PostgreSQL refuses overlapping dates for one unit even when the requests race.",
+      "cancelNote": "DRAFT or CONFIRMED can go to CANCELLED, which releases the dates.",
+      "lifecycleProse": "Confirming an order blocks its dates: while it is active, no other order can take the same unit on overlapping days.",
+      "states": {
+        "DRAFT": "Created, nothing is blocked yet.",
+        "CONFIRMED": "The dates are blocked for this unit.",
+        "PREPARING": "The equipment is being prepared.",
+        "DISPATCHED": "The equipment is out with the customer.",
+        "RETURNED": "Back in the warehouse. The order is closed."
+      }
     }
   },
   "notFound": {
@@ -196,9 +213,6 @@
     "capture": "Capture not found · 16:10"
   },
   "home": {
-    "capture": {
-      "label": "Capture · {name}"
-    },
     "cvOther": "CV ({lang})",
     "badgesLabel": "Project tags"
   },

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 // @ts-expect-error script .mjs sin tipos
-import { defaultFiles, run } from '../scripts/check-links.mjs'
+import { run } from '../scripts/check-links.mjs'
 
 function fixture(content: string) {
   const file = join(mkdtempSync(join(tmpdir(), 'links-')), 'f.ts')
@@ -40,10 +40,5 @@ describe('check-links', () => {
     expect(await run([fixture(`x: 'TODO: fill'`)], { fetch, log: () => {} })).toBe(1)
     expect(await run([fixture(`url: 'https://example.com'`)], { fetch, log: () => {} })).toBe(1)
     expect(fetch).not.toHaveBeenCalled()
-  })
-
-  it('fails on the current repo placeholders', async () => {
-    const fetch = reply(200)
-    expect(await run(defaultFiles(), { fetch, log: () => {} })).toBe(1)
   })
 })

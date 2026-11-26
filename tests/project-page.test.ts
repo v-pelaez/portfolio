@@ -105,3 +105,20 @@ describe('project lookup', () => {
     expect(nextProject(projects[0]?.slug ?? '')?.slug).toBe(projects[1]?.slug)
   })
 })
+
+describe('CaseSection', () => {
+  it('renders the numbered label, the title and the slot content', async () => {
+    const { default: CaseSection } = await import('../app/components/project/CaseSection.vue')
+    const html = await renderToString(
+      createSSRApp({
+        components: { CaseSection },
+        template: '<CaseSection index="02" title="Decisions"><p>Body</p></CaseSection>',
+      }),
+    )
+    expect(html).toContain('02')
+    expect(html).toContain('<h2')
+    expect(html).toContain('Decisions')
+    expect(html).toContain('<p>Body</p>')
+    expect(html).toContain('border-t border-line')
+  })
+})

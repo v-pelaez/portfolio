@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import { headlineCrossIndex } from '../../utils/crossedHeadlines'
 import { ref, watch } from 'vue'
 import CrossedHeading from '../CrossedHeading.vue'
 import { useCopyToClipboard } from '../../composables/useCopyToClipboard'
 import type { CvChoice } from '../../utils/cv'
+import ActionIcon from './ActionIcon.vue'
 import ActionLink from './ActionLink.vue'
 
 const props = withDefaults(
@@ -41,13 +43,13 @@ const actionCls =
   <section
     id="contact"
     aria-labelledby="contact-title"
-    class="relative scroll-mt-16 border-t border-line px-4 py-[clamp(56px,11cqi,128px)] sm:px-8 lg:px-12"
+    class="relative scroll-mt-20 border-t border-line px-4 py-[clamp(56px,11cqi,128px)] sm:px-8 lg:px-12"
   >
     <h2 id="contact-title" class="text-[min(8.2cqi,100px)] leading-[0.95]">
       <span class="sr-only">{{ $t('contact.headline.first') }} {{ $t('contact.headline.second') }}</span>
       <span class="block" aria-hidden="true">
-        <CrossedHeading class="block whitespace-nowrap" level="span" :text="$t('contact.headline.first')" :cross-index="-1" />
-        <CrossedHeading class="block whitespace-nowrap" level="span" :text="$t('contact.headline.second')" :cross-index="0" />
+        <CrossedHeading class="block whitespace-nowrap" level="span" :text="$t('contact.headline.first')" :cross-index="headlineCrossIndex('contact.headline.first', $t('contact.headline.first'))" />
+        <CrossedHeading class="block whitespace-nowrap" level="span" :text="$t('contact.headline.second')" :cross-index="-1" />
       </span>
     </h2>
     <p class="mt-7 max-w-[36ch] text-[17px] text-muted">{{ $t('contact.lead') }}</p>
@@ -64,7 +66,7 @@ const actionCls =
         <span class="group-hover/act:underline group-hover/act:decoration-2 group-hover/act:underline-offset-[0.25em]">{{
           copied ? $t('actions.emailCopied') : $t('actions.copyEmail')
         }}</span>
-        <span class="font-sans text-[1.25em] leading-none font-extrabold text-hot not-italic" aria-hidden="true">{{ copied ? '✓' : '↘' }}&#xFE0E;</span>
+        <ActionIcon kind="reach" />
       </button>
     </div>
     <!-- Región viva siempre presente en el DOM: los lectores solo anuncian cambios de una región ya existente -->
@@ -80,9 +82,9 @@ const actionCls =
     </p>
 
     <div class="mt-[clamp(28px,5cqi,56px)] flex flex-wrap gap-x-8 border-t border-line pt-3">
-      <ActionLink v-if="isSet(github)" :href="github" arrow="↗" external>{{ $t('actions.github') }}</ActionLink>
-      <ActionLink v-if="isSet(linkedin)" :href="linkedin" arrow="↗" external>{{ $t('actions.linkedin') }}</ActionLink>
-      <ActionLink v-if="cv" :href="cv.href" arrow="↗" download>
+      <ActionLink v-if="isSet(github)" :href="github" to="reach" external>{{ $t('actions.github') }}</ActionLink>
+      <ActionLink v-if="isSet(linkedin)" :href="linkedin" to="reach" external>{{ $t('actions.linkedin') }}</ActionLink>
+      <ActionLink v-if="cv" :href="cv.href" to="download" download>
         {{ cv.fallback ? $t('home.cvOther', { lang: cv.locale.toUpperCase() }) : $t('actions.downloadCv') }}
       </ActionLink>
     </div>

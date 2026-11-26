@@ -1,19 +1,17 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { splitCrossed } from '../utils/crossedHeading'
-import type { CrossMode } from '../utils/crossedHeading'
 
 const props = withDefaults(
   defineProps<{
     text: string
     crossIndex: number
     level?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'span'
-    by?: CrossMode
   }>(),
-  { level: 'h2', by: 'letter' },
+  { level: 'h2' },
 )
 
-const parts = computed(() => splitCrossed(props.text, props.crossIndex, props.by))
+const parts = computed(() => splitCrossed(props.text, props.crossIndex))
 </script>
 
 <template>
@@ -25,7 +23,7 @@ const parts = computed(() => splitCrossed(props.text, props.crossIndex, props.by
     <span class="sr-only">{{ text }}</span>
     <span aria-hidden="true">{{ parts.before }}<span
         v-if="parts.crossed"
-        class="mx-[0.02em] inline-block origin-[50%_70%] -rotate-4 font-serif text-[1.12em] leading-[0.6] font-light tracking-normal text-hot normal-case italic"
+        class="relative top-[0.09em] mx-[0.02em] inline-block origin-[50%_50%] -rotate-4 font-serif text-[1.45em] leading-[0.6] font-light tracking-normal text-hot uppercase italic"
         style="font-variation-settings: 'WONK' 1, 'opsz' 144"
         >{{ parts.crossed }}</span
       >{{ parts.after }}</span>

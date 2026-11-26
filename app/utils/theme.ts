@@ -1,18 +1,16 @@
 export type Theme = 'dark' | 'light'
 
 export const THEME_STORAGE_KEY = 'theme'
-export const DEFAULT_THEME: Theme = 'dark'
+export const DEFAULT_THEME: Theme = 'light'
 
 export function isTheme(value: unknown): value is Theme {
   return value === 'dark' || value === 'light'
 }
 
-// Orden de decisión: preferencia guardada -> esquema del sistema -> dark.
-// Recibe lecturas ya hechas (no toca window) para poder probarla en node.
-export function resolveTheme(stored: unknown, prefersLight: boolean | null): Theme {
-  if (isTheme(stored)) return stored
-  if (prefersLight === true) return 'light'
-  return DEFAULT_THEME
+// Orden de decisión: preferencia guardada -> light. No se mira prefers-color-scheme (PF-D55).
+// Recibe la lectura ya hecha (no toca window) para poder probarla en node.
+export function resolveTheme(stored: unknown): Theme {
+  return isTheme(stored) ? stored : DEFAULT_THEME
 }
 
 // localStorage puede lanzar (modo privado, cookies bloqueadas): nunca debe romper la página

@@ -23,3 +23,13 @@ describe.skipIf(!built)('generated HTML SEO tags', () => {
     }
   })
 })
+
+describe('public/og-image.png', () => {
+  it('is a 1200x630 PNG', () => {
+    const png = readFileSync(new URL('../public/og-image.png', import.meta.url))
+    expect(png.subarray(1, 4).toString('ascii')).toBe('PNG')
+    // IHDR: ancho y alto como enteros de 32 bits big-endian en los bytes 16 y 20
+    expect(png.readUInt32BE(16)).toBe(1200)
+    expect(png.readUInt32BE(20)).toBe(630)
+  })
+})

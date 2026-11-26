@@ -11,11 +11,13 @@
     "lint": "eslint .",
     "check": "npm run lint && npm run typecheck && npm run test",
     "test": "vitest run",
+    "build:og-image": "node scripts/build-og-image.mjs",
     "check:content": "node scripts/check-content.mjs",
     "check:links": "node scripts/check-links.mjs",
     "test:a11y": "npm run generate && vitest run --config vitest.a11y.config.ts"
   },
   "dependencies": {
+    "lucide-vue-next": "^1.0.0",
     "nuxt": "^4.6.4",
     "vue": "^3.5.45",
     "vue-router": "^5.5.1"

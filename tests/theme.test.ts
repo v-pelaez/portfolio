@@ -12,18 +12,15 @@ const throwing = {
 
 describe('resolveTheme', () => {
   it('uses the stored preference first', () => {
-    expect(resolveTheme('light', false)).toBe('light')
-    expect(resolveTheme('dark', true)).toBe('dark')
+    expect(resolveTheme('light')).toBe('light')
+    expect(resolveTheme('dark')).toBe('dark')
   })
-  it('falls back to the system scheme without preference', () => {
-    expect(resolveTheme(null, true)).toBe('light')
-  })
-  it('defaults to dark with nothing known', () => {
-    expect(resolveTheme(null, false)).toBe('dark')
-    expect(resolveTheme(null, null)).toBe('dark')
+  it('defaults to light with nothing known (never looks at the system scheme)', () => {
+    expect(resolveTheme(null)).toBe('light')
+    expect(resolveTheme(undefined)).toBe('light')
   })
   it('ignores invalid stored values', () => {
-    expect(resolveTheme('purple', false)).toBe('dark')
+    expect(resolveTheme('purple')).toBe('light')
   })
 })
 
@@ -40,7 +37,7 @@ describe('storage helpers', () => {
   it('does not throw when localStorage throws', () => {
     expect(readStoredTheme(throwing)).toBeNull()
     expect(writeStoredTheme(throwing, 'dark')).toBe(false)
-    expect(resolveTheme(readStoredTheme(throwing), false)).toBe('dark')
+    expect(resolveTheme(readStoredTheme(throwing))).toBe('light')
   })
   it('handles missing storage', () => {
     expect(readStoredTheme(undefined)).toBeNull()

@@ -25,6 +25,22 @@ afterAll(async () => {
   server?.close()
 })
 
+describe('tema por defecto', () => {
+  it('primera visita es clara aun con el sistema en oscuro; el toggle pasa a oscuro y se recuerda', async () => {
+    const context = await browser.newContext({ colorScheme: 'dark' })
+    const page = await context.newPage()
+    const isDark = () => page.evaluate(() => document.documentElement.getAttribute('data-theme') === 'dark')
+    await page.goto(base + '/')
+    await page.waitForLoadState('networkidle')
+    expect(await isDark()).toBe(false)
+    await page.locator('button[aria-pressed]').first().click()
+    expect(await isDark()).toBe(true)
+    await page.reload()
+    expect(await isDark()).toBe(true)
+    await context.close()
+  })
+})
+
 describe.each(themes)('axe en tema %s', (theme) => {
   it.each(paths)('%s sin violaciones serias o críticas', async (path) => {
     const context = await browser.newContext({ reducedMotion: 'reduce' })
@@ -33,7 +49,7 @@ describe.each(themes)('axe en tema %s', (theme) => {
     const page = await context.newPage()
     await page.goto(base + path)
     await page.waitForLoadState('networkidle')
-    expect(await page.evaluate(() => document.documentElement.classList.contains('light'))).toBe(theme === 'light')
+    expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme') === 'dark')).toBe(theme === 'dark')
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
     const bad = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
     expect(bad.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ') + ' | ' + (n.any[0]?.message ?? '')).join(' ;; ')}`)).toEqual([])

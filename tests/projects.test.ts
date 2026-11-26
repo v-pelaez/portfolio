@@ -50,4 +50,10 @@ describe('catalog', () => {
   it('gearflow-api has no swagger link', () => {
     expect(getProject('gearflow-api')?.links.swagger).toBeUndefined()
   })
+  it('hnospelaez shows the short title but keeps the full name in the alt', () => {
+    const p = getProject('hnospelaez')
+    expect(p?.title).toBe('Hnos. Peláez')
+    expect(p?.media.alt.en).toContain('Hermanos Peláez')
+    expect(p?.media.alt.es).toContain('Hermanos Peláez')
+  })
 })

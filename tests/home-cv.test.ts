@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
 import { pickCv } from '../app/utils/cv'
 
 describe('pickCv', () => {
@@ -20,5 +21,24 @@ describe('pickCv', () => {
       locale: 'es',
       fallback: true,
     })
+  })
+})
+
+describe('HomeHero', () => {
+  const src = readFileSync(new URL('../app/components/home/HomeHero.vue', import.meta.url), 'utf8')
+
+  it('has no capture and three distinct actions', () => {
+    expect(src).not.toContain('ShotPlaceholder')
+    expect(src).not.toContain('<figure')
+    expect(src).toMatch(/href="#work" to="go"/)
+    expect(src).toMatch(/href="#contact" to="reach"/)
+    expect(src).toMatch(/to="download"/)
+  })
+
+  it('uses the 1280px centred column', () => {
+    for (const f of ['home/HomeHero.vue', 'home/SelectedWork.vue', 'SiteHeader.vue']) {
+      const c = readFileSync(new URL(`../app/components/${f}`, import.meta.url), 'utf8')
+      expect(c).toContain('lg:px-[max(48px,calc((100cqi-1280px)/2))]')
+    }
   })
 })
