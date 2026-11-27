@@ -1,7 +1,20 @@
 import { describe, expect, it } from 'vitest'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+import { site } from '../app/config/site'
 import { pickCv } from '../app/utils/cv'
 
+describe('site.cv', () => {
+  it.each(['en', 'es'] as const)('links the %s page to its own PDF, which exists in public/', (lang) => {
+    expect(pickCv(site.cv, lang)).toEqual({
+      href: `/cv/victor-pelaez-fullstack-${lang}.pdf`,
+      locale: lang,
+      fallback: false,
+    })
+    expect(existsSync(new URL(`../public${site.cv[lang]}`, import.meta.url))).toBe(true)
+  })
+})
+
+// La lógica de respaldo se mantiene por si un idioma se queda sin PDF en el futuro
 describe('pickCv', () => {
   it('returns null when there is no PDF at all', () => {
     expect(pickCv({ en: null, es: null }, 'en')).toBeNull()

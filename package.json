@@ -12,6 +12,7 @@
     "check": "npm run lint && npm run typecheck && npm run test",
     "test": "vitest run",
     "build:og-image": "node scripts/build-og-image.mjs",
+    "build:cv": "node scripts/build-cv.mjs",
     "check:content": "node scripts/check-content.mjs",
     "check:links": "node scripts/check-links.mjs",
     "test:a11y": "npm run generate && vitest run --config vitest.a11y.config.ts"
@@ -37,6 +38,7 @@
     "prettier": "^3.10.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
+    "unpdf": "^2.2.1",
     "vitest": "^5.1.0",
     "vue-tsc": "^3.3.14"
   }

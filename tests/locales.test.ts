@@ -17,6 +17,12 @@ describe('locales', () => {
     expect(keyPaths(load('es')).sort()).toEqual(keyPaths(load('en')).sort())
   })
 
+  it('both locales have the about.experience labels (PF-96)', () => {
+    for (const name of ['en', 'es']) {
+      expect(keyPaths(load(name)).filter((k) => k.startsWith('about.experience.')).length).toBeGreaterThan(0)
+    }
+  })
+
   it('the full-stack positioning has no "frontend" in hero.kicker, contact.lead or seo.*', () => {
     for (const name of ['en', 'es']) {
       const l = load(name) as {

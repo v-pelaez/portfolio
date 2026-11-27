@@ -14,7 +14,7 @@ async function render(component: object, props: Record<string, unknown>) {
 
 describe('AboutSection', () => {
   it('renders the duotone portrait with explicit size and lazy loading', async () => {
-    const html = await render(AboutSection, { portraitSrc: '/img/me.jpg', location: 'Madrid' })
+    const html = await render(AboutSection, { portraitSrc: '/img/me.jpg', location: 'Madrid', locale: 'en', localePath: (p: string) => p })
     expect(html).toContain('src="/img/me.jpg"')
     expect(html).toMatch(/width="\d+"/)
     expect(html).toMatch(/height="\d+"/)
@@ -23,7 +23,7 @@ describe('AboutSection', () => {
   })
 
   it('renders a coordinates block without a portrait and keeps the facts', async () => {
-    const html = await render(AboutSection, { location: 'Madrid, Spain' })
+    const html = await render(AboutSection, { location: 'Madrid, Spain', locale: 'en', localePath: (p: string) => p })
     expect(html).toContain('portrait-fallback')
     expect(html).toContain('40.4168')
     expect(html).not.toContain('<img')

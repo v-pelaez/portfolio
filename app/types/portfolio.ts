@@ -79,6 +79,6 @@ export interface SiteConfig {
   readonly linkedin: string
   readonly sourceRepo: string
   readonly location: LocalizedText
-  // null mientras el PDF no exista: la UI oculta o deshabilita la descarga
+  // Ruta del PDF por idioma; null si falta (la UI cae al del otro idioma o no pinta el botón)
   readonly cv: Readonly<Record<LocaleCode, string | null>>
 }

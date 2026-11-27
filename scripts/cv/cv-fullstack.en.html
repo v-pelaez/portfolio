@@ -1,0 +1,612 @@
+<!doctype html>
+<!-- EN translation of the sanitised CV (v-pelaez/my-cv, cv_victor_pelaez_fullstack_ts-v3.html @ 78b6d6f), printed by scripts/build-cv.mjs. Same design and facts as the ES version: update it whenever the pinned commit changes. No phone or personal email here: build-cv aborts if any appears. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Víctor Peláez — CV Full-Stack TypeScript Developer</title>
+    <!-- Editorial typefaces: Fraunces (display serif), IBM Plex Sans (body) and IBM Plex Mono (technical data) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Identity tokens shareable with the future Nuxt portfolio */
+      :root {
+        --ink-primary: #111414;
+        --ink-secondary: #2b3332;
+        --ink-muted: #566361;
+        --accent-teal: #0b6e66;
+        --accent-aqua: #159489;
+        --rule-strong: #111414;
+        --rule-subtle: #d5dddd;
+        --surface-screen: #e4e8e7;
+        --surface-paper: #ffffff;
+        --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+        --font-sans:
+          "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        --font-mono:
+          "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      /* Exact A4 page setup for direct export from the browser */
+      @page {
+        size: A4 portrait;
+        margin: 10mm 13mm;
+      }
+
+      body {
+        font-family: var(--font-sans);
+        color: var(--ink-primary);
+        background-color: var(--surface-screen);
+        line-height: 1.38;
+        font-size: 9.1pt;
+        -webkit-font-smoothing: antialiased;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      /* A4 sheet with a clean editorial layout, no boxes or artificial ornaments */
+      .cv-page {
+        width: 210mm;
+        min-height: 297mm;
+        margin: 14px auto 28px;
+        padding: 11mm 13mm;
+        background-color: var(--surface-paper);
+        box-shadow: 0 10px 30px rgba(17, 20, 20, 0.12);
+      }
+
+      /* High-impact typographic header with a teal accent rule on top */
+      .cv-header {
+        border-top: 2.5px solid var(--accent-teal);
+        padding-top: 10px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--rule-strong);
+        margin-bottom: 12px;
+      }
+
+      .header-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 16px;
+      }
+
+      /* Name in a modern serif with dominant visual weight */
+      .candidate-name {
+        font-family: var(--font-display);
+        font-size: 27pt;
+        font-weight: 600;
+        font-variation-settings:
+          "opsz" 72,
+          "SOFT" 15,
+          "WONK" 0;
+        letter-spacing: -0.025em;
+        color: var(--ink-primary);
+        line-height: 1.02;
+      }
+
+      .candidate-location-tag {
+        font-family: var(--font-mono);
+        font-size: 7.8pt;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--accent-teal);
+        text-align: right;
+        white-space: nowrap;
+        padding-bottom: 3px;
+      }
+
+      .candidate-headline {
+        font-family: var(--font-sans);
+        font-size: 9.8pt;
+        font-weight: 500;
+        color: var(--ink-secondary);
+        margin-top: 4px;
+        letter-spacing: -0.005em;
+      }
+
+      .candidate-headline .accent-sep {
+        color: var(--accent-aqua);
+        margin: 0 3px;
+      }
+
+      /* Minimal contact row with crisp SVG icons */
+      /* Contact bar in a single balanced row */
+      .contact-list {
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        list-style: none;
+        margin-top: 9px;
+        padding-top: 7px;
+        border-top: 1px solid var(--rule-subtle);
+        font-family: var(--font-mono);
+        font-size: 7.9pt;
+        color: var(--ink-secondary);
+      }
+
+      .contact-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .contact-icon {
+        width: 11.5px;
+        height: 11.5px;
+        color: var(--accent-teal);
+        flex-shrink: 0;
+      }
+
+      .contact-list a {
+        color: var(--ink-primary);
+        text-decoration: none;
+        font-weight: 500;
+      }
+
+      .contact-list a:hover {
+        color: var(--accent-teal);
+        text-decoration: underline;
+      }
+
+      /* Section blocks with serif titles and a double editorial rule */
+      .cv-section {
+        margin-bottom: 10.5px;
+      }
+
+      .cv-section:last-child {
+        margin-bottom: 0;
+      }
+
+      .section-title {
+        font-family: var(--font-display);
+        font-size: 11.2pt;
+        font-weight: 600;
+        font-variation-settings:
+          "opsz" 24,
+          "SOFT" 10,
+          "WONK" 0;
+        letter-spacing: -0.01em;
+        color: var(--ink-primary);
+        padding-bottom: 3px;
+        margin-bottom: 6.5px;
+        border-bottom: 1px solid var(--rule-subtle);
+        position: relative;
+      }
+
+      /* Short teal stroke over the rule for visual rhythm without clutter */
+      .section-title::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: -1px;
+        width: 26px;
+        height: 1.5px;
+        background-color: var(--accent-teal);
+      }
+
+      .profile-summary {
+        color: var(--ink-secondary);
+      }
+
+      /* Tech stack laid out with editorial clarity and monospaced keys */
+      .skills-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 3.5px;
+      }
+
+      .skills-list li {
+        color: var(--ink-secondary);
+      }
+
+      .skill-category {
+        font-family: var(--font-mono);
+        font-size: 8pt;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--accent-teal);
+        margin-right: 4px;
+      }
+
+      /* Experience and project entries */
+      .entry {
+        margin-bottom: 8px;
+      }
+
+      .entry:last-child {
+        margin-bottom: 0;
+      }
+
+      .entry-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+      }
+
+      .entry-title {
+        font-size: 9.6pt;
+        font-weight: 600;
+        color: var(--ink-primary);
+      }
+
+      .entry-org {
+        font-weight: 600;
+        color: var(--accent-teal);
+      }
+
+      .entry-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        font-family: var(--font-mono);
+        font-size: 8pt;
+        font-weight: 500;
+        color: var(--accent-teal);
+        text-decoration: none;
+        margin-left: 6px;
+        border-bottom: 1px solid rgba(11, 110, 102, 0.35);
+      }
+
+      .entry-link:hover {
+        border-bottom-color: var(--accent-teal);
+      }
+
+      .link-icon {
+        width: 9.5px;
+        height: 9.5px;
+        flex-shrink: 0;
+      }
+
+      .entry-meta {
+        font-family: var(--font-mono);
+        font-size: 7.8pt;
+        color: var(--ink-muted);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      /* Monospaced tech spec line (replaces SaaS-style pills) */
+      .tech-spec {
+        font-family: var(--font-mono);
+        font-size: 7.8pt;
+        color: var(--accent-teal);
+        margin-top: 2px;
+        margin-bottom: 3.5px;
+        letter-spacing: -0.01em;
+      }
+
+      .entry-bullets {
+        margin-top: 3px;
+        padding-left: 14px;
+        color: var(--ink-secondary);
+      }
+
+      .entry-bullets li {
+        margin-bottom: 2.5px;
+      }
+
+      .entry-bullets li::marker {
+        color: var(--accent-aqua);
+        content: "▪  ";
+      }
+
+      .entry-bullets li:last-child {
+        margin-bottom: 0;
+      }
+
+      /* Compact lists for education, languages or project summaries */
+      .compact-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .compact-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+        color: var(--ink-secondary);
+      }
+
+      .compact-item strong {
+        color: var(--ink-primary);
+        font-weight: 600;
+      }
+
+      /* Strict A4 print rules */
+      @media print {
+        body {
+          background-color: #ffffff;
+        }
+
+        .cv-page {
+          width: auto;
+          min-height: auto;
+          margin: 0;
+          padding: 0;
+          box-shadow: none;
+        }
+
+        .entry {
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+
+    <div class="cv-page">
+      <header class="cv-header">
+        <div class="header-top">
+          <h1 class="candidate-name">Víctor Peláez</h1>
+          <span class="candidate-location-tag">Huelva · Remote (Spain)</span>
+        </div>
+        <p class="candidate-headline">
+          Full-Stack TypeScript Developer
+          <span class="accent-sep">/</span>
+          Vue.js · Nuxt · NestJS · PostgreSQL · Docker
+        </p>
+        <ul class="contact-list">
+          <li class="contact-item">
+            <svg
+              class="contact-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="square"
+              stroke-linejoin="miter"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <rect width="20" height="16" x="2" y="4" />
+              <path d="m22 6-10 7L2 6" /></svg
+            ><a href="mailto:contact@vpelaez.com"
+              >contact@vpelaez.com</a
+            >
+          </li>
+          <li class="contact-item">
+            <svg
+              class="contact-icon"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"
+              /></svg
+            ><a
+              href="https://www.linkedin.com/in/v-pelaez/"
+              target="_blank"
+              rel="noopener noreferrer"
+              >linkedin.com/in/v-pelaez</a
+            >
+          </li>
+          <li class="contact-item">
+            <svg
+              class="contact-icon"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"
+              /></svg
+            ><a
+              href="https://github.com/v-pelaez"
+              target="_blank"
+              rel="noopener noreferrer"
+              >github.com/v-pelaez</a
+            >
+          </li>
+        </ul>
+      </header>
+
+      <main>
+        <!-- Professional summary focused on the TypeScript stack, visual judgement and operational maturity -->
+        <section class="cv-section">
+          <h2 class="section-title">Professional Profile</h2>
+          <p class="profile-summary">
+            Full-Stack Developer specialised in the TypeScript ecosystem (Vue.js, Nuxt and NestJS), with over 10 years of prior experience in audiovisual production and design. I combine a visual eye for building clean, carefully crafted interfaces with the professional maturity needed to coordinate teams, unblock technical issues and communicate clearly with the business and clients.
+          </p>
+        </section>
+
+        <!-- Tech stack grouped by category for quick reading and ATS filters -->
+        <section class="cv-section">
+          <h2 class="section-title">Tech Stack</h2>
+          <ul class="skills-list">
+            <li>
+              <span class="skill-category">Frontend:</span> TypeScript, Vue.js, Nuxt, PrimeVue, Tailwind CSS, HTML5, CSS3, prerendering and technical SEO.
+            </li>
+            <li>
+              <span class="skill-category">Backend &amp; Data:</span> NestJS, Node.js, PostgreSQL, SQLite, MongoDB, REST APIs, relational modelling.
+            </li>
+            <li>
+              <span class="skill-category">Environment &amp; Workflow:</span> Docker, Git, development/production environments, Cloudflare, Scrum methodology.
+            </li>
+          </ul>
+        </section>
+
+        <!-- Hands-on technical experience in a company setting -->
+        <section class="cv-section">
+          <h2 class="section-title">Technical Experience</h2>
+
+          <article class="entry">
+            <div class="entry-header">
+              <h3 class="entry-title">
+                Full-Stack Developer (Rookie / Internship) ·
+                <span class="entry-org">STEMDO</span>
+              </h3>
+              <span class="entry-meta"
+                >Huelva (Hybrid) · Feb 2026 – May 2026</span
+              >
+            </div>
+            <ul class="entry-bullets">
+              <li>
+                Frontend development of a corporate internal training platform with Vue.js, TypeScript and Tailwind CSS, integrated with backend services in NestJS, PostgreSQL and Docker environments.
+              </li>
+              <li>
+                Co-coordination of a 7-person cross-functional team (frontend, backend and deployment) using Scrum: task allocation, progress tracking and resolving technical blockers.
+              </li>
+              <li>
+                Direct liaison with the manager and the client to validate deliverables, report results and align functional priorities.
+              </li>
+            </ul>
+          </article>
+
+          <article class="entry">
+            <div class="entry-header">
+              <h3 class="entry-title">
+                Rookie Full-Stack (Dual Training) ·
+                <span class="entry-org">STEMDO</span>
+              </h3>
+              <span class="entry-meta"
+                >Huelva (Hybrid) · Feb 2025 – Mar 2025</span
+              >
+            </div>
+            <ul class="entry-bullets">
+              <li>
+                First stage of dual training in a company setting: web architecture fundamentals, relational databases, version control with Git and teamwork dynamics.
+              </li>
+            </ul>
+          </article>
+        </section>
+
+        <!-- Projects deployed to production with a monospaced tech line -->
+        <section class="cv-section">
+          <h2 class="section-title">Featured Projects</h2>
+
+          <article class="entry">
+            <div class="entry-header">
+              <h3 class="entry-title">
+                Compendium — Knowledge Management Web Platform
+              </h3>
+              <span class="entry-meta">In production · Final degree project (9.9)</span>
+            </div>
+            <p class="tech-spec">
+              Vue.js / TypeScript / NestJS / PostgreSQL / PrimeVue / Tailwind
+              CSS / Forgejo
+            </p>
+            <ul class="entry-bullets">
+              <li>
+                Full-Stack design and development of a wiki for role-playing communities with a custom granular visibility permission system based on what each character knows.
+              </li>
+              <li>
+                Implementation of a collaborative user-proposal workflow and version control for publications, running on separate development and production environments with issue and release management.
+              </li>
+            </ul>
+          </article>
+
+          <article class="entry">
+            <div class="entry-header">
+              <h3 class="entry-title">
+                Carpintería Artesanal Hermanos Peláez — Corporate Website
+                <a
+                  class="entry-link"
+                  href="https://hermanospelaez.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >hermanospelaez.com<svg
+                    class="link-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="square"
+                    stroke-linejoin="miter"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path d="M7 17 17 7" />
+                    <path d="M8 7h9v9" /></svg
+                ></a>
+              </h3>
+              <span class="entry-meta">In production</span>
+            </div>
+            <p class="tech-spec">
+              Nuxt / Vue.js / TypeScript / Tailwind CSS / Cloudflare
+            </p>
+            <ul class="entry-bullets">
+              <li>
+                Development and deployment of the corporate website for a real business using static prerendering with Nuxt on Cloudflare, prioritising performance, responsive design and SEO.
+              </li>
+            </ul>
+          </article>
+        </section>
+
+        <!-- Audiovisual background summarised as a differentiator in visual judgement and management -->
+        <section class="cv-section">
+          <h2 class="section-title">Relevant Prior Experience</h2>
+          <article class="entry">
+            <div class="entry-header">
+              <h3 class="entry-title">
+                Audiovisual Production, Coordination and Graphic Design ·
+                <span class="entry-org"
+                  >Freelance / LE PRISME / Movistar Plus+</span
+                >
+              </h3>
+              <span class="entry-meta">2014 – 2025</span>
+            </div>
+            <ul class="entry-bullets">
+              <li>
+                Over 10 years in audiovisual production (film, documentaries, commercials and music videos) and end-to-end graphic design (posters, visual identity and packaging), alternating between technical and team coordination roles.
+              </li>
+              <li>
+                Solid grounding in visual communication, an aesthetic eye applicable to UX/UI, delivery management and direct client contact.
+              </li>
+            </ul>
+          </article>
+        </section>
+
+        <!-- Formal education and languages -->
+        <section class="cv-section">
+          <h2 class="section-title">Education &amp; Languages</h2>
+          <ul class="compact-list">
+            <li class="compact-item">
+              <span
+                ><strong>Higher VET Diploma in Web Application Development (DAW)</strong> ·
+                IES San Sebastián (Average grade: 9 | Final project: 9.9)</span
+              >
+              <span class="entry-meta">2024 – 2026</span>
+            </li>
+            <li class="compact-item">
+              <span
+                ><strong
+                  >Higher VET Diploma in Lighting, Image Capture and Image Processing</strong
+                ></span
+              >
+              <span class="entry-meta">2015 – 2017</span>
+            </li>
+            <li class="compact-item">
+              <span
+                ><strong>Languages:</strong> Spanish (Native) · English (B1 level — fluent reading of technical documentation)</span
+              >
+              <span class="entry-meta"></span>
+            </li>
+          </ul>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

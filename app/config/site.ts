@@ -1,7 +1,7 @@
 import type { SiteConfig } from '../types/portfolio'
 
 // Valores provisionales: `npm run check:content` falla mientras quede algún TODO:
-// Los PDF vivirán en /cv/victor-pelaez-fullstack-{en,es}.pdf; null hasta que existan
+// PDF del CV por idioma: los genera `npm run build:cv` desde my-cv (scripts/build-cv.mjs) y se versionan en public/cv/
 export const site: SiteConfig = {
   url: 'https://vpelaez.com',
   email: 'contact@vpelaez.com',
@@ -9,5 +9,5 @@ export const site: SiteConfig = {
   linkedin: 'https://www.linkedin.com/in/v-pelaez/',
   sourceRepo: 'https://github.com/v-pelaez/portfolio',
   location: { en: 'Huelva, Spain', es: 'Huelva, España' },
-  cv: { en: null, es: null },
+  cv: { en: '/cv/victor-pelaez-fullstack-en.pdf', es: '/cv/victor-pelaez-fullstack-es.pdf' },
 }

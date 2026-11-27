@@ -139,6 +139,13 @@
     "portrait": {
       "place": "MADRID, ES",
       "available": "AVAILABLE NOW"
+    },
+    "experience": {
+      "title": "EXPERIENCE",
+      "education": "EDUCATION",
+      "to": "to",
+      "averageGrade": "Average grade",
+      "finalProject": "Final project"
     }
   },
   "contact": {

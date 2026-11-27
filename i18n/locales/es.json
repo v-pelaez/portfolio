@@ -139,6 +139,13 @@
     "portrait": {
       "place": "MADRID, ES",
       "available": "DISPONIBLE YA"
+    },
+    "experience": {
+      "title": "EXPERIENCIA",
+      "education": "FORMACIÓN",
+      "to": "a",
+      "averageGrade": "Nota media",
+      "finalProject": "TFG"
     }
   },
   "contact": {

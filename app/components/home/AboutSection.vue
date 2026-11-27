@@ -1,8 +1,13 @@
 <script setup lang="ts">
 import { headlineCrossIndex } from '../../utils/crossedHeadlines'
 import CrossedHeading from '../CrossedHeading.vue'
+import type { LocaleCode } from '../../types/portfolio'
+import ExperienceList from './ExperienceList.vue'
 
-withDefaults(defineProps<{ portraitSrc?: string; location: string }>(), { portraitSrc: undefined })
+withDefaults(
+  defineProps<{ portraitSrc?: string; location: string; locale: LocaleCode; localePath: (path: string) => string }>(),
+  { portraitSrc: undefined },
+)
 </script>
 
 <template>
@@ -78,5 +83,8 @@ withDefaults(defineProps<{ portraitSrc?: string; location: string }>(), { portra
         </div>
       </dl>
     </div>
+
+    <!-- Experiencia y formación (PF-96): dentro de About, sin entrada propia en el menú -->
+    <ExperienceList :locale="locale" :locale-path="localePath" />
   </section>
 </template>
