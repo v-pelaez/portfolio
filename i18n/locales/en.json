@@ -168,6 +168,7 @@
     "context": "Context & Problem",
     "decisions": "Key Architectural Decisions",
     "challenges": "Technical Challenges / Takeaways",
+    "limitations": "Limitations",
     "role": "ROLE",
     "year": "YEAR",
     "status": "STATUS",

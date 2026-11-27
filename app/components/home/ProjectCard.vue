@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import CrossedHeading from '../CrossedHeading.vue'
 import { captureAltOf, captureOf, hasDemoVideo, shotKindOf } from '../../utils/capture'
 import { projectIndex } from '../../utils/projects'
+import ProjectImage from '../project/ProjectImage.vue'
 import type { LocaleCode, PortfolioProject } from '../../types/portfolio'
 import ActionLink from './ActionLink.vue'
 import ShotPlaceholder from './ShotPlaceholder.vue'
@@ -44,17 +45,14 @@ const tilt = computed(() => ['-3deg', '2deg', '-2deg', '3deg'][props.index % 4])
         tabindex="-1"
         aria-hidden="true"
         data-testid="card-image"
-        class="absolute block top-[36%] right-[-8%] left-[30%] rounded-md shadow-[0_22px_40px_-14px_rgb(0_0_0/50%)] transition-transform duration-[450ms] ease-out group-focus-within:-translate-y-[3%] group-focus-within:rotate-0 group-hover:-translate-y-[3%] group-hover:rotate-0 rotate-(--tilt) motion-reduce:transition-none"
+        class="absolute block overflow-hidden top-[36%] right-[-8%] left-[30%] rounded-md shadow-[0_22px_40px_-14px_rgb(0_0_0/50%)] transition-transform duration-[450ms] ease-out group-focus-within:-translate-y-[3%] group-focus-within:rotate-0 group-hover:-translate-y-[3%] group-hover:rotate-0 rotate-(--tilt) motion-reduce:transition-none"
         :style="{ '--tilt': tilt }"
       >
-        <img
+        <ProjectImage
           v-if="capture"
-          :src="capture.src"
-          :width="capture.width"
-          :height="capture.height"
+          :image="capture"
           :alt="captureAltOf(project, locale)"
-          loading="lazy"
-          class="block h-auto w-full rounded-md"
+          pending-label=""
         />
         <ShotPlaceholder v-else :kind="shotKindOf(project)" marked />
       </NuxtLink>

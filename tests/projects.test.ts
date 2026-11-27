@@ -47,6 +47,21 @@ describe('catalog', () => {
       expect(p.challenges.length).toBeGreaterThanOrEqual(1)
     }
   })
+  it('every project has at least one limitation with non-empty EN and ES, and none is left in challenges', () => {
+    const stale = /^(Limits|What did not improve|Límites|Lo que no mejoró)/
+    for (const p of projects) {
+      expect(p.limitations.length).toBeGreaterThanOrEqual(1)
+      for (const l of p.limitations) {
+        expect(l.en.trim()).not.toBe('')
+        expect(l.es.trim()).not.toBe('')
+      }
+      for (const c of p.challenges) {
+        expect(c.en).not.toMatch(stale)
+        expect(c.es).not.toMatch(stale)
+      }
+    }
+  })
+
   it('gearflow-api has no swagger link', () => {
     expect(getProject('gearflow-api')?.links.swagger).toBeUndefined()
   })
@@ -55,5 +70,21 @@ describe('catalog', () => {
     expect(p?.title).toBe('Hnos. Peláez')
     expect(p?.media.alt.en).toContain('Hermanos Peláez')
     expect(p?.media.alt.es).toContain('Hermanos Peláez')
+  })
+})
+
+describe('rewritten case studies word limits', () => {
+  const words = (s: string) => s.trim().split(/\s+/).length
+  // Solo los proyectos ya reescritos desde su entrevista; se añaden más al reescribirlos
+  const rewritten = projects.filter((p) => ['compendium', 'gearflow-api', 'hnospelaez', 'oasis-climb-ui'].includes(p.slug))
+
+  it('keeps summary <= 40, decisions <= 60 and challenges <= 80 words, in EN and ES', () => {
+    for (const p of rewritten) {
+      for (const lang of ['en', 'es'] as const) {
+        expect(words(p.summary[lang])).toBeLessThanOrEqual(40)
+        for (const d of p.decisions) expect(words(d.description[lang])).toBeLessThanOrEqual(60)
+        for (const c of p.challenges) expect(words(c[lang])).toBeLessThanOrEqual(80)
+      }
+    }
   })
 })

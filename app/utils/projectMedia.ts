@@ -14,3 +14,22 @@ export function imageSources(image: ImageAsset): ImageSources {
   const base = dot > slash ? image.src.slice(0, dot) : image.src
   return { avif: `${base}.avif`, webp: `${base}.webp`, fallback: image.src }
 }
+
+export interface ThemedPicture {
+  readonly theme: 'light' | 'dark'
+  readonly sources: ImageSources
+  readonly width: number
+  readonly height: number
+}
+
+// Un <picture> por tema: siempre el claro (el asset base) y, si el asset trae `dark`, también el oscuro.
+// Cada variante conserva sus propias dimensiones, por si la captura oscura no coincide con la clara.
+export function themedPictures(image: ImageAsset): ThemedPicture[] {
+  const pictures: ThemedPicture[] = [
+    { theme: 'light', sources: imageSources(image), width: image.width, height: image.height },
+  ]
+  if (image.dark) {
+    pictures.push({ theme: 'dark', sources: imageSources(image.dark), width: image.dark.width, height: image.dark.height })
+  }
+  return pictures
+}

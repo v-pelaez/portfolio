@@ -160,6 +160,15 @@ usePageSeo({
           </li>
         </ul>
       </ProjectCaseSection>
+
+      <ProjectCaseSection :index="projectIndex(3)" :title="t('project.limitations')">
+        <ul>
+          <li v-for="(limitation, i) in project.limitations" :key="i" class="flex max-w-[60ch] gap-3 pb-4 last:pb-0 wrap-anywhere">
+            <span aria-hidden="true" class="mt-[0.6em] size-2 shrink-0 rotate-45 bg-hot"></span>
+            <span class="min-w-0"><RichText :text="loc(limitation)" /></span>
+          </li>
+        </ul>
+      </ProjectCaseSection>
     </div>
 
     <NuxtLink

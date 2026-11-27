@@ -23,6 +23,8 @@ export interface ImageAsset {
   readonly src: string
   readonly width: number
   readonly height: number
+  // Variante para el tema oscuro (opcional); la clara es el propio asset
+  readonly dark?: ImageAsset
 }
 
 // Unión discriminada: cada tipo de media solo admite los campos que le corresponden
@@ -67,6 +69,7 @@ export interface PortfolioProject {
   readonly context: LocalizedText
   readonly decisions: readonly ArchitecturalDecision[]
   readonly challenges: readonly LocalizedText[]
+  readonly limitations: readonly LocalizedText[]
   readonly stack: readonly string[]
   readonly links: ProjectLinks
   readonly media: ProjectMedia
