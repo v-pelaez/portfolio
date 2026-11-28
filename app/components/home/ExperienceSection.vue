@@ -1,0 +1,33 @@
+<script setup lang="ts">
+import { headlineCrossIndex } from '../../utils/crossedHeadlines'
+import type { LocaleCode } from '../../types/portfolio'
+import CrossedHeading from '../CrossedHeading.vue'
+import ExperienceList from './ExperienceList.vue'
+
+defineProps<{ locale: LocaleCode; localePath: (path: string) => string }>()
+
+// Por qué: sección propia justo tras la primera pantalla y el ticker, para que la experiencia en equipo se vea pronto (PF-116).
+// El cruce cae en la P de EXPERIENCE / EXPERIENCIA; la regla de letras vive en crossedHeadlines
+const { t } = useI18n()
+const title = computed(() => t('experience.title'))
+const crossIndex = computed(() => headlineCrossIndex('experience.title', title.value))
+</script>
+
+<template>
+  <section
+    id="experience"
+    aria-labelledby="experience-section-title"
+    class="relative scroll-mt-16 border-t border-line px-4 py-[clamp(56px,11cqi,128px)] sm:px-8 lg:px-12"
+  >
+    <div class="mb-[clamp(32px,6cqi,72px)]">
+      <CrossedHeading
+        id="experience-section-title"
+        class="block text-[min(8.2cqi,100px)] leading-[1.05]"
+        level="h2"
+        :text="title"
+        :cross-index="crossIndex"
+      />
+    </div>
+    <ExperienceList :locale="locale" :locale-path="localePath" />
+  </section>
+</template>

@@ -1,0 +1,40 @@
+import { existsSync, readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { projects } from '../app/data/projects'
+
+// Por qué: se salta si no hay build previo; `npm run check` no debe depender de `generate`
+const root = new URL('../.output/public/', import.meta.url)
+const built = existsSync(new URL('index.html', root))
+
+// Por qué: las fichas salen de projects.ts; un slug mal escrito no puede dejar una página sin comprobar
+const pages = ['index.html', 'es/index.html', ...projects.map((p) => `projects/${p.slug}/index.html`)]
+
+// Enlaces <a> con href http(s) hacia otro dominio que no abran pestaña nueva
+export function externalWithoutNewTab(html: string, ownHosts: string[]): string[] {
+  const bad: string[] = []
+  for (const m of html.matchAll(/<a\b[^>]*>/g)) {
+    const tag = m[0]
+    const href = /\bhref="(https?:\/\/[^"]+)"/.exec(tag)?.[1]
+    if (!href) continue
+    const host = new URL(href).hostname
+    if (ownHosts.includes(host)) continue
+    if (!/\btarget="_blank"/.test(tag) || !/\brel="[^"]*noopener[^"]*noreferrer[^"]*"/.test(tag)) bad.push(href)
+  }
+  return bad
+}
+
+describe('externalWithoutNewTab', () => {
+  it('flags an external link without target and ignores own-domain and relative links', () => {
+    const html = '<a href="https://github.com/x" rel="noopener">a</a><a href="https://vpelaez.com/es">b</a><a href="/es">c</a>'
+    expect(externalWithoutNewTab(html, ['vpelaez.com'])).toEqual(['https://github.com/x'])
+  })
+})
+
+describe.skipIf(!built)('generated HTML external links', () => {
+  it.each(pages)('%s: every external link opens in a new tab', (file) => {
+    // Falla si la página no se generó: antes se saltaba en silencio
+    expect(existsSync(new URL(file, root)), `${file} missing from the build`).toBe(true)
+    const html = readFileSync(new URL(file, root), 'utf8')
+    expect(externalWithoutNewTab(html, ['vpelaez.com', 'www.vpelaez.com'])).toEqual([])
+  })
+})

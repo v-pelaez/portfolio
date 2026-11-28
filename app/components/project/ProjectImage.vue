@@ -29,6 +29,7 @@ const pictures = computed(() => (props.image ? themedPictures(props.image) : [])
         :width="picture.width"
         :height="picture.height"
         :alt="alt"
+        draggable="false"
         loading="lazy"
         decoding="async"
       />

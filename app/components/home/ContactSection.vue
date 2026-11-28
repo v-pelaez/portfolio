@@ -45,7 +45,7 @@ const actionCls =
     aria-labelledby="contact-title"
     class="relative scroll-mt-20 border-t border-line px-4 py-[clamp(56px,11cqi,128px)] sm:px-8 lg:px-12"
   >
-    <h2 id="contact-title" class="text-[min(8.2cqi,100px)] leading-[0.95]">
+    <h2 id="contact-title" class="text-[min(8.2cqi,100px)] leading-[1.05]">
       <span class="sr-only">{{ $t('contact.headline.first') }} {{ $t('contact.headline.second') }}</span>
       <span class="block" aria-hidden="true">
         <CrossedHeading class="block whitespace-nowrap" level="span" :text="$t('contact.headline.first')" :cross-index="headlineCrossIndex('contact.headline.first', $t('contact.headline.first'))" />
@@ -66,18 +66,13 @@ const actionCls =
         <span class="group-hover/act:underline group-hover/act:decoration-2 group-hover/act:underline-offset-[0.25em]">{{
           copied ? $t('actions.emailCopied') : $t('actions.copyEmail')
         }}</span>
-        <ActionIcon kind="reach" />
+        <ActionIcon :kind="copied ? 'copied' : 'copy'" />
       </button>
     </div>
-    <!-- Región viva siempre presente en el DOM: los lectores solo anuncian cambios de una región ya existente -->
-    <p class="mt-1 flex min-h-7 items-center gap-2.5 text-[15px]" role="status" aria-live="polite" data-testid="status">
-      <template v-if="copied">
-        <svg viewBox="0 0 20 20" class="size-[18px] text-acid" aria-hidden="true">
-          <circle cx="10" cy="10" r="9" fill="currentColor" />
-          <path d="M5.5 10.5l3 3 6-7" fill="none" stroke="var(--field-fg)" stroke-width="2" />
-        </svg>
-        <span>{{ $t('contact.copied') }}</span>
-      </template>
+    <!-- Región viva siempre presente en el DOM (los lectores solo anuncian cambios de una región ya existente).
+         El aviso visible es el propio botón (EMAIL COPIED + check), así que el mensaje de éxito es sr-only; el error sigue visible -->
+    <p class="mt-1 min-h-7 text-[15px]" role="status" aria-live="polite" data-testid="status">
+      <span v-if="copied" class="sr-only">{{ $t('contact.copied') }}</span>
       <span v-else-if="error">{{ $t('contact.copyFailed') }}</span>
     </p>
 

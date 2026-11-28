@@ -41,7 +41,8 @@ const cv = computed(() => pickCv(site.cv, locale.value as LocaleCode))
       <p class="max-w-[36em] text-[17px] leading-normal sm:text-[18px] lg:text-[20px]">{{ $t('hero.subtitle') }}</p>
       <div class="mt-3.5 flex flex-wrap gap-x-7 gap-y-0.5">
         <ActionLink href="#work" to="go">{{ $t('actions.selectedWork') }}</ActionLink>
-        <ActionLink href="#contact" to="reach">{{ $t('actions.getInTouch') }}</ActionLink>
+        <ActionLink href="#experience" to="go">{{ $t('actions.experience') }}</ActionLink>
+        <ActionLink href="#contact" to="go">{{ $t('actions.getInTouch') }}</ActionLink>
         <ActionLink v-if="cv" :href="cv.href" to="download" download>
           {{ cv.fallback ? $t('home.cvOther', { lang: cv.locale.toUpperCase() }) : $t('actions.downloadCv') }}
         </ActionLink>

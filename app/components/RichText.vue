@@ -1,25 +1,52 @@
 <script setup lang="ts">
-const props = defineProps<{ text: string }>()
-const segments = computed(() => splitInlineCode(props.text))
+// Sin `block`: solo texto en línea (títulos, viñetas) sin envoltorio.
+// Con `block`: párrafos (\n\n) y listas (líneas con "- ") dentro de un <div>, para que el contenedor
+// no sea un <p> (un <p> dentro de <p> es HTML inválido).
+import { computed } from 'vue'
+import RichInline from './RichInline.vue'
+import { parseInline, parseRichText } from '../utils/richText'
+
+const props = defineProps<{ text: string; block?: boolean }>()
+const inline = computed(() => parseInline(props.text))
+const blocks = computed(() => (props.block ? parseRichText(props.text) : []))
 </script>
 
 <template>
-  <!-- Sin espacios entre segmentos para no alterar el texto; Vue escapa cada valor -->
-  <template v-for="(segment, i) in segments" :key="i"
-    ><code v-if="segment.type === 'code'" class="rich-code">{{ segment.value }}</code
-    ><template v-else>{{ segment.value }}</template></template
-  >
+  <div v-if="block" class="rich-text">
+    <template v-for="(b, i) in blocks" :key="i">
+      <p v-if="b.type === 'paragraph'"><RichInline :nodes="b.inline" /></p>
+      <ul v-else class="rich-list">
+        <li v-for="(item, j) in b.items" :key="j"><RichInline :nodes="item" /></li>
+      </ul>
+    </template>
+  </div>
+  <RichInline v-else :nodes="inline" />
 </template>
 
 <style scoped>
-/* Fondo sutil sobre --fg: sigue al tema, y el texto --fg mantiene un contraste AA muy holgado en ambos */
-.rich-code {
-  font-family: var(--font-mono, ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace);
-  font-size: 0.9em;
-  padding: 0.1em 0.35em;
-  border-radius: 0.25em;
-  color: var(--fg);
-  background-color: color-mix(in srgb, var(--fg) 10%, transparent);
-  overflow-wrap: anywhere;
+.rich-text > * + * {
+  margin-top: 0.85em;
+}
+.rich-list {
+  list-style: none;
+  padding: 0;
+}
+.rich-list > li {
+  position: relative;
+  padding-left: 1.4em;
+}
+.rich-list > li + li {
+  margin-top: 0.4em;
+}
+/* Rombo como en los retos; decorativo, por eso solo --hot (no es texto) */
+.rich-list > li::before {
+  content: '';
+  position: absolute;
+  left: 0.2em;
+  top: 0.62em;
+  width: 0.45em;
+  height: 0.45em;
+  transform: rotate(45deg);
+  background-color: var(--hot);
 }
 </style>

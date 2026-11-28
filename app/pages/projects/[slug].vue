@@ -32,7 +32,7 @@ const metaItems = computed(() => [
 const actions = computed(() =>
   [
     { key: 'live', href: project.links.live, label: t(project.deployment === 'DEMO' ? 'actions.liveDemo' : 'actions.liveSite') },
-    { key: 'swagger', href: project.links.swagger, label: t('actions.swagger') },
+    { key: 'apiDocs', href: project.links.apiDocs, label: t('actions.apiDocs') },
     { key: 'github', href: project.links.github, label: t('actions.github') },
   ].filter((a): a is { key: string; href: string; label: string } => Boolean(a.href)),
 )
@@ -40,7 +40,7 @@ const actions = computed(() =>
 // Por qué: summary puede ser un placeholder TODO: mientras no haya contenido real; se publica tal cual, sin recortar en silencio
 usePageSeo({
   title: () => pageTitle(project.title, t('site.brand')),
-  description: () => loc(project.summary),
+  description: () => loc(project.summary).replace(/\n+/g, ' '),
   path: `/projects/${project.slug}`,
   type: 'article',
 })
@@ -67,12 +67,12 @@ usePageSeo({
         :text="project.title"
         :cross-index="project.crossedIndex"
         level="h1"
-        class="mt-5 mb-7 text-[min(8.2cqi,100px)] leading-[0.95]! wrap-anywhere sm:mt-8 sm:mb-10"
+        class="mt-5 mb-7 text-[min(8.2cqi,100px)] leading-[1.05]! wrap-anywhere sm:mt-8 sm:mb-10"
       />
 
       <div class="grid gap-7 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
         <div>
-          <p class="max-w-[32em] text-[clamp(18px,1.4cqi+10px,26px)] leading-[1.35]"><RichText :text="loc(project.summary)" /></p>
+          <RichText block class="max-w-[32em] text-[clamp(18px,1.4cqi+10px,26px)] leading-[1.35]" :text="loc(project.summary)" />
           <div v-if="actions.length" class="mt-5 flex flex-wrap gap-x-7 gap-y-0.5">
             <ActionLink v-for="action in actions" :key="action.key" :href="action.href" to="reach" external>{{
               action.label
@@ -90,16 +90,28 @@ usePageSeo({
       class="grid place-items-center gap-8 overflow-hidden bg-field px-4 py-7 text-field-fg sm:px-8 sm:py-14 lg:px-12 lg:py-[min(7cqi,88px)]"
     >
       <!-- Por qué: mismo marco (fondo --field, figura de 920px con esquinas redondeadas) que el visual de los demás proyectos -->
-      <div class="w-[min(100%,920px)] rounded-md bg-bg p-5 text-fg">
-        <ProjectGearflowStateDiagram />
-      </div>
-      <figure v-if="project.media.screenshot" class="w-[min(100%,920px)] overflow-hidden rounded-md">
-        <ProjectImage
-          :image="project.media.screenshot.image"
-          :alt="loc(project.media.screenshot.alt)"
-          :pending-label="t('projectPage.capturePending')"
-        />
-      </figure>
+      <!-- Por qué: etiqueta sobre cada figura y marco distinto, para no confundir el dibujo con la app real. El diagrama va sin marco de navegador -->
+      <ProjectFigure :label="t('projectPage.figureDiagram')">
+        <div class="rounded-md bg-bg p-5 text-fg">
+          <ProjectGearflowStateDiagram />
+        </div>
+      </ProjectFigure>
+      <ProjectFigure
+        v-if="project.media.screenshot"
+        :label="t('projectPage.figureScreenshot')"
+        :address="project.media.screenshot.address"
+      >
+        <figure class="overflow-hidden rounded-md">
+          <ProjectImage
+            :image="project.media.screenshot.image"
+            :alt="loc(project.media.screenshot.alt)"
+            :pending-label="t('projectPage.capturePending')"
+          />
+          <figcaption v-if="project.media.screenshot.caption" class="mt-3 text-sm" :class="{ 'px-3 pb-3': project.media.screenshot.address }">
+            <RichText :text="loc(project.media.screenshot.caption)" />
+          </figcaption>
+        </figure>
+      </ProjectFigure>
     </section>
     <section
       v-else
@@ -126,7 +138,7 @@ usePageSeo({
 
     <div class="mx-auto w-full max-w-[1280px] px-4 sm:px-8 lg:px-12">
       <ProjectCaseSection :index="projectIndex(0)" :title="t('project.context')">
-        <p class="max-w-[60ch] text-lg wrap-anywhere"><RichText :text="loc(project.context)" /></p>
+        <RichText block class="max-w-[60ch] text-lg wrap-anywhere" :text="loc(project.context)" />
       </ProjectCaseSection>
 
       <ProjectCaseSection :index="projectIndex(1)" :title="t('project.decisions')">
@@ -146,7 +158,7 @@ usePageSeo({
               <h3 class="mb-2.5 font-display text-[clamp(19px,1.6cqi+9px,26px)] leading-[1.1] font-extrabold tracking-[-0.01em] uppercase wrap-anywhere">
                 <RichText :text="loc(decision.title)" />
               </h3>
-              <p class="max-w-[56ch] wrap-anywhere"><RichText :text="loc(decision.description)" /></p>
+              <RichText block class="max-w-[56ch] wrap-anywhere" :text="loc(decision.description)" />
             </div>
           </li>
         </ol>
@@ -178,7 +190,7 @@ usePageSeo({
     >
       <p class="font-display text-xs leading-[1.4] font-bold tracking-[0.08em] uppercase">{{ t('project.nextProject') }} — {{ nextIndex }}</p>
       <span class="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <CrossedHeading :text="next.title" :cross-index="next.crossedIndex" level="span" class="block min-w-0 text-[min(7.4cqi,96px)] leading-[0.95]! wrap-anywhere" />
+        <CrossedHeading :text="next.title" :cross-index="next.crossedIndex" level="span" class="block min-w-0 text-[min(7.4cqi,96px)] leading-[1.05]! wrap-anywhere" />
         <ActionIcon kind="go" class="size-[min(10.4cqi,124px)]! motion-safe:duration-300 motion-safe:group-hover:translate-x-2.5" />
       </span>
     </NuxtLink>

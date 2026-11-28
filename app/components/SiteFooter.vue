@@ -13,7 +13,8 @@ const year = new Date().getFullYear()
     <p class="flex min-h-11 items-center">{{ $t('footer.copyright', { year }) }}</p>
     <a
       :href="site.sourceRepo"
-      rel="noopener"
+      target="_blank"
+      rel="noopener noreferrer"
       class="focus-ring inline-flex min-h-11 items-center gap-1.5 text-fg underline underline-offset-[0.25em]"
       >{{ $t('footer.sourceCode') }}<ActionIcon kind="reach"
     /></a>

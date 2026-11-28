@@ -14,10 +14,11 @@ const cv = computed(() => pickCv(site.cv, locale.value as LocaleCode))
     <!-- Contenedor con nombre: las unidades cqi de la portada se miden contra el ancho de la página -->
     <HomeHero />
     <HomeTicker />
+    <HomeExperienceSection :locale="locale as LocaleCode" :locale-path="localePath" />
     <HomeSelectedWork />
     <HomeEngineeringFocus />
     <!-- Sin retrato real todavía: AboutSection pinta el bloque con coordenadas; pasar portrait-src cuando exista el asset -->
-    <HomeAboutSection :location="site.location[locale as LocaleCode]" :locale="locale as LocaleCode" :locale-path="localePath" />
+    <HomeAboutSection />
     <HomeContactSection :email="site.email" :github="site.github" :linkedin="site.linkedin" :cv="cv" />
   </div>
 </template>

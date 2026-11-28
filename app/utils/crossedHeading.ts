@@ -5,7 +5,7 @@ export interface CrossedParts {
 }
 
 // Letras que se ven bien cruzadas en mayúscula junto a Unbounded (PF-D39).
-export const CROSSABLE_LETTERS = ['O', 'C', 'G', 'Q', 'A', 'S', 'M', 'W', 'P'] as const
+export const CROSSABLE_LETTERS = ['O', 'C', 'G', 'Q', 'A', 'S', 'M', 'W', 'P', 'N'] as const
 
 export function isCrossableLetter(char: string): boolean {
   return (CROSSABLE_LETTERS as readonly string[]).includes(char.toUpperCase())

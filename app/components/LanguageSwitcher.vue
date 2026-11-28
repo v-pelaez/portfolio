@@ -9,9 +9,12 @@ const route = useRoute()
 const codes = computed(() => locales.value.map((l) => (typeof l === 'string' ? l : l.code)))
 
 // Por qué: se usan enlaces reales (no botones) para que funcione sin JS en el sitio estático
-// y se conserve la ruta actual, con su query y hash, al cambiar de idioma.
+// y se conserve la ruta actual, con su query, al cambiar de idioma.
+// Sin hash a propósito: el hash es la última sección pulsada, no donde está el lector. La sección visible
+// la guarda el plugin section-nav en sessionStorage al hacer clic (marca data-switch-locale).
 function hrefFor(code: string) {
-  return switchLocaleFullPath(route.fullPath, code, codes.value, defaultLocale)
+  const withoutHash = route.fullPath.split('#')[0] ?? '/'
+  return switchLocaleFullPath(withoutHash, code, codes.value, defaultLocale)
 }
 </script>
 
@@ -26,6 +29,7 @@ function hrefFor(code: string) {
       <a
         :href="hrefFor(code)"
         :lang="code"
+        data-switch-locale
         :aria-current="locale === code ? 'true' : undefined"
         class="focus-ring inline-flex min-h-11 min-w-11 items-center justify-center"
         :class="[

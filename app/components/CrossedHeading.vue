@@ -17,7 +17,7 @@ const parts = computed(() => splitCrossed(props.text, props.crossIndex))
 <template>
   <component
     :is="level"
-    class="font-display font-extrabold uppercase leading-[0.86] tracking-[-0.02em] text-display"
+    class="font-display font-extrabold uppercase leading-[1.05] tracking-[-0.02em] text-display"
   >
     <!-- Por qué: el lector de pantalla lee la palabra entera; las piezas visuales se ocultan para que no la deletree -->
     <span class="sr-only">{{ text }}</span>

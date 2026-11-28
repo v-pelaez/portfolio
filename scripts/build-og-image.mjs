@@ -55,7 +55,7 @@ h1 .x{font-family:'F';font-style:italic;font-weight:400;color:${c.crossed};text-
 .dom{position:absolute;right:72px;bottom:46px;font-family:'F';font-style:italic;font-weight:400;font-size:34px;color:${c.fg}}
 .bar{position:absolute;left:0;right:0;bottom:0;height:18px;background:${c.bar}}
 </style></head><body>
-<div class="kicker"><i></i>AVAILABLE FOR HIRE · FULL-STACK TYPESCRIPT</div>
+<div class="kicker"><i></i>AVAILABLE FOR WORK</div>
 <h1>Víctor<br>${before}<span class="x">${crossed}</span>${after}</h1>
 <div class="role">Full-stack TypeScript developer</div>
 <div class="stack">TypeScript · Vue · Nuxt · Node.js · PostgreSQL</div>

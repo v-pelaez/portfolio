@@ -19,7 +19,7 @@ import { findHtmlLeaks, sanitizeCv } from './cv/sanitize.mjs'
 const REPO = 'v-pelaez/my-cv'
 const FILE = 'cv_victor_pelaez_fullstack_ts-v3.html'
 // Commit fijado: el CV publicado solo cambia cuando se cambia esta constante a propósito
-const SHA = '78b6d6f'
+const SHA = 'dba142d'
 
 const root = resolve(import.meta.dirname, '..')
 const outDir = join(root, 'public', 'cv')

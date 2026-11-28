@@ -1,5 +1,9 @@
 import { readFileSync } from 'node:fs'
+import { createSSRApp, h } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 import { describe, expect, it } from 'vitest'
+import ProjectFigure from '../app/components/project/ProjectFigure.vue'
+import { projects } from '../app/data/projects'
 import {
   GEARFLOW_DAYS,
   GEARFLOW_I18N_KEYS,
@@ -78,5 +82,49 @@ describe('gearflow date collision example', () => {
       }
     expect(GEARFLOW_DAYS[7]).toBe(4)
     expect(GEARFLOW_DAYS[10]).toBe(7)
+  })
+})
+
+describe('gearflow figures: diagram vs screenshot', () => {
+  const gearflow = projects.find((p) => p.slug === 'gearflow-api')!
+  const media = gearflow.media as Extract<typeof gearflow.media, { kind: 'diagram' }>
+  const render = (props: Record<string, unknown>) =>
+    renderToString(
+      createSSRApp({ render: () => h(ProjectFigure, props, { default: () => h('i', 'content') }) }),
+    )
+
+  it.each(['en', 'es'])('%s has a visible label for each figure type', (lang) => {
+    const pp = lookup(load(lang), 'projectPage') as Record<string, string>
+    expect(pp.figureDiagram).toMatch(lang === 'en' ? /^Diagram · drawn for this page$/ : /^Diagrama · hecho para esta página$/)
+    expect(pp.figureScreenshot).toMatch(lang === 'en' ? /^Screenshot · \/demo in the repo$/ : /^Captura · \/demo del repo$/)
+  })
+
+  it('draws the screenshot in a browser frame with its address, and the diagram without one', async () => {
+    expect(media.screenshot?.address).toBe('localhost:3000/demo')
+    const shot = await render({ label: 'Screenshot', address: media.screenshot?.address })
+    expect(shot).toContain('data-testid="figure-label"')
+    expect(shot).toContain('data-testid="browser-frame"')
+    expect(shot).toContain('localhost:3000/demo')
+    const diagram = await render({ label: 'Diagram' })
+    expect(diagram).toContain('data-testid="figure-label"')
+    expect(diagram).not.toContain('browser-frame')
+  })
+
+  it.each(['en', 'es'])('%s says the API has no screens only once', (lang) => {
+    const phrase = lang === 'en' ? /no screens of its own/g : /no tiene pantallas propias/g
+    const texts = [
+      JSON.stringify(lookup(load(lang), 'diagram.gearflow')),
+      JSON.stringify(lookup(load(lang), 'projectPage')),
+      JSON.stringify(media.alt),
+      JSON.stringify(media.screenshot),
+    ].join(' ')
+    expect(texts.match(phrase)).toHaveLength(1)
+    const drawn = lang === 'en' ? /drawn for this page/gi : /hecho para esta página|dibujado para esta página/gi
+    expect(texts.match(drawn)).toHaveLength(1)
+  })
+
+  it('alt text of the screenshot says it is a screenshot of /demo', () => {
+    expect(media.screenshot?.alt.en).toMatch(/^Screenshot of the \/demo/)
+    expect(media.screenshot?.alt.es).toMatch(/^Captura del playground \/demo/)
   })
 })

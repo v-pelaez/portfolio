@@ -10,12 +10,12 @@ import es from '../i18n/locales/es.json'
 
 describe('splitCrossed', () => {
   it('splits by letter and keeps all the text', () => {
-    const parts = splitCrossed('SELECTED WORK', 10)
-    expect(parts.before + parts.crossed + parts.after).toBe('SELECTED WORK')
+    const parts = splitCrossed('PROJECTS', 2)
+    expect(parts.before + parts.crossed + parts.after).toBe('PROJECTS')
   })
 
   it('crosses a listed letter', () => {
-    expect(splitCrossed('SELECTED WORK', 10)).toEqual({ before: 'SELECTED W', crossed: 'O', after: 'RK' })
+    expect(splitCrossed('PROJECTS', 2)).toEqual({ before: 'PR', crossed: 'O', after: 'JECTS' })
   })
 
   it('does not cross anything when the index is out of range', () => {
@@ -52,7 +52,7 @@ describe('crossed letter rule (PF-D39)', () => {
     key.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown>)[k], obj) as string
 
   it('keeps the allowed list as agreed', () => {
-    expect(allowed).toEqual(['O', 'C', 'G', 'Q', 'A', 'S', 'M', 'W', 'P'])
+    expect(allowed).toEqual(['O', 'C', 'G', 'Q', 'A', 'S', 'M', 'W', 'P', 'N'])
   })
 
   for (const [name, messages] of [['en', en], ['es', es]] as const) {
@@ -74,8 +74,7 @@ describe('crossed letter rule (PF-D39)', () => {
     })
   }
 
-  it('crosses O in Selected work and in gearflow-api', () => {
-    expect(splitCrossed(en.work.title, headlineCrossIndex('work.title', en.work.title)).crossed).toBe('O')
+  it('crosses O in gearflow-api', () => {
     const gear = projects.find((p) => p.slug === 'gearflow-api')!
     expect(splitCrossed(gear.title, gear.crossedIndex).crossed.toUpperCase()).toBe('O')
   })
@@ -85,5 +84,44 @@ describe('crossed letter rule (PF-D39)', () => {
     const crossedSpan = /<span class="([^"]*)"[^>]*>o<\/span>/.exec(html)
     expect(crossedSpan?.[1]?.split(' ')).toContain('uppercase')
     expect(html).not.toContain('normal-case')
+  })
+
+  it('crosses the P in EXPERIENCE and EXPERIENCIA (PF-D124)', () => {
+    for (const messages of [en, es]) {
+      const text = messages.experience.title
+      expect(splitCrossed(text, headlineCrossIndex('experience.title', text)).crossed).toBe('P')
+    }
+  })
+
+  it('never crosses the first letter of a headline or project (PF-D124)', () => {
+    for (const messages of [en, es]) {
+      for (const { key } of crossedHeadlines) {
+        const text = pick(messages, key)
+        expect(headlineCrossIndex(key, text), `${key}: ${text}`).toBeGreaterThan(0)
+      }
+    }
+    for (const project of projects) {
+      expect(project.crossedIndex, project.slug).toBeGreaterThan(0)
+    }
+  })
+
+  it('no two projects in the list share a crossed letter (PF-D124)', () => {
+    const letters = projects.map((p) => Array.from(p.title)[p.crossedIndex]!.toUpperCase())
+    expect(new Set(letters).size).toBe(letters.length)
+  })
+
+  it('crosses the N in Compendium', () => {
+    const c = projects.find((p) => p.slug === 'compendium')!
+    expect(splitCrossed(c.title, c.crossedIndex).crossed.toUpperCase()).toBe('N')
+  })
+
+  it('repeats no crossed letter in more than two headlines (PF-D124)', () => {
+    const letters = [
+      ...crossedHeadlines.map((h) => h.letter),
+      ...projects.map((p) => Array.from(p.title)[p.crossedIndex]!.toUpperCase()),
+    ]
+    const counts = new Map<string, number>()
+    for (const l of letters) counts.set(l, (counts.get(l) ?? 0) + 1)
+    for (const [letter, n] of counts) expect(n, letter).toBeLessThanOrEqual(2)
   })
 })

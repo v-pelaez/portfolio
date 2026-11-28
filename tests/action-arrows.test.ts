@@ -27,3 +27,12 @@ describe('flechas de acción', () => {
     expect(ARROW_CHARS.test('<span>→</span>')).toBe(true)
   })
 })
+
+describe('remate de las flechas', () => {
+  it('ActionIcon usa remate plano: con square el palo asoma por los lados de la punta', () => {
+    const src = readFileSync(join(process.cwd(), 'app/components/home/ActionIcon.vue'), 'utf8')
+    expect(src).toContain('stroke-linecap="butt"')
+    expect(src).toContain('stroke-linejoin="miter"')
+    expect(src).not.toContain('stroke-linecap="square"')
+  })
+})

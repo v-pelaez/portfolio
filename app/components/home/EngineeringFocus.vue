@@ -25,7 +25,7 @@ const crossIndex = computed(() => headlineCrossIndex('focus.title', title.value)
     <div class="mb-[clamp(32px,6cqi,72px)]">
       <CrossedHeading
         id="focus-title"
-        class="block text-[min(8.2cqi,100px)] leading-[0.95]"
+        class="block text-[min(8.2cqi,100px)] leading-[1.05]"
         level="h2"
         :text="title"
         :cross-index="crossIndex"

@@ -134,6 +134,8 @@ const legend = [
     <span :id="`${uid}-desc`" class="sr-only">{{ t(K.desc) }}</span>
 
     <figcaption class="mt-4 text-sm text-muted">
+      <!-- Por qué: la aclaración va una sola vez; las dos prosas son la misma figura en dos anchos -->
+      <span class="mb-1 block font-semibold text-fg">{{ t(K.apiNote) }}</span>
       <span class="min-[752px]:hidden">{{ t(K.lifecycleProse) }}</span>
       <span class="hidden min-[752px]:inline">{{ t(K.gridProse) }}</span>
     </figcaption>

@@ -53,9 +53,9 @@ describe('ProjectCard', () => {
     expect(html).toContain('href="/projects/compendium#demo"')
   })
 
-  it('gearflow-api shows no SWAGGER LIVE and no live link', async () => {
+  it('gearflow-api shows no API DOCS and no live link', async () => {
     const html = await render(bySlug('gearflow-api'), 1)
-    expect(html).not.toContain('actions.swagger')
+    expect(html).not.toContain('actions.apiDocs')
     expect(html).not.toContain('actions.liveSite')
     expect(html).toContain('actions.github')
   })
@@ -94,6 +94,16 @@ describe('ProjectCard', () => {
     expect(link).toContain('href="/es/projects/hnospelaez"')
     expect(link).toContain('tabindex="-1"')
     expect(link).toContain('aria-hidden="true"')
+  })
+
+  it('the image link is not natively draggable and lifts only with keyboard focus', async () => {
+    const html = await render(bySlug('gearflow-api'), 2, 'en')
+    const link = html.match(/<a[^>]*data-testid="card-image"[^>]*>/)?.[0] ?? ''
+    expect(link).toContain('draggable="false"')
+    expect(link).toContain('group-has-[:focus-visible]:-translate-y-[3%]')
+    expect(link).not.toContain('focus-within')
+    const whole = html.match(/<a[^>]*data-testid="card-image"[\s\S]*?<\/a>/)?.[0] ?? ''
+    expect(whole).toMatch(/<img[^>]*draggable="false"/)
   })
 })
 

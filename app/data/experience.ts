@@ -1,6 +1,7 @@
 import type { LocaleCode, LocalizedText } from '../types/portfolio'
 
-// Trayectoria del bloque About (PF-96). Fechas y roles copiados de my-cv (fullstack v3); el bootcamp, de PF-D90.
+// Trayectoria del bloque About (PF-96, reescrita en PF-115 con PF-D100).
+// Fechas confirmadas por el owner: prácticas feb–abr 2026, bootcamp de finales de abril a junio de 2026.
 // Reglas: duraciones exactas, sin nombrar al cliente, «co-coordinación» (nunca «colíder»).
 // Appian solo vive aquí: no añadirlo al stack, a FOCUS ni al kicker.
 
@@ -30,7 +31,11 @@ export interface EducationEntry {
   readonly start: PartialDate
   readonly end: PartialDate
   readonly averageGrade: LocalizedText
-  readonly finalProject: { readonly slug: string; readonly name: string; readonly grade: LocalizedText }
+  readonly finalProject: {
+    readonly slug: string
+    readonly name: string
+    readonly grade: LocalizedText
+  }
 }
 
 export const experience: readonly ExperienceOrg[] = [
@@ -42,37 +47,69 @@ export const experience: readonly ExperienceOrg[] = [
         id: 'stemdo-internship',
         title: { en: 'Full-Stack Developer (internship)', es: 'Full-Stack Developer (prácticas)' },
         start: '2026-02',
-        end: '2026-05',
+        end: '2026-04',
+        note: {
+          en: 'Second-year dual vocational training internship.',
+          es: 'Prácticas de segundo curso de FP Dual.',
+        },
         points: [
           {
-            en: 'Co-coordinated a team of 7 (2 front-end, 3 back-end, 2 DevOps) with Scrum and t-shirt sizing: task allocation, tracking, unblocking and weeklies tailored to each audience (HR, technical).',
-            es: 'Co-coordinación de un equipo de 7 (2 front, 3 back, 2 DevOps) con Scrum y estimación por tallas: reparto de tareas, seguimiento, resolución de bloqueos y weeklies adaptadas a cada público (RR. HH., técnicos).',
+            en: "Co-coordinated a team of 7 (2 front-end, 3 back-end and 2 operations, that is, deployment and infrastructure) with Scrum, t-shirt sizing and Trello: task allocation, tracking, unblocking and the team's technical decisions, while also coding on the front end.",
+            es: 'Co-coordinación de un equipo de 7 personas (2 de frontend, 3 de backend y 2 de operaciones, es decir, despliegue e infraestructura) con Scrum, estimación por tallas y Trello: reparto de tareas, seguimiento, desbloqueo y decisiones técnicas del equipo, a la vez que programaba en frontend.',
           },
           {
-            en: 'Front-end development of the internal peer-to-peer training platform: Vue, TypeScript and Tailwind, with NestJS, PostgreSQL and Docker.',
-            es: 'Desarrollo frontend de la plataforma interna de formación entre iguales: Vue, TypeScript y Tailwind, con NestJS, PostgreSQL y Docker.',
+            en: 'Weekly updates tailored to each audience (Human Resources, technical profiles) and validation of deliverables with the manager and with the company itself, which acted as our client.',
+            es: 'Weeklies adaptadas a cada público (Recursos Humanos, perfiles técnicos) y validación de entregables con el manager y con la propia empresa, que actuaba como nuestro cliente.',
           },
           {
-            en: 'Point of contact with the manager and the client to validate deliverables.',
-            es: 'Interlocución con manager y cliente para validar entregables.',
+            en: 'Development of the internal peer-to-peer training platform: front end with Vue, TypeScript and Tailwind CSS, and collaboration on the back end (NestJS and PostgreSQL) and the infrastructure (Docker).',
+            es: 'Desarrollo de la plataforma interna de formación entre iguales: frontend con Vue, TypeScript y Tailwind CSS, y colaboración en el backend (NestJS y PostgreSQL) y en la infraestructura (Docker).',
           },
           {
-            en: 'We handed the project over to the next intern team.',
-            es: 'Hicimos el traspaso del proyecto al siguiente equipo de becarios.',
+            en: 'When I moved on to the bootcamp, we handed the project over, with its documentation, to the incoming team.',
+            es: 'Al pasar al bootcamp, hicimos el traspaso del proyecto, con su documentación, al siguiente equipo.',
           },
         ],
       },
       {
         id: 'appian-bootcamp',
-        title: { en: 'Appian Bootcamp, company-sponsored', es: 'Bootcamp Appian becado por la empresa' },
-        start: '2026',
-        note: { en: '8 weeks: I completed both phases.', es: '8 semanas: completé las dos fases.' },
+        title: {
+          en: 'Appian Bootcamp, company-sponsored',
+          es: 'Bootcamp Appian becado por la empresa',
+        },
+        start: '2026-04',
+        end: '2026-06',
+        note: {
+          en: 'Appian is a low-code platform, that is, visual programming.',
+          es: 'Appian es una plataforma low-code, de programación visual.',
+        },
+        points: [
+          {
+            en: 'I passed both phases, the initial and the advanced, including a selective cut halfway through the programme.',
+            es: 'Superé las dos fases, la inicial y la avanzada, incluido un corte selectivo a mitad del programa.',
+          },
+          {
+            en: 'I coordinated the group project.',
+            es: 'Coordiné el proyecto grupal.',
+          },
+          {
+            en: 'The individual project, corporate and for real use, closed the advanced phase: a warehouse, inventory and order system whose logistics core I later rewrote in gearflow-api.',
+            es: 'El proyecto individual, corporativo y de uso real, cerró la fase avanzada: un sistema de almacenes, inventario y pedidos, cuyo núcleo logístico reescribí después en gearflow-api.',
+          },
+        ],
       },
       {
         id: 'stemdo-rookie',
-        title: { en: 'Rookie Full-Stack (dual training)', es: 'Rookie Full-Stack (formación dual)' },
+        title: {
+          en: 'Rookie Full-Stack (dual training)',
+          es: 'Rookie Full-Stack (formación dual)',
+        },
         start: '2025-02',
         end: '2025-03',
+        note: {
+          en: 'In a technology consultancy setting, after passing an entry interview: web architecture fundamentals, relational databases, Git and teamwork.',
+          es: 'En un entorno de consultoría tecnológica, tras superar una entrevista de acceso: fundamentos de arquitectura web, bases de datos relacionales, Git y trabajo en equipo.',
+        },
       },
     ],
   },
@@ -82,21 +119,38 @@ export const education: readonly EducationEntry[] = [
   {
     id: 'daw',
     title: {
-      en: 'Higher Vocational Diploma in Web Application Development (CFGS DAW)',
-      es: 'CFGS Desarrollo de Aplicaciones Web',
+      en: 'Higher Vocational Diploma in Web Application Development (DAW)',
+      es: 'Ciclo formativo de grado superior en Desarrollo de Aplicaciones Web (DAW)',
     },
     school: 'IES San Sebastián',
-    start: '2024',
+    start: '2024-09',
     end: '2026',
-    averageGrade: { en: '9', es: '9' },
-    finalProject: { slug: 'compendium', name: 'Compendium', grade: { en: '9.9', es: '9,9' } },
+    averageGrade: { en: '9 out of 10', es: '9 sobre 10' },
+    finalProject: {
+      slug: 'compendium',
+      name: 'Compendium',
+      grade: { en: '9.9 out of 10', es: '9,9 sobre 10' },
+    },
   },
 ]
 
 // Meses abreviados fijos (no Intl): el texto es idéntico en Node y en el navegador, sin desajustes de hidratación
 const MONTHS: Record<LocaleCode, readonly string[]> = {
   en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-  es: ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sep.', 'oct.', 'nov.', 'dic.'],
+  es: [
+    'ene.',
+    'feb.',
+    'mar.',
+    'abr.',
+    'may.',
+    'jun.',
+    'jul.',
+    'ago.',
+    'sep.',
+    'oct.',
+    'nov.',
+    'dic.',
+  ],
 }
 
 export function formatPartialDate(date: PartialDate, locale: LocaleCode): string {

@@ -40,10 +40,11 @@ describe('localized', () => {
 })
 
 describe('catalog', () => {
-  it('has unique slugs, 3 decisions and at least 1 challenge per project', () => {
+  it('has unique slugs, 3 or 4 decisions and at least 1 challenge per project', () => {
     expect(new Set(projects.map((p) => p.slug)).size).toBe(projects.length)
     for (const p of projects) {
-      expect(p.decisions).toHaveLength(3)
+      expect(p.decisions.length).toBeGreaterThanOrEqual(3)
+      expect(p.decisions.length).toBeLessThanOrEqual(4)
       expect(p.challenges.length).toBeGreaterThanOrEqual(1)
     }
   })
@@ -62,8 +63,8 @@ describe('catalog', () => {
     }
   })
 
-  it('gearflow-api has no swagger link', () => {
-    expect(getProject('gearflow-api')?.links.swagger).toBeUndefined()
+  it('gearflow-api has no API docs link', () => {
+    expect(getProject('gearflow-api')?.links.apiDocs).toBeUndefined()
   })
   it('hnospelaez shows the short title but keeps the full name in the alt', () => {
     const p = getProject('hnospelaez')
@@ -73,18 +74,24 @@ describe('catalog', () => {
   })
 })
 
-describe('rewritten case studies word limits', () => {
-  const words = (s: string) => s.trim().split(/\s+/).length
-  // Solo los proyectos ya reescritos desde su entrevista; se añaden más al reescribirlos
-  const rewritten = projects.filter((p) => ['compendium', 'gearflow-api', 'hnospelaez', 'oasis-climb-ui'].includes(p.slug))
+describe('card summaries', () => {
+  const paragraphs = (text: string) => text.split(/\n\s*\n/).filter((p) => p.trim().length > 0)
 
-  it('keeps summary <= 40, decisions <= 60 and challenges <= 80 words, in EN and ES', () => {
-    for (const p of rewritten) {
-      for (const lang of ['en', 'es'] as const) {
-        expect(words(p.summary[lang])).toBeLessThanOrEqual(40)
-        for (const d of p.decisions) expect(words(d.description[lang])).toBeLessThanOrEqual(60)
-        for (const c of p.challenges) expect(words(c[lang])).toBeLessThanOrEqual(80)
-      }
+  for (const slug of ['compendium', 'gearflow-api', 'oasis-climb-ui', 'hnospelaez']) {
+    for (const lang of ['en', 'es'] as const) {
+      it(`${slug} summary has at least two paragraphs in ${lang}`, () => {
+        const project = getProject(slug)
+        expect(project, slug).toBeDefined()
+        expect(paragraphs(project!.summary[lang]).length).toBeGreaterThanOrEqual(2)
+      })
     }
+  }
+
+  it('does not state a number of users in the Compendium summary', () => {
+    const summary = getProject('compendium')!.summary
+    expect(summary.en).not.toContain('12')
+    expect(summary.es).not.toContain('12')
+    expect(summary.en).toContain('multiple users')
+    expect(summary.es).toContain('varios usuarios')
   })
 })

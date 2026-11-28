@@ -17,7 +17,7 @@ const localePath = useLocalePath()
     <div class="mb-[clamp(32px,6cqi,72px)]">
       <CrossedHeading
         id="work-title"
-        class="block text-[min(8.2cqi,100px)] leading-[0.95]"
+        class="block text-[min(8.2cqi,100px)] leading-[1.05]"
         level="h2"
         :text="$t('work.title')"
         :cross-index="headlineCrossIndex('work.title', $t('work.title'))"

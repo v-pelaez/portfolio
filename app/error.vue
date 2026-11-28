@@ -43,7 +43,7 @@ usePageSeo({
         </p>
         <div class="mt-5 grid gap-10 sm:mt-[min(4cqi,44px)] lg:grid-cols-[1.2fr_1fr] lg:items-end lg:gap-16">
           <div class="min-w-0">
-            <h1 id="h1-nf" class="font-display text-[min(8.2cqi,100px)] leading-[0.95] font-extrabold tracking-[-0.01em] text-display uppercase wrap-anywhere">
+            <h1 id="h1-nf" class="font-display text-[min(8.2cqi,100px)] leading-[1.05] font-extrabold tracking-[-0.01em] text-display uppercase wrap-anywhere">
               <span class="sr-only">404 {{ t('notFound.heading') }}</span>
               <span aria-hidden="true">
                 <span class="mb-[0.08em] block text-[2.2em] leading-[0.8]">{{ big.before }}<span
@@ -57,7 +57,7 @@ usePageSeo({
             <div class="mt-3.5 flex flex-wrap gap-x-7 gap-y-0.5">
               <ActionLink :route="home" to="back">{{ t('notFound.back') }}</ActionLink>
               <ActionLink :route="`${home}#work`" to="go">{{ t('notFound.work') }}</ActionLink>
-              <ActionLink :route="`${home}#contact`" to="reach">{{ t('notFound.contact') }}</ActionLink>
+              <ActionLink :route="`${home}#contact`" to="go">{{ t('notFound.contact') }}</ActionLink>
             </div>
           </div>
           <div class="relative aspect-[4/3] min-h-65 overflow-hidden bg-field text-field-fg">

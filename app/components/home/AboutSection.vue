@@ -1,13 +1,8 @@
 <script setup lang="ts">
 import { headlineCrossIndex } from '../../utils/crossedHeadlines'
 import CrossedHeading from '../CrossedHeading.vue'
-import type { LocaleCode } from '../../types/portfolio'
-import ExperienceList from './ExperienceList.vue'
 
-withDefaults(
-  defineProps<{ portraitSrc?: string; location: string; locale: LocaleCode; localePath: (path: string) => string }>(),
-  { portraitSrc: undefined },
-)
+withDefaults(defineProps<{ portraitSrc?: string }>(), { portraitSrc: undefined })
 </script>
 
 <template>
@@ -43,7 +38,7 @@ withDefaults(
       >
         <div class="grid content-start gap-3.5 p-[7cqi] font-display uppercase">
           <span class="text-[11px] leading-[1.3] font-bold tracking-[0.16em]">{{ $t('about.portrait.place') }}</span>
-          <b class="text-[clamp(18px,3.4cqi,34px)] leading-[0.95] font-extrabold tracking-[-0.02em]">40.4168° N<br />3.7038° W</b>
+          <b class="text-[clamp(18px,3.4cqi,34px)] leading-[0.95] font-extrabold tracking-[-0.02em]">37.2614° N<br />6.9447° W</b>
           <span class="inline-flex items-center gap-2.5 text-xs leading-[1.3] font-bold tracking-[0.12em]">
             <i class="size-2.5 rounded-full bg-field-fg" aria-hidden="true" />{{ $t('about.portrait.available') }}
           </span>
@@ -53,7 +48,7 @@ withDefaults(
       <!-- Por qué: se solapa con el retrato (misma celda de la rejilla); el halo en --bg mantiene legible el texto naranja sobre naranja -->
       <h2
         id="about-title"
-        class="relative z-3 col-start-1 row-start-1 -mb-0.5 self-end justify-self-start text-[min(8.2cqi,100px)] leading-[0.95] [text-shadow:0_0_0.1em_var(--bg),0_0_0.05em_var(--bg)]"
+        class="relative z-3 col-start-1 row-start-1 -mb-0.5 self-end justify-self-start text-[min(8.2cqi,100px)] leading-[1.05] [text-shadow:0_0_0.1em_var(--bg),0_0_0.05em_var(--bg)]"
       >
         <span class="sr-only">{{ $t('about.title.first') }} {{ $t('about.title.second') }} {{ $t('about.title.third') }}</span>
         <span class="block" aria-hidden="true">
@@ -68,11 +63,8 @@ withDefaults(
       <div class="max-w-[52ch] text-[17px]">
         <p v-for="i in [0, 1]" :key="i" class="mt-4 first:mt-0">{{ $t(`about.paragraphs[${i}]`) }}</p>
       </div>
+      <!-- Sin fila "Ubicación": ya aparece (HUELVA, ES y coordenadas) en el bloque sin retrato. Si se añade un retrato, la fila debe volver. -->
       <dl class="grid content-start border-b border-line">
-        <div class="grid gap-1 border-t border-line py-4 sm:grid-cols-[9em_1fr] sm:gap-4">
-          <dt class="font-display text-[11px] leading-[1.4] font-bold tracking-[0.16em] text-muted uppercase">{{ $t('about.facts.location') }}</dt>
-          <dd>{{ location }}</dd>
-        </div>
         <div class="grid gap-1 border-t border-line py-4 sm:grid-cols-[9em_1fr] sm:gap-4">
           <dt class="font-display text-[11px] leading-[1.4] font-bold tracking-[0.16em] text-muted uppercase">{{ $t('about.facts.languages') }}</dt>
           <dd>{{ $t('about.languagesValue') }}</dd>
@@ -83,8 +75,5 @@ withDefaults(
         </div>
       </dl>
     </div>
-
-    <!-- Experiencia y formación (PF-96): dentro de About, sin entrada propia en el menú -->
-    <ExperienceList :locale="locale" :locale-path="localePath" />
   </section>
 </template>

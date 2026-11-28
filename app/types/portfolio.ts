@@ -41,7 +41,14 @@ export type ProjectMedia =
       readonly diagram: 'gearflow-state-machine'
       readonly alt: LocalizedText
       // Captura opcional que acompaña al diagrama en la ficha (la tarjeta sigue usando el placeholder)
-      readonly screenshot?: { readonly image: ImageAsset; readonly alt: LocalizedText }
+      readonly screenshot?: {
+        readonly image: ImageAsset
+        readonly alt: LocalizedText
+        // Pie de foto: dice qué es la captura
+        readonly caption?: LocalizedText
+        // Dirección que se muestra en el marco de navegador; sin ella la captura va sin marco
+        readonly address?: string
+      }
     }
   | {
       readonly kind: 'image'
@@ -51,7 +58,7 @@ export type ProjectMedia =
 
 export interface ProjectLinks {
   readonly live?: string
-  readonly swagger?: string
+  readonly apiDocs?: string
   readonly github?: string
 }
 

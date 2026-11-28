@@ -105,3 +105,144 @@ describe.each(themes)('axe en tema %s', (theme) => {
     await context.close()
   })
 })
+
+// Navegación por secciones: URL sin hash, sin saltos al cambiar tema o idioma
+describe('navegación por secciones', () => {
+  const desktop = { width: 1280, height: 800 }
+  const state = (page: import('playwright-core').Page) =>
+    page.evaluate(() => ({ y: Math.round(scrollY), hash: location.hash, active: document.activeElement?.id ?? '' }))
+  const inView = (page: import('playwright-core').Page, id: string) =>
+    page.evaluate((i) => {
+      const r = document.getElementById(i)!.getBoundingClientRect()
+      return r.top < innerHeight && r.bottom > 0
+    }, id)
+
+  it.each(['/', '/es'])('%s: un enlace interno deja la URL sin hash, con la sección a la vista y con foco', async (path) => {
+    const context = await browser.newContext({ viewport: desktop, reducedMotion: 'reduce' })
+    const page = await context.newPage()
+    await page.goto(base + path)
+    await page.waitForLoadState('networkidle')
+    for (const id of ['work', 'about', 'contact']) {
+      await page.locator(`nav a[href$="#${id}"]`).first().click()
+      await page.waitForTimeout(200)
+      const s = await state(page)
+      expect(s.hash, id).toBe('')
+      expect(s.active, id).toBe(id)
+      expect(await inView(page, id), id).toBe(true)
+    }
+    // El botón de la portada también
+    await page.evaluate(() => scrollTo(0, 0))
+    await page.locator('#top a[href="#work"]').click()
+    await page.waitForTimeout(200)
+    expect((await state(page)).hash).toBe('')
+    expect(await inView(page, 'work')).toBe(true)
+    await context.close()
+  })
+
+  it('el HTML generado conserva href con hash en los enlaces internos', async () => {
+    const context = await browser.newContext()
+    const page = await context.newPage()
+    const response = await page.request.get(base + '/')
+    const html = await response.text()
+    for (const id of ['work', 'about', 'contact']) expect(html).toContain(`href="/#${id}"`)
+    for (const id of ['work', 'experience', 'contact']) expect(html).toContain(`href="#${id}"`) // portada
+    expect(html).toMatch(/href="#main"/)
+    await context.close()
+  })
+
+  it('el skip link sigue funcionando y deja la URL limpia', async () => {
+    const context = await browser.newContext({ viewport: desktop })
+    const page = await context.newPage()
+    await page.goto(base + '/')
+    await page.waitForLoadState('networkidle')
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Enter')
+    await page.waitForTimeout(300)
+    const s = await state(page)
+    expect(s.active).toBe('main')
+    expect(s.hash).toBe('')
+    await context.close()
+  })
+
+  it.each(themes)('cambiar el tema (a %s) tras desplazarse no mueve el scroll', async (target) => {
+    const context = await browser.newContext({ viewport: desktop, reducedMotion: 'reduce' })
+    await context.addInitScript((t) => localStorage.setItem('theme', t === 'dark' ? 'light' : 'dark'), target)
+    const page = await context.newPage()
+    await page.goto(base + '/')
+    await page.waitForLoadState('networkidle')
+    await page.locator('nav a[href$="#contact"]').first().click()
+    await page.evaluate(() => scrollTo(0, 3000))
+    await page.waitForTimeout(300)
+    await page.evaluate(() => scrollBy(0, -40)) // al subir la cabecera reaparece
+    await page.waitForTimeout(500)
+    const before = await state(page)
+    await page.locator('nav button[aria-pressed]').first().click()
+    await page.waitForTimeout(500)
+    expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme') === 'dark')).toBe(target === 'dark')
+    const after = await state(page)
+    expect(after.y).toBe(before.y)
+    expect(after.hash).toBe('')
+    await context.close()
+  })
+
+  it.each([
+    ['/', '/es', 'about'],
+    ['/es', '/', 'work'],
+  ])('cambiar idioma desde %s a %s abre la misma sección, sin hash', async (from, to, id) => {
+    const context = await browser.newContext({ viewport: desktop, reducedMotion: 'reduce' })
+    const page = await context.newPage()
+    await page.goto(base + from)
+    await page.waitForLoadState('networkidle')
+    // La última sección pulsada es "contact", pero el lector está en `id`
+    await page.locator('nav a[href$="#contact"]').first().click()
+    await page.evaluate((i) => document.getElementById(i)!.scrollIntoView(), id)
+    await page.waitForTimeout(300)
+    // Por qué .click() del DOM: con la cabecera oculta al bajar, el clic de Playwright desplazaría la página para llegar al enlace
+    await page.locator('nav a[data-switch-locale]:not([aria-current])').first().evaluate((a: HTMLElement) => a.click())
+    await page.waitForURL(base + to)
+    await page.waitForLoadState('networkidle')
+    await page.waitForTimeout(300)
+    const s = await state(page)
+    expect(s.hash).toBe('')
+    expect(await inView(page, id)).toBe(true)
+    expect(await inView(page, 'contact')).toBe(false)
+    await context.close()
+  })
+
+  it('desde una ficha de proyecto el menú lleva a la sección de la portada con la URL limpia', async () => {
+    const context = await browser.newContext({ viewport: desktop, reducedMotion: 'reduce' })
+    const page = await context.newPage()
+    await page.goto(base + `/projects/${slug}`)
+    await page.waitForLoadState('networkidle')
+    await page.locator('nav a[href$="#work"]').first().click()
+    await page.waitForURL((u) => u.pathname === '/')
+    await page.waitForLoadState('networkidle')
+    await page.waitForTimeout(500)
+    const s = await state(page)
+    expect(new URL(page.url()).pathname).toBe('/')
+    expect(s.hash).toBe('')
+    expect(s.active).toBe('work')
+    expect(await inView(page, 'work')).toBe(true)
+    await context.close()
+  })
+
+  // Por qué: el scrollBehavior del router no debe saltar al hash antes de que la página nueva esté pintada
+  it.each([
+    ['migas de pan', 'main nav ol a[href$="#work"]'],
+    ['volver', 'main nav a[href$="#work"]:not(ol a)'],
+  ])('desde una ficha de proyecto, el enlace «%s» cae en la sección con la URL limpia', async (_name, selector) => {
+    const context = await browser.newContext({ viewport: desktop, reducedMotion: 'reduce' })
+    const page = await context.newPage()
+    await page.goto(base + `/projects/${slug}`)
+    await page.waitForLoadState('networkidle')
+    await page.locator(selector).first().click()
+    await page.waitForURL((u) => u.pathname === '/')
+    await page.waitForLoadState('networkidle')
+    await page.waitForTimeout(500)
+    const s = await state(page)
+    expect(s.hash).toBe('')
+    expect(s.y).toBeGreaterThan(0)
+    expect(await inView(page, 'work')).toBe(true)
+    await context.close()
+  })
+})

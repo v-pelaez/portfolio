@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { describe, expect, it } from 'vitest'
@@ -14,7 +16,7 @@ async function render(component: object, props: Record<string, unknown>) {
 
 describe('AboutSection', () => {
   it('renders the duotone portrait with explicit size and lazy loading', async () => {
-    const html = await render(AboutSection, { portraitSrc: '/img/me.jpg', location: 'Madrid', locale: 'en', localePath: (p: string) => p })
+    const html = await render(AboutSection, { portraitSrc: '/img/me.jpg', locale: 'en', localePath: (p: string) => p })
     expect(html).toContain('src="/img/me.jpg"')
     expect(html).toMatch(/width="\d+"/)
     expect(html).toMatch(/height="\d+"/)
@@ -23,11 +25,13 @@ describe('AboutSection', () => {
   })
 
   it('renders a coordinates block without a portrait and keeps the facts', async () => {
-    const html = await render(AboutSection, { location: 'Madrid, Spain', locale: 'en', localePath: (p: string) => p })
+    const html = await render(AboutSection, { locale: 'en', localePath: (p: string) => p })
     expect(html).toContain('portrait-fallback')
-    expect(html).toContain('40.4168')
+    expect(html).toContain('37.2614')
+    expect(html).toContain('6.9447')
     expect(html).not.toContain('<img')
-    expect(html).toContain('Madrid, Spain')
+    expect(html).not.toContain('about.facts.location')
+    expect(html).toContain('about.facts.languages')
   })
 })
 
@@ -40,6 +44,10 @@ describe('ContactSection', () => {
     expect(html).toContain('href="/cv/en.pdf"')
     expect(html).toContain('href="https://github.com/x"')
     expect(html).toContain('aria-live="polite"')
+    // El aviso visible es el botón; el SSR no muestra el estado "copiado", así que se comprueba la plantilla
+    const src = readFileSync(join(process.cwd(), 'app/components/home/ContactSection.vue'), 'utf8')
+    expect(src).toMatch(/<span v-if="copied" class="sr-only">\{\{ \$t\('contact\.copied'\) \}\}<\/span>/)
+    expect(src).toMatch(/<span v-else-if="error">\{\{ \$t\('contact\.copyFailed'\) \}\}<\/span>/)
   })
 
   it('hides CV and unset profile links', async () => {

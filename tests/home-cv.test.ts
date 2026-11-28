@@ -44,7 +44,7 @@ describe('HomeHero', () => {
     expect(src).not.toContain('ShotPlaceholder')
     expect(src).not.toContain('<figure')
     expect(src).toMatch(/href="#work" to="go"/)
-    expect(src).toMatch(/href="#contact" to="reach"/)
+    expect(src).toMatch(/href="#contact" to="go"/)
     expect(src).toMatch(/to="download"/)
   })
 

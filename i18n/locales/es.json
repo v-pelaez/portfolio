@@ -4,7 +4,7 @@
     "skipToContent": "Saltar al contenido"
   },
   "nav": {
-    "work": "TRABAJO",
+    "work": "PROYECTOS",
     "about": "SOBRE MÍ",
     "contact": "CONTACTO",
     "menu": "MENÚ",
@@ -13,7 +13,8 @@
     "label": "Principal"
   },
   "actions": {
-    "selectedWork": "TRABAJO SELECCIONADO",
+    "selectedWork": "PROYECTOS",
+    "experience": "EXPERIENCIA REAL EN EQUIPO",
     "getInTouch": "HABLEMOS",
     "downloadCv": "DESCARGAR CV",
     "copyEmail": "COPIAR EMAIL",
@@ -22,7 +23,7 @@
     "caseStudy": "CASO DE ESTUDIO",
     "liveSite": "SITIO EN VIVO",
     "liveDemo": "DEMO EN VIVO",
-    "swagger": "SWAGGER EN VIVO",
+    "apiDocs": "DOCS DE LA API",
     "github": "GITHUB",
     "linkedin": "LINKEDIN",
     "back": "VOLVER",
@@ -45,21 +46,24 @@
     "notFoundDescription": "Página no encontrada"
   },
   "hero": {
-    "kicker": "DISPONIBLE · FULL-STACK TYPESCRIPT",
+    "kicker": "DISPONIBLE PARA TRABAJAR",
     "lines": {
       "first": "FULL-STACK",
       "second": "TYPESCRIPT",
       "third": "DEVELOPER"
     },
     "title": "Víctor Peláez — Desarrollador Full-Stack TypeScript",
-    "subtitle": "Diseño y construyo aplicaciones web mantenibles y backends transaccionales con Vue.js, Nuxt, NestJS y PostgreSQL. Enfocado en modelado explícito de datos, tipado estricto y decisiones técnicas prácticas."
+    "subtitle": "Centrado en el modelado de datos, el tipado estricto y las decisiones técnicas prácticas."
+  },
+  "experience": {
+    "title": "EXPERIENCIA"
   },
   "work": {
-    "title": "TRABAJO SELECCIONADO",
+    "title": "PROYECTOS",
     "index": "01"
   },
   "badges": {
-    "PRODUCTION": "PRODUCCIÓN",
+    "PRODUCTION": "EN LÍNEA",
     "PRIVATE_REPO": "REPO PRIVADO",
     "OPEN_SOURCE": "OPEN SOURCE",
     "CLIENT": "CLIENTE",
@@ -97,8 +101,7 @@
           "NestJS",
           "PostgreSQL",
           "Prisma ORM",
-          "MySQL",
-          "MongoDB",
+          "TypeORM",
           "APIs REST/OpenAPI",
           "RBAC",
           "Modelado transaccional"
@@ -110,7 +113,7 @@
           "Docker",
           "Git/GitHub Actions",
           "Cloudflare",
-          "Testing (Jest/Supertest)",
+          "Testing (Vitest/Supertest)",
           "ESLint/Prettier",
           "Arquitectura proporcional al problema"
         ]
@@ -128,7 +131,6 @@
       "Antes de dar el salto al desarrollo de software trabajé más de 10 años en producción audiovisual. Esa etapa define cómo trabajo hoy: cumplir plazos cerrados, traducir necesidades de clientes no técnicos en producto concreto y cuidar la jerarquía visual y la experiencia de usuario."
     ],
     "facts": {
-      "location": "UBICACIÓN",
       "languages": "IDIOMAS",
       "focus": "ENFOQUE"
     },
@@ -137,15 +139,15 @@
     "portraitCaption": "FIG. 01",
     "portraitAlt": "Retrato de Víctor Peláez",
     "portrait": {
-      "place": "MADRID, ES",
-      "available": "DISPONIBLE YA"
+      "place": "HUELVA, ES",
+      "available": "DISPONIBLE PARA TRABAJAR"
     },
     "experience": {
-      "title": "EXPERIENCIA",
+      "title": "PUESTOS",
       "education": "FORMACIÓN",
       "to": "a",
       "averageGrade": "Nota media",
-      "finalProject": "TFG"
+      "finalProject": "Proyecto final"
     }
   },
   "contact": {
@@ -168,18 +170,18 @@
     "context": "Contexto y problema",
     "decisions": "Decisiones arquitectónicas clave",
     "challenges": "Retos técnicos / Aprendizajes",
-    "limitations": "Límites",
+    "limitations": "Alcance y siguientes pasos",
     "role": "ROL",
     "year": "AÑO",
     "status": "ESTADO",
     "stack": "STACK",
     "nextProject": "SIGUIENTE PROYECTO",
-    "breadcrumb": "TRABAJO",
+    "breadcrumb": "PROYECTOS",
     "deployment": {
-      "PRODUCTION": "PRODUCCIÓN",
+      "PRODUCTION": "EN LÍNEA",
       "DEMO": "DEMO",
       "IN_DEVELOPMENT": "EN DESARROLLO",
-      "SOURCE_ONLY": "SOLO CÓDIGO"
+      "SOURCE_ONLY": "EN LOCAL · DOCKER"
     },
     "repo": {
       "PUBLIC": "REPO PÚBLICO",
@@ -200,6 +202,7 @@
       "legendConflict": "409 conflicto",
       "gridProse": "Cinco peticiones piden la misma unidad del 4 al 7 de dic. La primera gana y las otras cuatro reciben 409, porque PostgreSQL rechaza fechas solapadas para una unidad aunque las peticiones compitan.",
       "cancelNote": "DRAFT o CONFIRMED pueden pasar a CANCELLED, que libera las fechas.",
+      "apiNote": "gearflow-api es una API y no tiene pantallas propias.",
       "lifecycleProse": "Confirmar un pedido bloquea sus fechas: mientras esté activo, ningún otro pedido puede tomar la misma unidad en días solapados.",
       "states": {
         "DRAFT": "Creado, todavía no bloquea nada.",
@@ -216,7 +219,7 @@
     "eyebrow": "ERROR 404",
     "heading": "PÁGINA NO ENCONTRADA",
     "lead": "Esta página no existe o se ha movido. Lo que buscas seguramente está a un clic desde el inicio.",
-    "work": "Ver trabajo seleccionado",
+    "work": "Ver proyectos",
     "contact": "Contacto",
     "capture": "Captura no encontrada · 16:10"
   },
@@ -228,6 +231,8 @@
     "breadcrumb": "Ruta de navegación",
     "visual": "Visual principal",
     "capturePending": "Captura pendiente · 16:10",
-    "videoPending": "Vídeo y póster pendientes · 16:9"
+    "videoPending": "Vídeo y póster pendientes · 16:9",
+    "figureDiagram": "Diagrama · hecho para esta página",
+    "figureScreenshot": "Captura · /demo del repo"
   }
 }

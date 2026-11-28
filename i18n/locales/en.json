@@ -4,7 +4,7 @@
     "skipToContent": "Skip to content"
   },
   "nav": {
-    "work": "WORK",
+    "work": "PROJECTS",
     "about": "ABOUT",
     "contact": "CONTACT",
     "menu": "MENU",
@@ -13,7 +13,8 @@
     "label": "Main"
   },
   "actions": {
-    "selectedWork": "SELECTED WORK",
+    "selectedWork": "PROJECTS",
+    "experience": "REAL TEAM EXPERIENCE",
     "getInTouch": "GET IN TOUCH",
     "downloadCv": "DOWNLOAD CV",
     "copyEmail": "COPY EMAIL",
@@ -22,7 +23,7 @@
     "caseStudy": "CASE STUDY",
     "liveSite": "LIVE SITE",
     "liveDemo": "LIVE DEMO",
-    "swagger": "SWAGGER LIVE",
+    "apiDocs": "API DOCS",
     "github": "GITHUB",
     "linkedin": "LINKEDIN",
     "back": "BACK",
@@ -45,21 +46,24 @@
     "notFoundDescription": "Page not found"
   },
   "hero": {
-    "kicker": "AVAILABLE FOR HIRE · FULL-STACK TYPESCRIPT",
+    "kicker": "AVAILABLE FOR WORK",
     "lines": {
       "first": "FULL-STACK",
       "second": "TYPESCRIPT",
       "third": "DEVELOPER"
     },
     "title": "Víctor Peláez — Full-Stack TypeScript Developer",
-    "subtitle": "I build maintainable web applications and transactional backends with Vue.js, Nuxt, NestJS, and PostgreSQL. Focused on explicit data modeling, strict typing, and practical engineering decisions."
+    "subtitle": "Focused on data modeling, strict typing and practical engineering decisions."
+  },
+  "experience": {
+    "title": "EXPERIENCE"
   },
   "work": {
-    "title": "SELECTED WORK",
+    "title": "PROJECTS",
     "index": "01"
   },
   "badges": {
-    "PRODUCTION": "PRODUCTION",
+    "PRODUCTION": "LIVE",
     "PRIVATE_REPO": "PRIVATE REPO",
     "OPEN_SOURCE": "OPEN SOURCE",
     "CLIENT": "CLIENT",
@@ -97,8 +101,7 @@
           "NestJS",
           "PostgreSQL",
           "Prisma ORM",
-          "MySQL",
-          "MongoDB",
+          "TypeORM",
           "REST/OpenAPI APIs",
           "RBAC",
           "Transactional modeling"
@@ -110,7 +113,7 @@
           "Docker",
           "Git/GitHub Actions",
           "Cloudflare",
-          "Testing (Jest/Supertest)",
+          "Testing (Vitest/Supertest)",
           "ESLint/Prettier",
           "Proportional architecture"
         ]
@@ -128,7 +131,6 @@
       "Before transitioning into software engineering, I spent over 10 years in audiovisual production. That background directly informs how I work today: delivering under tight deadlines, translating non-technical stakeholder needs into concrete products, and maintaining high standards for visual hierarchy and user experience."
     ],
     "facts": {
-      "location": "LOCATION",
       "languages": "LANGUAGES",
       "focus": "FOCUS"
     },
@@ -137,11 +139,11 @@
     "portraitCaption": "FIG. 01",
     "portraitAlt": "Portrait of Víctor Peláez",
     "portrait": {
-      "place": "MADRID, ES",
-      "available": "AVAILABLE NOW"
+      "place": "HUELVA, ES",
+      "available": "AVAILABLE FOR WORK"
     },
     "experience": {
-      "title": "EXPERIENCE",
+      "title": "ROLES",
       "education": "EDUCATION",
       "to": "to",
       "averageGrade": "Average grade",
@@ -168,18 +170,18 @@
     "context": "Context & Problem",
     "decisions": "Key Architectural Decisions",
     "challenges": "Technical Challenges / Takeaways",
-    "limitations": "Limitations",
+    "limitations": "Scope and next steps",
     "role": "ROLE",
     "year": "YEAR",
     "status": "STATUS",
     "stack": "STACK",
     "nextProject": "NEXT PROJECT",
-    "breadcrumb": "WORK",
+    "breadcrumb": "PROJECTS",
     "deployment": {
-      "PRODUCTION": "PRODUCTION",
+      "PRODUCTION": "LIVE",
       "DEMO": "DEMO",
       "IN_DEVELOPMENT": "IN DEVELOPMENT",
-      "SOURCE_ONLY": "SOURCE ONLY"
+      "SOURCE_ONLY": "RUNS LOCALLY · DOCKER"
     },
     "repo": {
       "PUBLIC": "PUBLIC REPO",
@@ -200,6 +202,7 @@
       "legendConflict": "409 conflict",
       "gridProse": "Five requests ask for the same unit on 4 to 7 Dec. The first one wins and the other four are rejected with 409, because PostgreSQL refuses overlapping dates for one unit even when the requests race.",
       "cancelNote": "DRAFT or CONFIRMED can go to CANCELLED, which releases the dates.",
+      "apiNote": "gearflow-api is an API and has no screens of its own.",
       "lifecycleProse": "Confirming an order blocks its dates: while it is active, no other order can take the same unit on overlapping days.",
       "states": {
         "DRAFT": "Created, nothing is blocked yet.",
@@ -216,7 +219,7 @@
     "eyebrow": "ERROR 404",
     "heading": "NOT FOUND",
     "lead": "This page does not exist, or it moved. What you are looking for is probably one click away from home.",
-    "work": "See selected work",
+    "work": "See projects",
     "contact": "Contact",
     "capture": "Capture not found · 16:10"
   },
@@ -228,6 +231,8 @@
     "breadcrumb": "Breadcrumb",
     "visual": "Main visual",
     "capturePending": "Capture pending · 16:10",
-    "videoPending": "Video and poster pending · 16:9"
+    "videoPending": "Video and poster pending · 16:9",
+    "figureDiagram": "Diagram · drawn for this page",
+    "figureScreenshot": "Screenshot · /demo in the repo"
   }
 }

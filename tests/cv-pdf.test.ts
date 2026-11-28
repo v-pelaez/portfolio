@@ -20,6 +20,11 @@ describe.each(['en', 'es'] as const)('CV PDF (%s)', (lang) => {
     expect(text).toContain(ALLOWED_EMAIL)
   })
 
+  it('does not use the abbreviation TFG', async () => {
+    // Terminología PF-D100: siempre «proyecto final» / «final project»
+    expect(await pdfText(lang)).not.toMatch(/\bTFG\b/)
+  })
+
   it('shows the name and the role', async () => {
     const text = await pdfText(lang)
     // El extractor puede pegar las palabras del titular (kerning de la serif), por eso \s*

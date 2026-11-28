@@ -81,6 +81,7 @@ export const GEARFLOW_I18N_KEYS = {
   legendBuffer: `${K}.legendBuffer`,
   legendOk: `${K}.legendOk`,
   legendConflict: `${K}.legendConflict`,
+  apiNote: `${K}.apiNote`,
   gridProse: `${K}.gridProse`,
   cancelNote: `${K}.cancelNote`,
   lifecycleProse: `${K}.lifecycleProse`,
