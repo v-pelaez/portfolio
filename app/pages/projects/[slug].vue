@@ -69,7 +69,7 @@ usePageSeo({
         :text="project.title"
         :cross-index="project.crossedIndex"
         level="h1"
-        class="mt-5 mb-7 text-[min(8.2cqi,100px)] leading-[1.05]! wrap-anywhere sm:mt-8 sm:mb-10"
+        class="mt-5 mb-7 text-[min(8.2cqi,100px)] leading-[1.05]! wrap-break-word sm:mt-8 sm:mb-10"
       />
 
       <div class="grid gap-7 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
@@ -151,7 +151,7 @@ usePageSeo({
 
     <div class="mx-auto w-full max-w-[1280px] px-4 sm:px-8 lg:px-12">
       <ProjectCaseSection :index="projectIndex(0)" :title="t('project.context')">
-        <RichText block class="max-w-[60ch] text-lg wrap-anywhere" :text="loc(project.context)" />
+        <RichText block class="max-w-[60ch] text-lg hyphens-auto wrap-break-word" :text="loc(project.context)" />
       </ProjectCaseSection>
 
       <ProjectCaseSection :index="projectIndex(1)" :title="t('project.decisions')">
@@ -168,10 +168,10 @@ usePageSeo({
               >{{ projectIndex(i) }}</span
             >
             <div class="min-w-0">
-              <h3 class="mb-2.5 font-display text-[clamp(19px,1.6cqi+9px,26px)] leading-[1.1] font-extrabold tracking-[-0.01em] uppercase wrap-anywhere">
+              <h3 class="mb-2.5 font-display text-[clamp(19px,1.6cqi+9px,26px)] leading-[1.1] font-extrabold tracking-[-0.01em] uppercase wrap-break-word">
                 <RichText :text="loc(decision.title)" />
               </h3>
-              <RichText block class="max-w-[56ch] wrap-anywhere" :text="loc(decision.description)" />
+              <RichText block class="max-w-[56ch] hyphens-auto wrap-break-word" :text="loc(decision.description)" />
             </div>
           </li>
         </ol>
@@ -179,7 +179,7 @@ usePageSeo({
 
       <ProjectCaseSection :index="projectIndex(2)" :title="t('project.challenges')">
         <ul>
-          <li v-for="(challenge, i) in project.challenges" :key="i" class="flex max-w-[60ch] gap-3 pb-4 last:pb-0 wrap-anywhere">
+          <li v-for="(challenge, i) in project.challenges" :key="i" class="flex max-w-[60ch] gap-3 pb-4 last:pb-0 hyphens-auto wrap-break-word">
             <span aria-hidden="true" class="mt-[0.6em] size-2 shrink-0 rotate-45 bg-hot"></span>
             <span class="min-w-0"><RichText :text="loc(challenge)" /></span>
           </li>
@@ -188,7 +188,7 @@ usePageSeo({
 
       <ProjectCaseSection :index="projectIndex(3)" :title="t('project.limitations')">
         <ul>
-          <li v-for="(limitation, i) in project.limitations" :key="i" class="flex max-w-[60ch] gap-3 pb-4 last:pb-0 wrap-anywhere">
+          <li v-for="(limitation, i) in project.limitations" :key="i" class="flex max-w-[60ch] gap-3 pb-4 last:pb-0 hyphens-auto wrap-break-word">
             <span aria-hidden="true" class="mt-[0.6em] size-2 shrink-0 rotate-45 bg-hot"></span>
             <span class="min-w-0"><RichText :text="loc(limitation)" /></span>
           </li>
@@ -196,7 +196,7 @@ usePageSeo({
       </ProjectCaseSection>
 
       <ProjectCaseSection v-if="project.takeaways" :index="projectIndex(4)" :title="t('project.takeaways')">
-        <RichText block class="max-w-[60ch] text-lg wrap-anywhere" :text="loc(project.takeaways)" />
+        <RichText block class="max-w-[60ch] text-lg hyphens-auto wrap-break-word" :text="loc(project.takeaways)" />
       </ProjectCaseSection>
     </div>
 
@@ -207,7 +207,7 @@ usePageSeo({
     >
       <p class="font-display text-xs leading-[1.4] font-bold tracking-[0.08em] uppercase">{{ t('project.nextProject') }} — {{ nextIndex }}</p>
       <span class="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <CrossedHeading :text="next.title" :cross-index="next.crossedIndex" level="span" class="block min-w-0 text-[min(7.4cqi,96px)] leading-[1.05]! wrap-anywhere" />
+        <CrossedHeading :text="next.title" :cross-index="next.crossedIndex" level="span" class="block min-w-0 text-[min(7.4cqi,96px)] leading-[1.05]! wrap-break-word" />
         <ActionIcon kind="go" class="size-[min(10.4cqi,124px)]! motion-safe:duration-300 motion-safe:group-hover:translate-x-2.5" />
       </span>
     </NuxtLink>

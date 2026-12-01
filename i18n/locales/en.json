@@ -118,7 +118,8 @@
           "Proportional architecture"
         ]
       }
-    }
+    },
+    "also": "Also worked with: Java, Django, Laravel, MongoDB, SQLite, Appian"
   },
   "about": {
     "title": {
@@ -233,7 +234,7 @@
     "visual": "Main visual",
     "capturePending": "Capture pending · 16:10",
     "videoPending": "Video and poster pending · 16:9",
-    "figureDiagram": "Diagram · drawn for this page",
+    "figureDiagram": "How it works",
     "figureScreenshot": "Screenshot · /demo in the repo",
     "galleryLabel": "Screenshots of the project",
     "galleryPrev": "Previous screenshot",

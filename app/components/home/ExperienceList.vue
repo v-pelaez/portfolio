@@ -52,15 +52,23 @@ const dateCls = 'font-display text-xs leading-[1.4] font-bold tracking-[0.08em] 
             <span aria-hidden="true">–</span><span class="sr-only"> {{ $t('about.experience.to') }} </span>
             <time :datetime="item.end">{{ formatPartialDate(item.end, locale) }}</time>
           </p>
-          <p class="mt-1">
-            {{ $t('about.experience.averageGrade') }} {{ item.averageGrade[locale] }}
-            <span aria-hidden="true">·</span>
-            {{ $t('about.experience.finalProject') }}
-            (<NuxtLink
-              :to="localePath(`/projects/${item.finalProject.slug}`)"
-              class="focus-ring text-fg underline underline-offset-[0.25em]"
-              >{{ item.finalProject.name }}</NuxtLink
-            >) {{ item.finalProject.grade[locale] }}
+          <p v-if="item.note" class="mt-1">{{ item.note[locale] }}</p>
+          <ul v-if="item.points" class="mt-2 grid list-disc gap-1.5 pl-5 marker:text-muted">
+            <li v-for="(point, i) in item.points" :key="i">{{ point[locale] }}</li>
+          </ul>
+          <p v-if="item.averageGrade || item.finalProject" class="mt-2">
+            <template v-if="item.averageGrade">
+              {{ $t('about.experience.averageGrade') }} {{ item.averageGrade[locale] }}
+            </template>
+            <span v-if="item.averageGrade && item.finalProject" aria-hidden="true"> · </span>
+            <template v-if="item.finalProject">
+              {{ $t('about.experience.finalProject') }}
+              (<NuxtLink
+                :to="localePath(`/projects/${item.finalProject.slug}`)"
+                class="focus-ring text-fg underline underline-offset-[0.25em]"
+                >{{ item.finalProject.name }}</NuxtLink
+              >) {{ item.finalProject.grade[locale] }}
+            </template>
           </p>
         </li>
       </ol>

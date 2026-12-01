@@ -118,7 +118,8 @@
           "Arquitectura proporcional al problema"
         ]
       }
-    }
+    },
+    "also": "También he trabajado con: Java, Django, Laravel, MongoDB, SQLite, Appian"
   },
   "about": {
     "title": {
@@ -233,7 +234,7 @@
     "visual": "Visual principal",
     "capturePending": "Captura pendiente · 16:10",
     "videoPending": "Vídeo y póster pendientes · 16:9",
-    "figureDiagram": "Diagrama · hecho para esta página",
+    "figureDiagram": "Diagrama de funcionamiento",
     "figureScreenshot": "Captura · /demo del repo",
     "galleryLabel": "Capturas del proyecto",
     "galleryPrev": "Captura anterior",

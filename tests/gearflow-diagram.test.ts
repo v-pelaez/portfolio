@@ -95,7 +95,7 @@ describe('gearflow figures: diagram vs screenshot', () => {
 
   it.each(['en', 'es'])('%s has a visible label for each figure type', (lang) => {
     const pp = lookup(load(lang), 'projectPage') as Record<string, string>
-    expect(pp.figureDiagram).toMatch(lang === 'en' ? /^Diagram · drawn for this page$/ : /^Diagrama · hecho para esta página$/)
+    expect(pp.figureDiagram).toMatch(lang === 'en' ? /^How it works$/ : /^Diagrama de funcionamiento$/)
     expect(pp.figureScreenshot).toMatch(lang === 'en' ? /^Screenshot · \/demo in the repo$/ : /^Captura · \/demo del repo$/)
   })
 
@@ -120,7 +120,7 @@ describe('gearflow figures: diagram vs screenshot', () => {
     ].join(' ')
     expect(texts.match(phrase)).toHaveLength(1)
     const drawn = lang === 'en' ? /drawn for this page/gi : /hecho para esta página|dibujado para esta página/gi
-    expect(texts.match(drawn)).toHaveLength(1)
+    expect(texts.match(drawn)).toBeNull()
   })
 
   it('alt text of the screenshot says it is a screenshot of /demo', () => {

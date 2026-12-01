@@ -41,5 +41,7 @@ const crossIndex = computed(() => headlineCrossIndex('focus.title', title.value)
         </ul>
       </div>
     </div>
+    <!-- Sin niveles ni barras: solo la lista; text-muted pasa AA sobre --bg en ambos temas (5.74 claro, 7.53 oscuro) -->
+    <p class="mt-10 text-muted">{{ $t('focus.also') }}</p>
   </section>
 </template>

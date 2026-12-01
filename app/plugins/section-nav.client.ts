@@ -1,3 +1,4 @@
+import { markProgrammaticScroll } from '~/utils/programmaticScroll'
 import { mostVisibleSection, normalizePath, parseRestore, RESTORE_KEY, sameDocumentAnchor, serializeRestore } from '~/utils/sectionNav'
 
 // Navegación por secciones sin "#" en la URL.
@@ -16,7 +17,9 @@ export default defineNuxtPlugin((nuxtApp) => {
   function goTo(el: HTMLElement, smooth: boolean) {
     // Por qué: un contenedor no es enfocable sin tabindex; -1 permite foco por script, no por Tab
     if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1')
-    el.scrollIntoView({ behavior: smooth && !reduced() ? 'smooth' : 'instant', block: 'start' })
+    const behavior = smooth && !reduced() ? 'smooth' : 'instant'
+    markProgrammaticScroll(behavior === 'smooth')
+    el.scrollIntoView({ behavior, block: 'start' })
     el.focus({ preventScroll: true })
   }
 

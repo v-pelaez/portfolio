@@ -27,21 +27,40 @@ async function render(locale: LocaleCode) {
 
 const roles = experience.flatMap((o) => o.roles)
 const role = (id: string) => roles.find((r) => r.id === id)
+const edu = (id: string) => education.find((e) => e.id === id)
 
 describe('experience data', () => {
-  it('has both Stemdo stages, the bootcamp and DAW with their my-cv dates', () => {
+  it('keeps only the Stemdo internship in the roles', () => {
     expect(experience.map((o) => o.org)).toEqual(['Stemdo'])
+    expect(roles.map((r) => r.id)).toEqual(['stemdo-internship'])
     expect(role('stemdo-internship')).toMatchObject({ start: '2026-02', end: '2026-04' })
-    expect(role('stemdo-rookie')).toMatchObject({ start: '2025-02', end: '2025-03' })
-    expect(role('appian-bootcamp')).toMatchObject({ start: '2026-04', end: '2026-06' })
-    expect(education).toHaveLength(1)
-    expect(education[0]).toMatchObject({
-      id: 'daw',
-      start: '2024-09',
-      end: '2026',
-      school: 'IES San Sebastián',
+  })
+
+  it('has the Appian bootcamp and DAW as education, DAW keeping grade and final project', () => {
+    expect(education.map((e) => e.id)).toEqual(['appian-bootcamp', 'daw'])
+    expect(edu('appian-bootcamp')).toMatchObject({
+      school: 'Stemdo',
+      start: '2026-04',
+      end: '2026-06',
     })
-    expect(education[0]!.finalProject.slug).toBe('compendium')
+    expect(edu('appian-bootcamp')!.points).toHaveLength(3)
+    // el proyecto final del bootcamp fue el sistema Appian: sin enlace a gearflow
+    expect(edu('appian-bootcamp')!.finalProject).toBeUndefined()
+    expect(edu('appian-bootcamp')!.averageGrade).toBeUndefined()
+    expect(edu('daw')).toMatchObject({ start: '2024-09', end: '2026', school: 'IES San Sebastián' })
+    expect(edu('daw')!.averageGrade).toBeDefined()
+    expect(edu('daw')!.finalProject!.slug).toBe('compendium')
+  })
+
+  it('folds the Rookie dual training into a DAW bullet in EN and ES', () => {
+    const rookie = edu('daw')!.points!
+    expect(rookie).toHaveLength(1)
+    expect(rookie[0]!.en).toMatch(/^Dual training at Stemdo \(Feb–Mar 2025\)/)
+    expect(rookie[0]!.es).toMatch(/^Formación dual en Stemdo \(feb\.–mar\. 2025\)/)
+  })
+
+  it('never mentions the pre-contract', () => {
+    expect(JSON.stringify(education)).not.toMatch(/pre-?contrat/i)
   })
 
   it('every text exists in EN and ES and none says co-lead', () => {
@@ -50,7 +69,13 @@ describe('experience data', () => {
         o.place,
         ...o.roles.flatMap((r) => [r.title, r.note, ...(r.points ?? [])]),
       ]),
-      ...education.flatMap((e) => [e.title, e.averageGrade, e.finalProject.grade]),
+      ...education.flatMap((e) => [
+        e.title,
+        e.note,
+        ...(e.points ?? []),
+        e.averageGrade,
+        e.finalProject?.grade,
+      ]),
     ].filter((t) => t !== undefined)
     for (const t of texts) {
       for (const l of LOCALES) {
@@ -63,12 +88,11 @@ describe('experience data', () => {
   })
 
   it('states no durations in the notes: only the dates remain', () => {
-    for (const id of ['stemdo-internship', 'appian-bootcamp', 'stemdo-rookie']) {
-      const r = role(id)!
-      expect(r.start, id).toBeTruthy()
-      expect(r.end, id).toBeTruthy()
-      expect(r.note!.en, id).not.toMatch(/(one|two|three) months?/i)
-      expect(r.note!.es, id).not.toMatch(/(un|dos|tres) (mes|meses)/i)
+    for (const r of [role('stemdo-internship')!, edu('appian-bootcamp')!]) {
+      expect(r.start, r.id).toBeTruthy()
+      expect(r.end, r.id).toBeTruthy()
+      expect(r.note!.en, r.id).not.toMatch(/(one|two|three) months?/i)
+      expect(r.note!.es, r.id).not.toMatch(/(un|dos|tres) (mes|meses)/i)
     }
   })
 
@@ -84,14 +108,17 @@ describe('ExperienceList', () => {
   it.each(LOCALES)('renders semantic lists with <time datetime> in %s', async (locale) => {
     const html = await render(locale)
     expect(html).toMatch(/<ol/)
-    for (const d of ['2026-02', '2026-04', '2026-06', '2025-02', '2025-03', '2024-09', '2026']) {
+    for (const d of ['2026-02', '2026-04', '2026-06', '2024-09', '2026']) {
       expect(html).toContain(`datetime="${d}"`)
     }
     expect(html).toContain(locale === 'es' ? 'feb. 2026' : 'Feb 2026')
     expect(html).toContain(role('stemdo-internship')!.title[locale])
-    expect(html).toContain(role('stemdo-rookie')!.title[locale])
-    expect(html).toContain(role('appian-bootcamp')!.title[locale])
-    expect(html).toContain(education[0]!.title[locale])
+    expect(html).not.toContain('stemdo-rookie')
+    expect(html).toContain(edu('appian-bootcamp')!.title[locale])
+    expect(html).toContain(edu('appian-bootcamp')!.school)
+    expect(html).toContain(edu('daw')!.title[locale])
+    expect(html).toContain(edu('daw')!.points![0]![locale])
+    expect(html).toContain(edu('daw')!.averageGrade![locale])
     expect(html).toContain(`href="${locale === 'es' ? '/es' : ''}/projects/compendium"`)
   })
 })
@@ -103,11 +130,12 @@ describe('experience labels', () => {
       for (const v of Object.values(l.about.experience)) expect(v.trim()).not.toBe('')
   })
 
-  it('Appian stays out of the stack, FOCUS and the kicker', () => {
+  it('Appian stays out of the stack, FOCUS columns and the kicker, but lives in the secondary line', () => {
     for (const l of [en, es]) {
       expect(JSON.stringify(l.hero)).not.toMatch(/appian/i)
       expect(l.about.focusValue).not.toMatch(/appian/i)
-      expect(JSON.stringify(l.focus)).not.toMatch(/appian/i)
+      expect(JSON.stringify(l.focus.columns)).not.toMatch(/appian/i)
+      expect(l.focus.also).toMatch(/Java.*Django.*Laravel.*MongoDB.*SQLite.*Appian/)
       expect(JSON.stringify(l.ticker)).not.toMatch(/appian/i)
     }
     expect(JSON.stringify(projects.map((p) => p.stack))).not.toMatch(/appian/i)

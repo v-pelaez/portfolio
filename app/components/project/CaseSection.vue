@@ -11,7 +11,7 @@ defineProps<{ index: string; title: string }>()
   >
     <header class="min-w-0">
       <p class="mb-3 font-display text-xs leading-[1.4] font-bold tracking-[0.16em] text-muted uppercase">{{ index }}</p>
-      <h2 class="font-display text-[clamp(24px,3cqi,40px)] leading-[1.05] font-extrabold tracking-[-0.02em] text-display uppercase wrap-anywhere">
+      <h2 class="font-display text-[clamp(20px,2.3cqi,40px)] leading-[1.05] font-extrabold tracking-[-0.02em] text-display uppercase wrap-break-word">
         {{ title }}
       </h2>
     </header>

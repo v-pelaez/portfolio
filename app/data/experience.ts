@@ -3,7 +3,7 @@ import type { LocaleCode, LocalizedText } from '../types/portfolio'
 // Trayectoria del bloque About (PF-96, reescrita en PF-115 con PF-D100).
 // Fechas confirmadas por el owner: prácticas feb–abr 2026, bootcamp de finales de abril a junio de 2026.
 // Reglas: duraciones exactas, sin nombrar al cliente, «co-coordinación» (nunca «colíder»).
-// Appian solo vive aquí: no añadirlo al stack, a FOCUS ni al kicker.
+// Appian solo vive aquí (Formación) y en la línea secundaria de FOCUS (focus.also): no añadirlo al stack de los proyectos, a las columnas de FOCUS ni al kicker.
 
 // Fecha ISO parcial: 'YYYY' o 'YYYY-MM'; es también el valor de <time datetime>
 export type PartialDate = `${number}` | `${number}-${number}`
@@ -30,8 +30,10 @@ export interface EducationEntry {
   readonly school: string
   readonly start: PartialDate
   readonly end: PartialDate
-  readonly averageGrade: LocalizedText
-  readonly finalProject: {
+  readonly note?: LocalizedText
+  readonly points?: readonly LocalizedText[]
+  readonly averageGrade?: LocalizedText
+  readonly finalProject?: {
     readonly slug: string
     readonly name: string
     readonly grade: LocalizedText
@@ -71,51 +73,39 @@ export const experience: readonly ExperienceOrg[] = [
           },
         ],
       },
-      {
-        id: 'appian-bootcamp',
-        title: {
-          en: 'Appian Bootcamp, company-sponsored',
-          es: 'Bootcamp Appian becado por la empresa',
-        },
-        start: '2026-04',
-        end: '2026-06',
-        note: {
-          en: 'Appian is a low-code platform, that is, visual programming.',
-          es: 'Appian es una plataforma low-code, de programación visual.',
-        },
-        points: [
-          {
-            en: 'I passed both phases, the initial and the advanced, including a selective cut halfway through the programme.',
-            es: 'Superé las dos fases, la inicial y la avanzada, incluido un corte selectivo a mitad del programa.',
-          },
-          {
-            en: 'I coordinated the group project.',
-            es: 'Coordiné el proyecto grupal.',
-          },
-          {
-            en: 'The individual project, corporate and for real use, closed the advanced phase: a warehouse, inventory and order system whose logistics core I later rewrote in gearflow-api.',
-            es: 'El proyecto individual, corporativo y de uso real, cerró la fase avanzada: un sistema de almacenes, inventario y pedidos, cuyo núcleo logístico reescribí después en gearflow-api.',
-          },
-        ],
-      },
-      {
-        id: 'stemdo-rookie',
-        title: {
-          en: 'Rookie Full-Stack (dual training)',
-          es: 'Rookie Full-Stack (formación dual)',
-        },
-        start: '2025-02',
-        end: '2025-03',
-        note: {
-          en: 'In a technology consultancy setting, after passing an entry interview: web architecture fundamentals, relational databases, Git and teamwork.',
-          es: 'En un entorno de consultoría tecnológica, tras superar una entrevista de acceso: fundamentos de arquitectura web, bases de datos relacionales, Git y trabajo en equipo.',
-        },
-      },
     ],
   },
 ]
 
 export const education: readonly EducationEntry[] = [
+  {
+    id: 'appian-bootcamp',
+    title: {
+      en: 'Appian Bootcamp, company-sponsored',
+      es: 'Bootcamp Appian becado por la empresa',
+    },
+    school: 'Stemdo',
+    start: '2026-04',
+    end: '2026-06',
+    note: {
+      en: 'Appian is a low-code platform, that is, visual programming.',
+      es: 'Appian es una plataforma low-code, de programación visual.',
+    },
+    points: [
+      {
+        en: 'I passed both phases, the initial and the advanced, including a selective cut halfway through the programme.',
+        es: 'Superé las dos fases, la inicial y la avanzada, incluido un corte selectivo a mitad del programa.',
+      },
+      {
+        en: 'I coordinated the group project.',
+        es: 'Coordiné el proyecto grupal.',
+      },
+      {
+        en: 'The individual project, corporate and for real use, closed the advanced phase: a warehouse, inventory and order system whose logistics core I later rewrote in gearflow-api.',
+        es: 'El proyecto individual, corporativo y de uso real, cerró la fase avanzada: un sistema de almacenes, inventario y pedidos, cuyo núcleo logístico reescribí después en gearflow-api.',
+      },
+    ],
+  },
   {
     id: 'daw',
     title: {
@@ -125,6 +115,12 @@ export const education: readonly EducationEntry[] = [
     school: 'IES San Sebastián',
     start: '2024-09',
     end: '2026',
+    points: [
+      {
+        en: 'Dual training at Stemdo (Feb–Mar 2025), in a consulting environment after an entrance interview: web architecture fundamentals, relational databases, Git and teamwork.',
+        es: 'Formación dual en Stemdo (feb.–mar. 2025), en un entorno de consultoría y tras una entrevista de acceso: fundamentos de arquitectura web, bases de datos relacionales, Git y trabajo en equipo.',
+      },
+    ],
     averageGrade: { en: '9 out of 10', es: '9 sobre 10' },
     finalProject: {
       slug: 'compendium',

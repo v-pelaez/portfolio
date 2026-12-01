@@ -23,13 +23,13 @@ defineProps<{ nodes: RichNode[] }>()
   border-radius: 0.25em;
   color: var(--fg);
   background-color: color-mix(in srgb, var(--fg) 10%, transparent);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .rich-link {
   color: var(--fg);
   text-decoration: underline;
   text-underline-offset: 0.2em;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .rich-link:hover {
   text-decoration-thickness: 2px;

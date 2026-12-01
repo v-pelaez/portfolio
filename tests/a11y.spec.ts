@@ -359,3 +359,121 @@ describe('navegación por secciones', () => {
     await context.close()
   })
 })
+
+describe('cabecera y scroll por script', () => {
+  const desktop = { width: 1280, height: 800 }
+  // Por qué: vigila toda la vida de la página; basta un instante con la cabecera oculta para marcarlo
+  const watchHidden = () => {
+    ;(window as unknown as { __hiddenSeen: boolean }).__hiddenSeen = false
+    const check = () => {
+      if (document.querySelector('header.-translate-y-full')) (window as unknown as { __hiddenSeen: boolean }).__hiddenSeen = true
+    }
+    new MutationObserver(check).observe(document, { subtree: true, attributes: true, childList: true, attributeFilter: ['class'] })
+  }
+  const hiddenSeen = (page: import('playwright-core').Page) =>
+    page.evaluate(() => (window as unknown as { __hiddenSeen: boolean }).__hiddenSeen)
+
+  it('cambiar de idioma desde una sección no oculta la cabecera ni la anima', async () => {
+    // Sin reducedMotion: es el caso en que la animación se vería
+    const context = await browser.newContext({ viewport: desktop })
+    await context.addInitScript(watchHidden)
+    const page = await context.newPage()
+    await page.goto(base + '/')
+    await page.waitForLoadState('networkidle')
+    await page.evaluate(() => document.getElementById('about')!.scrollIntoView({ behavior: 'instant' }))
+    await page.waitForTimeout(400)
+    await page.locator('nav a[data-switch-locale]:not([aria-current])').first().evaluate((a: HTMLElement) => a.click())
+    await page.waitForURL(base + '/es')
+    await page.waitForLoadState('networkidle')
+    await page.waitForTimeout(800)
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0)
+    expect(await hiddenSeen(page)).toBe(false)
+    await context.close()
+  })
+
+  it('un enlace interno (scroll suave) no oculta la cabecera, y la rueda sigue ocultándola', async () => {
+    const context = await browser.newContext({ viewport: desktop })
+    await context.addInitScript(watchHidden)
+    const page = await context.newPage()
+    await page.goto(base + '/')
+    await page.waitForLoadState('networkidle')
+    await page.locator('nav a[href$="#contact"]').first().click()
+    await page.waitForTimeout(1500)
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(500)
+    expect(await hiddenSeen(page)).toBe(false)
+    // Scroll del usuario hacia abajo: sí se oculta
+    await page.mouse.move(640, 400)
+    await page.mouse.wheel(0, -300)
+    await page.waitForTimeout(300)
+    await page.mouse.wheel(0, 200)
+    await page.waitForTimeout(600)
+    expect(await hiddenSeen(page)).toBe(true)
+    await context.close()
+  })
+})
+
+describe('texto sin cortes ni desbordes', () => {
+  it.each([360, 752, 1280])('ES a %ipx: ningún título de ficha desborda su contenedor', async (width) => {
+    const context = await browser.newContext({ viewport: { width, height: 900 } })
+    const page = await context.newPage()
+    for (const p of projects) {
+      await page.goto(base + `/es/projects/${p.slug}`)
+      await page.waitForLoadState('networkidle')
+      const bad = await page.evaluate(() => {
+        const out: string[] = []
+        for (const el of document.querySelectorAll<HTMLElement>('h1, h2, h3')) {
+          if (el.scrollWidth > el.clientWidth + 1) out.push(`${el.tagName}: ${el.textContent?.trim()}`)
+        }
+        if (document.documentElement.scrollWidth > document.documentElement.clientWidth) out.push('página con scroll horizontal')
+        return out
+      })
+      expect(bad, `${p.slug} @${width}`).toEqual([])
+    }
+    await context.close()
+  })
+
+  it.each([1024, 1280])('ES a %ipx: los títulos de sección no parten ninguna palabra', async (width) => {
+    const context = await browser.newContext({ viewport: { width, height: 900 } })
+    const page = await context.newPage()
+    for (const p of projects) {
+      await page.goto(base + `/es/projects/${p.slug}`)
+      await page.waitForLoadState('networkidle')
+      const broken = await page.evaluate(() => {
+        const out: string[] = []
+        for (const h of document.querySelectorAll<HTMLElement>('[data-case-section] h2')) {
+          const node = h.firstChild
+          if (!node || node.nodeType !== Node.TEXT_NODE) continue
+          const text = node.textContent ?? ''
+          for (const m of text.matchAll(/\S+/g)) {
+            const r = document.createRange()
+            r.setStart(node, m.index!)
+            r.setEnd(node, m.index! + m[0].length)
+            if (new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size > 1) out.push(m[0])
+          }
+        }
+        return out
+      })
+      expect(broken, `${p.slug} @${width}`).toEqual([])
+    }
+    await context.close()
+  })
+
+  it.each([
+    ['/es/', 'RESERVADO'],
+    ['/', 'RESERVED'],
+  ])('diagrama de gearflow (%s): la etiqueta de la fila cabe entera', async (prefix, _word) => {
+    for (const width of [752, 1280]) {
+      const context = await browser.newContext({ viewport: { width, height: 900 } })
+      const page = await context.newPage()
+      await page.goto(base + `${prefix === '/' ? '' : '/es'}/projects/gearflow-api`)
+      await page.waitForLoadState('networkidle')
+      const cut = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>('figure [aria-hidden="true"].grid > span')]
+          .filter((s) => s.scrollWidth > s.clientWidth + 1 || s.getBoundingClientRect().right > innerWidth)
+          .map((s) => s.textContent?.trim()),
+      )
+      expect(cut, `${prefix} @${width}`).toEqual([])
+      await context.close()
+    }
+  })
+})

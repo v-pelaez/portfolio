@@ -43,7 +43,7 @@ usePageSeo({
         </p>
         <div class="mt-5 grid gap-10 sm:mt-[min(4cqi,44px)] lg:grid-cols-[1.2fr_1fr] lg:items-end lg:gap-16">
           <div class="min-w-0">
-            <h1 id="h1-nf" class="font-display text-[min(8.2cqi,100px)] leading-[1.05] font-extrabold tracking-[-0.01em] text-display uppercase wrap-anywhere">
+            <h1 id="h1-nf" class="font-display text-[min(8.2cqi,100px)] leading-[1.05] font-extrabold tracking-[-0.01em] text-display uppercase wrap-break-word">
               <span class="sr-only">404 {{ t('notFound.heading') }}</span>
               <span aria-hidden="true">
                 <span class="mb-[0.08em] block text-[2.2em] leading-[0.8]">{{ big.before }}<span

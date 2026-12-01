@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { education, experience } from '../app/data/experience'
 import { projects } from '../app/data/projects'
 import type { LocalizedText } from '../app/types/portfolio'
+import en from '../i18n/locales/en.json'
+import es from '../i18n/locales/es.json'
 
 // Reglas de redacción de PF-D100. Si una falla, no se «arregla» el test: se corrige el texto.
 
@@ -41,7 +43,9 @@ const experienceTexts: Field[] = [
     ),
   ),
   ...education.flatMap((e) =>
-    LOCALES.map((l) => ({ where: `${e.id}.title.${l}`, text: e.title[l] })),
+    [e.title, e.note, ...(e.points ?? [])].flatMap((t, i) =>
+      t ? LOCALES.map((l) => ({ where: `${e.id}[${i}].${l}`, text: t[l] })) : [],
+    ),
   ),
 ]
 
@@ -100,8 +104,12 @@ describe('copy rules (PF-D100)', () => {
     expect(p.badges).toEqual(['PRODUCTION', 'OPEN_SOURCE', 'CLIENT'])
   })
 
-  it('writes the Appian bootcamp only in the experience block, never in project stacks', () => {
+  it('allows Appian in the education entry and the secondary Focus line, never in project stacks or Focus columns', () => {
     expect(JSON.stringify(projects.map((p) => p.stack))).not.toMatch(/appian/i)
     expect(experienceTexts.some((f) => /Appian/.test(f.text))).toBe(true)
+    for (const l of [en, es]) {
+      expect(JSON.stringify(l.focus.columns)).not.toMatch(/appian/i)
+      expect(l.focus.also).toMatch(/Appian/)
+    }
   })
 })

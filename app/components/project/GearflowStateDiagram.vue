@@ -82,7 +82,7 @@ const legend = [
           {{ t(K.gridTitle) }}
         </p>
         <div
-          class="mt-4 grid grid-cols-[5.5rem_repeat(12,minmax(0,1fr))] gap-y-2"
+          class="mt-4 grid grid-cols-[max-content_repeat(12,minmax(0,1fr))] gap-y-2"
           aria-hidden="true"
         >
           <template v-for="m in GEARFLOW_MONTHS" :key="m.key">
@@ -106,7 +106,7 @@ const legend = [
             d
           }}</span>
           <template v-for="row in GEARFLOW_ROWS" :key="row.id">
-            <span class="col-start-1 self-center font-display text-sm font-extrabold text-fg">
+            <span class="col-start-1 self-center pr-3 font-display text-sm font-extrabold text-fg">
               {{ row.id === 'held' ? t(K.held) : row.label }}
             </span>
             <span
