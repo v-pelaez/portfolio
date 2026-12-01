@@ -15,21 +15,14 @@ export function imageSources(image: ImageAsset): ImageSources {
   return { avif: `${base}.avif`, webp: `${base}.webp`, fallback: image.src }
 }
 
-export interface ThemedPicture {
-  readonly theme: 'light' | 'dark'
-  readonly sources: ImageSources
-  readonly width: number
-  readonly height: number
+// Capturas de un media de tipo imagen: `images` si hay varias, `image` si hay una, vacío si aún no hay captura
+export function mediaImages(media: { readonly image?: ImageAsset; readonly images?: readonly ImageAsset[] }): readonly ImageAsset[] {
+  if (media.images?.length) return media.images
+  return media.image ? [media.image] : []
 }
 
-// Un <picture> por tema: siempre el claro (el asset base) y, si el asset trae `dark`, también el oscuro.
-// Cada variante conserva sus propias dimensiones, por si la captura oscura no coincide con la clara.
-export function themedPictures(image: ImageAsset): ThemedPicture[] {
-  const pictures: ThemedPicture[] = [
-    { theme: 'light', sources: imageSources(image), width: image.width, height: image.height },
-  ]
-  if (image.dark) {
-    pictures.push({ theme: 'dark', sources: imageSources(image.dark), width: image.dark.width, height: image.dark.height })
-  }
-  return pictures
+// Diapositiva visible según el desplazamiento de la fila; acotada por si el navegador da valores fraccionarios o de rebote
+export function slideIndex(scrollLeft: number, slideWidth: number, count: number): number {
+  if (slideWidth <= 0 || count <= 0) return 0
+  return Math.min(count - 1, Math.max(0, Math.round(scrollLeft / slideWidth)))
 }

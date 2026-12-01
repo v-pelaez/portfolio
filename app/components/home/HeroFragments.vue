@@ -33,34 +33,10 @@ const SLOTS = [
             :height="shot.height"
             alt=""
             decoding="async"
-            :class="['animate-shot-in block h-auto w-full', shot.dark && 'hero-shot-light']"
-          >
-          <!-- loading=lazy: con display:none (tema claro) el navegador no la descarga -->
-          <img
-            v-if="shot.dark"
-            :src="heroShotSrc(shot.dark)"
-            :width="shot.width"
-            :height="shot.height"
-            alt=""
-            loading="lazy"
-            decoding="async"
-            class="hero-shot-dark animate-shot-in h-auto w-full"
+            class="animate-shot-in block h-auto w-full border border-line"
           >
         </div>
       </div>
     </template>
   </div>
 </template>
-
-<!-- Sin scoped: el selector de tema es global y el scoped de Vue lo reescribía mal -->
-<style>
-.hero-shot-dark {
-  display: none;
-}
-[data-theme='dark'] .hero-shot-dark {
-  display: block;
-}
-[data-theme='dark'] .hero-shot-light {
-  display: none;
-}
-</style>

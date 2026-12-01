@@ -1,17 +1,23 @@
 // Miniaturas (240 px, webp) del fondo del hero: public/images/hero/<slug>.webp (npm run build:hero-shots)
 export interface HeroShot {
+  // Nombre de la captura (public/images/projects/<slug>.jpg); un proyecto puede aportar varias
   slug: string
   width: number
   height: number
-  // Miniatura para el tema oscuro, si el proyecto tiene captura oscura
-  dark?: string
 }
 
 export const HERO_SHOTS: readonly HeroShot[] = [
-  { slug: 'compendium', width: 240, height: 121, dark: 'compendium-dark' },
+  { slug: 'compendium-1', width: 240, height: 121 },
+  { slug: 'compendium-2', width: 240, height: 121 },
+  { slug: 'compendium-3', width: 240, height: 121 },
+  { slug: 'compendium-4', width: 240, height: 121 },
   { slug: 'gearflow-playground', width: 240, height: 129 },
-  { slug: 'hnospelaez', width: 240, height: 121 },
-  { slug: 'oasis-climb-ui', width: 240, height: 121 },
+  { slug: 'hnospelaez-1', width: 240, height: 121 },
+  { slug: 'hnospelaez-2', width: 240, height: 121 },
+  { slug: 'oasis-climb-ui-1', width: 240, height: 121 },
+  { slug: 'oasis-climb-ui-2', width: 240, height: 121 },
+  { slug: 'oasis-climb-ui-3', width: 240, height: 121 },
+  { slug: 'oasis-climb-ui-4', width: 240, height: 121 },
 ]
 
 export const HERO_SHOT_COUNT = 3

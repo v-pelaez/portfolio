@@ -12,7 +12,7 @@ let server: Server
 let base = ''
 
 const slug = projects[0]!.slug
-const paths = ['/', '/es', `/projects/${slug}`, '/es/no-existe']
+const paths = ['/', '/es', `/projects/${slug}`, '/es/no-existe', `/es/projects/${slug}`]
 const themes = ['dark', 'light'] as const
 
 beforeAll(async () => {
@@ -55,6 +55,27 @@ describe.each(themes)('axe en tema %s', (theme) => {
     expect(bad.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ') + ' | ' + (n.any[0]?.message ?? '')).join(' ;; ')}`)).toEqual([])
     // Una sola h1 por vista
     expect(await page.locator('h1').count()).toBe(1)
+    await context.close()
+  })
+
+  it.each([360, 752, 1280])('retrato de "Sobre mí" a %ipx: sin scroll horizontal y la etiqueta no tapa la cara', async (width) => {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' })
+    await context.addInitScript((t) => localStorage.setItem('theme', t), theme)
+    const page = await context.newPage()
+    await page.goto(base + '/')
+    await page.waitForLoadState('networkidle')
+    const img = page.locator('#about figure img')
+    await img.scrollIntoViewIfNeeded()
+    expect(await img.getAttribute('srcset')).toMatch(/580w.*1160w/)
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+    expect(overflow).toBeLessThanOrEqual(0)
+    const fig = (await img.boundingBox())!
+    const tag = (await page.locator('[data-testid="portrait-tag"]').boundingBox())!
+    // La piel de la cara ocupa, en el retrato volteado, de ~40 % del ancho en adelante y de ~20 % a ~62 % del alto
+    const face = { left: fig.x + fig.width * 0.4, top: fig.y + fig.height * 0.2, bottom: fig.y + fig.height * 0.62 }
+    const overlapsFace = tag.x + tag.width > face.left && tag.y + tag.height > face.top && tag.y < face.bottom
+    expect(overlapsFace).toBe(false)
+    expect(tag.x).toBeGreaterThanOrEqual(0)
     await context.close()
   })
 
@@ -114,6 +135,86 @@ describe.each(themes)('axe en tema %s', (theme) => {
     await page.keyboard.press('Escape')
     expect(await page.locator('#mobile-menu').isVisible()).toBe(false)
     expect(await button.evaluate((el) => el === document.activeElement)).toBe(true)
+    await context.close()
+  })
+})
+
+// Galería: probada sobre la ficha real de Compendium, que tiene varias capturas
+describe.each(themes)('galería en tema %s', (theme) => {
+  const open = async (reducedMotion: 'reduce' | 'no-preference' = 'reduce') => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion })
+    await context.addInitScript((t) => {
+      localStorage.setItem('theme', t)
+      // Por qué: guarda los desplazamientos de diseño con sus nodos; el test cuenta solo los de la galería
+      // (el texto de la ficha tiene su propio salto por la carga de fuentes, ajeno a este ticket)
+      const w = window as unknown as { shifts: { value: number; nodes: Node[] }[] }
+      w.shifts = []
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries() as unknown as { value: number; hadRecentInput: boolean; sources: { node?: Node }[] }[]) {
+          if (!e.hadRecentInput) w.shifts.push({ value: e.value, nodes: e.sources.flatMap((x) => (x.node ? [x.node] : [])) })
+        }
+      }).observe({ type: 'layout-shift', buffered: true })
+    }, theme)
+    const page = await context.newPage()
+    await page.goto(base + `/projects/${slug}`)
+    await page.waitForLoadState('networkidle')
+    return { context, page }
+  }
+
+  it('contador, botones, teclado y sin avance automático', async () => {
+    const { context, page } = await open()
+    const count = page.locator('[aria-live="polite"]')
+    const prev = page.getByRole('button', { name: 'Previous screenshot' })
+    const next = page.getByRole('button', { name: 'Next screenshot' })
+    const total = await page.locator('[role="group"][aria-roledescription="slide"]').count()
+    expect(total).toBeGreaterThan(1)
+    expect(await count.textContent()).toBe(`1 / ${total}`)
+    expect(await prev.getAttribute('aria-disabled')).toBe('true')
+    await next.click()
+    await page.waitForFunction(() => document.querySelector('[aria-live="polite"]')?.textContent?.startsWith('2 /'))
+    expect(await prev.getAttribute('aria-disabled')).toBe('false')
+    // Flechas del teclado sobre la fila enfocada
+    await page.locator('[role="region"][tabindex="0"]').focus()
+    await page.keyboard.press('ArrowLeft')
+    await page.waitForFunction(() => document.querySelector('[aria-live="polite"]')?.textContent?.startsWith('1 /'))
+    for (let i = 1; i < total; i++) await page.keyboard.press('ArrowRight')
+    await page.waitForFunction((n) => document.querySelector('[aria-live="polite"]')?.textContent === `${n} / ${n}`, total)
+    expect(await next.getAttribute('aria-disabled')).toBe('true')
+    // Con aria-disabled el botón sigue enfocable: al llegar al final con Enter el foco no se pierde
+    await next.focus()
+    await page.keyboard.press('Enter')
+    expect(await next.evaluate((el) => el === document.activeElement)).toBe(true)
+    // Sin avance automático
+    await page.waitForTimeout(1500)
+    expect(await count.textContent()).toBe(`${total} / ${total}`)
+    await context.close()
+  })
+
+  it('CLS 0, solo la primera captura sin lazy, marco girado y sin borde', async () => {
+    const { context, page } = await open()
+    const cls = await page.evaluate(() => {
+      const gallery = document.querySelector('[role="region"]')!.parentElement!.parentElement!
+      const w = window as unknown as { shifts: { value: number; nodes: Node[] }[] }
+      return w.shifts.filter((s) => s.nodes.some((n) => gallery.contains(n))).reduce((sum, s) => sum + s.value, 0)
+    })
+    expect(cls).toBe(0)
+    const loadings = await page.$$eval('[role="region"] img', (imgs) => imgs.map((i) => i.getAttribute('loading')))
+    expect(loadings[0]).toBe('eager')
+    expect(loadings.slice(1).every((l) => l === 'lazy')).toBe(true)
+    const frame = await page.locator('figure').evaluate((el) => {
+      const cs = getComputedStyle(el)
+      return { rotate: cs.rotate, border: cs.borderTopWidth }
+    })
+    expect(frame.border).toBe('0px')
+    expect(frame.rotate).toBe('-2deg')
+    const ratio = await page.locator('[role="region"]').evaluate((el) => el.clientWidth / el.clientHeight)
+    expect(ratio).toBeCloseTo(1600 / 806, 1)
+    await context.close()
+  })
+
+  it('con prefers-reduced-motion el desplazamiento es instantáneo', async () => {
+    const { context, page } = await open('reduce')
+    expect(await page.locator('[role="region"]').evaluate((el) => getComputedStyle(el).scrollBehavior)).toBe('auto')
     await context.close()
   })
 })

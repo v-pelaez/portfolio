@@ -8,8 +8,20 @@ import { chromium } from 'playwright-core'
 const root = resolve(import.meta.dirname, '..')
 const WIDTH = 240
 const QUALITY = 0.55
-// Debe coincidir con HERO_SHOTS de app/utils/heroShots.ts
-const names = ['compendium', 'compendium-dark', 'gearflow-playground', 'hnospelaez', 'oasis-climb-ui']
+// Cada nombre es un fichero de public/images/projects/<nombre>.jpg. Debe coincidir con HERO_SHOTS de app/utils/heroShots.ts
+const names = [
+  'compendium-1',
+  'compendium-2',
+  'compendium-3',
+  'compendium-4',
+  'gearflow-playground',
+  'hnospelaez-1',
+  'hnospelaez-2',
+  'oasis-climb-ui-1',
+  'oasis-climb-ui-2',
+  'oasis-climb-ui-3',
+  'oasis-climb-ui-4',
+]
 
 const outDir = join(root, 'public', 'images', 'hero')
 mkdirSync(outDir, { recursive: true })

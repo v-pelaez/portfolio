@@ -6,6 +6,8 @@ import type { LocaleCode } from '../types/portfolio'
 const { locale, t } = useI18n()
 const localePath = useLocalePath()
 usePageSeo({ title: () => t('seo.homeTitle'), description: () => t('seo.homeDescription'), path: '/' })
+// Retrato tramado: npm run build:portrait. check:content falla si la ruta contiene "-placeholder"
+const portrait = { src: '/images/about/portrait-580.png', srcset: '/images/about/portrait-580.png 580w, /images/about/portrait-1160.png 1160w' }
 const cv = computed(() => pickCv(site.cv, locale.value as LocaleCode))
 </script>
 
@@ -17,8 +19,7 @@ const cv = computed(() => pickCv(site.cv, locale.value as LocaleCode))
     <HomeExperienceSection :locale="locale as LocaleCode" :locale-path="localePath" />
     <HomeSelectedWork />
     <HomeEngineeringFocus />
-    <!-- Sin retrato real todavía: AboutSection pinta el bloque con coordenadas; pasar portrait-src cuando exista el asset -->
-    <HomeAboutSection />
+    <HomeAboutSection :portrait-src="portrait.src" :portrait-srcset="portrait.srcset" />
     <HomeContactSection :email="site.email" :github="site.github" :linkedin="site.linkedin" :cv="cv" />
   </div>
 </template>

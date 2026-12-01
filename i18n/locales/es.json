@@ -234,6 +234,10 @@
     "capturePending": "Captura pendiente · 16:10",
     "videoPending": "Vídeo y póster pendientes · 16:9",
     "figureDiagram": "Diagrama · hecho para esta página",
-    "figureScreenshot": "Captura · /demo del repo"
+    "figureScreenshot": "Captura · /demo del repo",
+    "galleryLabel": "Capturas del proyecto",
+    "galleryPrev": "Captura anterior",
+    "galleryNext": "Captura siguiente",
+    "gallerySlide": "Captura {n} de {total}"
   }
 }

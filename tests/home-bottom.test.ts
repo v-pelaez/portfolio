@@ -15,13 +15,25 @@ async function render(component: object, props: Record<string, unknown>) {
 }
 
 describe('AboutSection', () => {
-  it('renders the duotone portrait with explicit size and lazy loading', async () => {
-    const html = await render(AboutSection, { portraitSrc: '/img/me.jpg', locale: 'en', localePath: (p: string) => p })
-    expect(html).toContain('src="/img/me.jpg"')
+  it('renders the dithered portrait with srcset, size, lazy loading and the coordinates tag', async () => {
+    const html = await render(AboutSection, {
+      portraitSrc: '/img/me-580.png',
+      portraitSrcset: '/img/me-580.png 580w, /img/me-1160.png 1160w',
+      locale: 'en',
+      localePath: (p: string) => p,
+    })
+    expect(html).toContain('src="/img/me-580.png"')
+    expect(html).toContain('srcset="/img/me-580.png 580w, /img/me-1160.png 1160w"')
     expect(html).toMatch(/width="\d+"/)
     expect(html).toMatch(/height="\d+"/)
     expect(html).toContain('loading="lazy"')
+    expect(html).toContain('portrait-tag')
+    expect(html).toContain('37.2614')
+    expect(html).toContain('about.portraitCaption')
+    expect(html).not.toContain('mix-blend')
+    expect(html).not.toContain('grayscale')
     expect(html).not.toContain('portrait-fallback')
+    expect(html).not.toContain('about.facts.location')
   })
 
   it('renders a coordinates block without a portrait and keeps the facts', async () => {

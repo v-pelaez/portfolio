@@ -13,6 +13,7 @@
     "test": "vitest run",
     "build:og-image": "node scripts/build-og-image.mjs",
     "build:hero-shots": "node scripts/build-hero-shots.mjs",
+    "build:portrait": "node scripts/build-portrait.mjs",
     "build:cv": "node scripts/build-cv.mjs",
     "check:content": "node scripts/check-content.mjs",
     "check:links": "node scripts/check-links.mjs",

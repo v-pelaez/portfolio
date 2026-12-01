@@ -115,6 +115,16 @@ describe('captureOf / captureAltOf', () => {
     expect(captureAltOf(gearflow, 'es')).toBe(gearflow.media.screenshot?.alt.es)
   })
 
+  it('uses the alt of the first capture when it has its own, else the media alt', () => {
+    const compendium = bySlug('compendium')
+    const own = { src: '/x.jpg', width: 1, height: 1, alt: { en: 'Own EN', es: 'Propio ES' } }
+    const withOwn: PortfolioProject = { ...compendium, media: { kind: 'image', images: [own], alt: compendium.media.alt } }
+    expect(captureAltOf(withOwn, 'en')).toBe('Own EN')
+    expect(captureAltOf(withOwn, 'es')).toBe('Propio ES')
+    const shared: PortfolioProject = { ...compendium, media: { kind: 'image', images: [{ ...own, alt: undefined }], alt: compendium.media.alt } }
+    expect(captureAltOf(shared, 'en')).toBe(compendium.media.alt.en)
+  })
+
   it('falls back to the media alt and to undefined without a capture', () => {
     const compendium = bySlug('compendium')
     const bare: PortfolioProject = { ...compendium, media: { kind: 'image', alt: compendium.media.alt } }

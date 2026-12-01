@@ -1,4 +1,4 @@
-import { existsSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { createSSRApp } from 'vue'
@@ -6,11 +6,12 @@ import { renderToString } from 'vue/server-renderer'
 import HeroFragments from '../app/components/home/HeroFragments.vue'
 import { HERO_SHOTS, HERO_SHOT_COUNT, heroShotSrc, pickHeroShots } from '../app/utils/heroShots'
 import { projects } from '../app/data/projects'
+import { mediaImages } from '../app/utils/projectMedia'
 
 const pub = (p: string) => join(import.meta.dirname, '..', 'public', p)
 
 describe('pickHeroShots', () => {
-  it('devuelve 3 distintos de los 4 con cualquier azar', () => {
+  it('devuelve 3 distintos de la lista con cualquier azar', () => {
     for (const r of [0, 0.2, 0.5, 0.74, 0.999]) {
       const picked = pickHeroShots(HERO_SHOTS, HERO_SHOT_COUNT, () => r)
       expect(picked).toHaveLength(3)
@@ -40,18 +41,43 @@ describe('pickHeroShots', () => {
 describe('miniaturas del hero', () => {
   it('cubren los proyectos con captura y existen, pesando poco', () => {
     const slugs = projects.map((p) => p.slug)
-    expect(HERO_SHOTS.every((s) => slugs.includes(s.slug) || s.slug === 'gearflow-playground')).toBe(true)
-    let total = 0
+    // Cada miniatura sale de una captura de public/images/projects (nombre `<proyecto>-<n>` o el playground de gearflow)
+    const projectOf = (name: string) => name.replace(/-\d+$/, '')
+    expect(HERO_SHOTS.every((s) => slugs.includes(projectOf(s.slug)) || s.slug === 'gearflow-playground')).toBe(true)
+    const sizes: number[] = []
     for (const s of HERO_SHOTS) {
-      for (const name of [s.slug, s.dark].filter((n): n is string => Boolean(n))) {
-        const file = pub(heroShotSrc(name))
-        expect(existsSync(file), file).toBe(true)
-        expect(statSync(file).size).toBeLessThan(8000)
-      }
-      total += statSync(pub(heroShotSrc(s.slug))).size
+      const file = pub(heroShotSrc(s.slug))
+      expect(existsSync(file), file).toBe(true)
+      expect(statSync(file).size).toBeLessThan(8000)
+      expect('dark' in s, `${s.slug} declara dark`).toBe(false)
+      sizes.push(statSync(file).size)
     }
-    // Peor caso: las 3 más pesadas (+ la oscura de Compendium); muy por debajo de 30 KB
+    // Peor caso: las 3 más pesadas; muy por debajo de 30 KB
+    const total = sizes.sort((a, b) => b - a).slice(0, HERO_SHOT_COUNT).reduce((sum, n) => sum + n, 0)
     expect(total).toBeLessThan(30_000)
+  })
+})
+
+describe('capturas nuevas en el hero (PF-150)', () => {
+  it('incluye todas las capturas de la galería de cada proyecto', () => {
+    const slugs = new Set(HERO_SHOTS.map((s) => s.slug))
+    for (const p of projects) {
+      if (p.media.kind !== 'image') continue
+      for (const image of mediaImages(p.media)) {
+        const name = image.src.replace('/images/projects/', '').replace(/\.jpg$/, '')
+        expect(slugs.has(name), `${name} falta en HERO_SHOTS`).toBe(true)
+      }
+    }
+  })
+
+  it('build-hero-shots.mjs lista las mismas capturas que HERO_SHOTS', () => {
+    const script = readFileSync(join(import.meta.dirname, '..', 'scripts', 'build-hero-shots.mjs'), 'utf8')
+    for (const s of HERO_SHOTS) expect(script, s.slug).toContain(`'${s.slug}'`)
+  })
+
+  it('las miniaturas llevan un borde con el token --line', () => {
+    const vue = readFileSync(join(import.meta.dirname, '..', 'app', 'components', 'home', 'HeroFragments.vue'), 'utf8')
+    expect(vue).toMatch(/<img[^>]*class="[^"]*border border-line/s)
   })
 })
 

@@ -34,8 +34,23 @@ export function findPlaceholders(files) {
   return found
 }
 
-export function run(files = defaultFiles(), log = console.error) {
-  const found = findPlaceholders(files)
+// El retrato publicado no puede salir de un fichero `*-placeholder*` (p. ej. portrait-placeholder.png)
+export const portraitPage = (base = root) => join(base, 'app/pages/index.vue')
+
+export function findPlaceholderPortrait(page = portraitPage()) {
+  if (!existsSync(page)) return []
+  const found = []
+  readFileSync(page, 'utf8')
+    .split(/\r?\n/)
+    .forEach((text, i) => {
+      if (/^\s*(\/\/|\*|\/\*|<!--)/.test(text)) return
+      if (/portrait[^'"`\s]*-placeholder/i.test(text) || /\/about\/[^'"`\s]*-placeholder/i.test(text)) found.push({ file: page, line: i + 1, text: text.trim() })
+    })
+  return found
+}
+
+export function run(files = defaultFiles(), log = console.error, page = portraitPage()) {
+  const found = [...findPlaceholders(files), ...findPlaceholderPortrait(page)]
   if (found.length > 0) {
     for (const f of found) log(`${f.file}:${f.line}: ${f.text}`)
     log(`check:content: ${found.length} placeholder(s) ${MARKER} pending`)

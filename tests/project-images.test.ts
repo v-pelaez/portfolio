@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { projects } from '../app/data/projects'
 import type { ImageAsset } from '../app/types/portfolio'
-import { imageSources, themedPictures } from '../app/utils/projectMedia'
+import { imageSources, mediaImages } from '../app/utils/projectMedia'
 
 function isImageAsset(value: unknown): value is ImageAsset {
   if (typeof value !== 'object' || value === null) return false
@@ -15,8 +15,6 @@ function isImageAsset(value: unknown): value is ImageAsset {
 function collectImages(value: unknown, out: ImageAsset[] = []): ImageAsset[] {
   if (isImageAsset(value)) {
     out.push(value)
-    // La variante oscura es otro asset más: también debe existir en los tres formatos
-    if (value.dark) collectImages(value.dark, out)
   } else if (Array.isArray(value)) value.forEach((v) => collectImages(v, out))
   else if (typeof value === 'object' && value !== null)
     Object.values(value).forEach((v) => collectImages(v, out))
@@ -42,33 +40,37 @@ describe('project images', () => {
     expect(collectImages({ a: [{ b: { src: '/x.png', width: 1, height: 1 } }] })).toHaveLength(1)
   })
 
-  it('collects the dark variant of an image asset', () => {
-    const dark = { src: '/x-dark.png', width: 1, height: 1 }
-    expect(collectImages({ image: { src: '/x.png', width: 1, height: 1, dark } })).toHaveLength(2)
-  })
-})
-
-describe('themedPictures', () => {
-  const light = { src: '/images/a.jpg', width: 1600, height: 806 }
-
-  it('returns only the light picture when there is no dark variant', () => {
-    expect(themedPictures(light)).toEqual([
-      { theme: 'light', sources: imageSources(light), width: 1600, height: 806 },
-    ])
+  it('no image declares a dark variant', () => {
+    for (const image of localImages) expect('dark' in image, image.src).toBe(false)
   })
 
-  it('adds a dark picture with its own sources and size, light first', () => {
-    const dark = { src: '/images/a-dark.jpg', width: 1600, height: 800 }
-    const pictures = themedPictures({ ...light, dark })
-    expect(pictures.map((p) => p.theme)).toEqual(['light', 'dark'])
-    expect(pictures[1]).toEqual({ theme: 'dark', sources: imageSources(dark), width: 1600, height: 800 })
-    expect(pictures[1]?.sources.avif).toBe('/images/a-dark.avif')
+  const galleryOf = (slug: string) => {
+    const media = projects.find((p) => p.slug === slug)?.media
+    return media?.kind === 'image' ? mediaImages(media) : []
+  }
+
+  // Todo proyecto con interfaz (todos menos gearflow-api, que es un diagrama) enseña 3-4 capturas con alt ES y EN
+  // Excepción: Hermanos Peláez tiene 2. Es un sitio de una sola página y el resto de vistas muestran datos personales
+  // reales (foto y nombre del fundador, teléfono, correo), así que solo se capturan portada y valores (PF-150).
+  const EXPECTED_COUNT: Record<string, readonly [number, number]> = {
+    compendium: [3, 4],
+    hnospelaez: [2, 4],
+    'oasis-climb-ui': [3, 4],
+  }
+
+  it.each(Object.entries(EXPECTED_COUNT))('%s has the expected number of captures, each with ES and EN alt', (slug, [min, max]) => {
+    const images = galleryOf(slug)
+    expect(images.length).toBeGreaterThanOrEqual(min)
+    expect(images.length).toBeLessThanOrEqual(max)
+    for (const image of images) {
+      expect(image.alt?.es.trim(), `${image.src} alt ES`).toBeTruthy()
+      expect(image.alt?.en.trim(), `${image.src} alt EN`).toBeTruthy()
+    }
+    expect(new Set(images.map((i) => i.src)).size).toBe(images.length)
   })
 
-  it('gives the Compendium media a dark variant that is a distinct file', () => {
-    const media = projects.find((p) => p.slug === 'compendium')?.media
-    expect(media?.kind).toBe('image')
-    const image = media?.kind === 'image' ? media.image : undefined
-    expect(image?.dark?.src).toBe('/images/projects/compendium-dark.jpg')
+  it('covers every project with an image media (only the gearflow-api diagram is left out)', () => {
+    const withImages = projects.filter((p) => p.media.kind === 'image').map((p) => p.slug).sort()
+    expect(withImages).toEqual(Object.keys(EXPECTED_COUNT).sort())
   })
 })

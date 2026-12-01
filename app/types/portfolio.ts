@@ -23,8 +23,8 @@ export interface ImageAsset {
   readonly src: string
   readonly width: number
   readonly height: number
-  // Variante para el tema oscuro (opcional); la clara es el propio asset
-  readonly dark?: ImageAsset
+  // Texto alternativo propio de esta captura (carrusel); sin él se usa el `alt` del media
+  readonly alt?: LocalizedText
 }
 
 // Unión discriminada: cada tipo de media solo admite los campos que le corresponden
@@ -52,7 +52,9 @@ export type ProjectMedia =
     }
   | {
       readonly kind: 'image'
+      // Una captura (`image`) o varias (`images`): con varias la ficha muestra un carrusel. Se usa una u otra
       readonly image?: ImageAsset
+      readonly images?: readonly ImageAsset[]
       readonly alt: LocalizedText
     }
 

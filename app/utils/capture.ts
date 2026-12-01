@@ -3,7 +3,7 @@ import type { ImageAsset, LocaleCode, PortfolioProject } from '../types/portfoli
 // Captura real del proyecto si existe (imagen o póster del vídeo); undefined -> la UI usa ShotPlaceholder
 export function captureOf(project: PortfolioProject): ImageAsset | undefined {
   const media = project.media
-  if (media.kind === 'image') return media.image
+  if (media.kind === 'image') return media.image ?? media.images?.[0]
   if (media.kind === 'video') return media.poster
   if (media.kind === 'diagram') return media.screenshot?.image
   return undefined
@@ -13,6 +13,7 @@ export function captureOf(project: PortfolioProject): ImageAsset | undefined {
 export function captureAltOf(project: PortfolioProject, locale: LocaleCode): string {
   const media = project.media
   if (media.kind === 'diagram' && media.screenshot) return media.screenshot.alt[locale]
+  if (media.kind === 'image') return captureOf(project)?.alt?.[locale] ?? media.alt[locale]
   return media.alt[locale]
 }
 

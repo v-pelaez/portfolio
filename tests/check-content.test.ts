@@ -19,4 +19,15 @@ describe('check-content', () => {
     writeFileSync(file, '{ "a": "final copy" }')
     expect(run([file], () => {})).toBe(0)
   })
+
+  it('fails when the published portrait comes from a *-placeholder* file', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'content-'))
+    const good = join(dir, 'good.json')
+    writeFileSync(good, '{ "a": "final copy" }')
+    const page = join(dir, 'index.vue')
+    writeFileSync(page, "const portrait = { src: '/images/about/portrait-placeholder-580.png' }")
+    expect(run([good], () => {}, page)).toBe(1)
+    writeFileSync(page, "const portrait = { src: '/images/about/portrait-580.png' }")
+    expect(run([good], () => {}, page)).toBe(0)
+  })
 })

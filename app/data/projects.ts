@@ -89,15 +89,47 @@ export const projects: readonly PortfolioProject[] = [
       'Nginx',
     ],
     links: {},
-    // Captura con datos ficticios hasta que exista el vídeo demo (PF-26), que la usará como póster
+    // Capturas en modo oscuro con datos ficticios (PF-150); el vídeo demo (PF-26) las usará de póster
     media: {
       kind: 'image',
-      image: {
-        src: '/images/projects/compendium.jpg',
-        width: 1600,
-        height: 806,
-        dark: { src: '/images/projects/compendium-dark.jpg', width: 1600, height: 806 },
-      },
+      images: [
+        {
+          src: '/images/projects/compendium-1.jpg',
+          width: 1600,
+          height: 806,
+          alt: {
+            en: 'Compendium lore page for a fictional faction, with a secret fragment tagged with its knowledge, as seen by the Game Master',
+            es: 'Página de lore de Compendium de una facción ficticia, con un fragmento secreto marcado con su conocimiento, vista por el director de juego',
+          },
+        },
+        {
+          src: '/images/projects/compendium-2.jpg',
+          width: 1600,
+          height: 806,
+          alt: {
+            en: 'Compendium page of a fictional character as her player sees it: only the fragments her character knows appear, each tagged with who knows it',
+            es: 'Página de Compendium de un personaje ficticio tal como la ve su jugadora: solo aparecen los fragmentos que su personaje conoce, cada uno marcado con quién lo conoce',
+          },
+        },
+        {
+          src: '/images/projects/compendium-3.jpg',
+          width: 1600,
+          height: 806,
+          alt: {
+            en: 'Game Master dashboard in Compendium with a lore proposal from a player pending approval, next to the already approved ones',
+            es: 'Panel del director de juego de Compendium con la propuesta de lore de un jugador pendiente de aprobar, junto a las ya aprobadas',
+          },
+        },
+        {
+          src: '/images/projects/compendium-4.jpg',
+          width: 1600,
+          height: 806,
+          alt: {
+            en: 'Compendium search results with fictional characters and factions shown as cards',
+            es: 'Resultados de búsqueda de Compendium con personajes y facciones ficticios en forma de tarjetas',
+          },
+        },
+      ],
       alt: {
         en: 'Compendium lore page for a fictional faction, with a secret fragment tagged with its knowledge, as seen by the Game Master',
         es: 'Página de lore de Compendium de una facción ficticia, con un fragmento secreto marcado con su conocimiento, vista por el director de juego',
@@ -337,7 +369,26 @@ export const projects: readonly PortfolioProject[] = [
     },
     media: {
       kind: 'image',
-      image: { src: '/images/projects/hnospelaez.jpg', width: 1600, height: 806 },
+      images: [
+        {
+          src: '/images/projects/hnospelaez-1.jpg',
+          width: 1600,
+          height: 806,
+          alt: {
+            en: 'Home page of the Hermanos Peláez website: workshop logo, headline about custom carpentry and cabinetmaking, and a call to action',
+            es: 'Portada del sitio web de Hermanos Peláez: logotipo del taller, titular sobre carpintería a medida y ebanistería, y botón de contacto',
+          },
+        },
+        {
+          src: '/images/projects/hnospelaez-2.jpg',
+          width: 1600,
+          height: 806,
+          alt: {
+            en: 'Hermanos Peláez website: three cards with the workshop values and the section with the logos of companies that trust it',
+            es: 'Sitio web de Hermanos Peláez: tres tarjetas con los valores del taller y la sección con los logotipos de las empresas que confían en él',
+          },
+        },
+      ],
       alt: {
         en: 'Desktop screenshot of the Hermanos Peláez website',
         es: 'Captura de escritorio del sitio web de Hermanos Peláez',
@@ -460,7 +511,44 @@ export const projects: readonly PortfolioProject[] = [
     },
     media: {
       kind: 'image',
-      image: { src: '/images/projects/oasis-climb-ui.jpg', width: 1600, height: 806 },
+      images: [
+        {
+          src: '/images/projects/oasis-climb-ui-1.jpg',
+          width: 1600,
+          height: 806,
+          alt: {
+            en: 'Oasis Climb UI home page with its video hero and the tagline “The gaze on high”',
+            es: 'Portada de Oasis Climb UI con su carrusel de vídeo y el lema «La mirada en lo alto»',
+          },
+        },
+        {
+          src: '/images/projects/oasis-climb-ui-2.jpg',
+          width: 1600,
+          height: 806,
+          alt: {
+            en: 'News section of Oasis Climb UI: a grid of article cards about climbing with photo, headline, excerpt and publication time',
+            es: 'Sección de novedades de Oasis Climb UI: cuadrícula de tarjetas de artículos de escalada con foto, titular, extracto y hora de publicación',
+          },
+        },
+        {
+          src: '/images/projects/oasis-climb-ui-3.jpg',
+          width: 1600,
+          height: 806,
+          alt: {
+            en: 'Route registration form of Oasis Climb UI, with technical fields such as name, distance, elevation gain, discipline and grade',
+            es: 'Formulario de registro de rutas de Oasis Climb UI, con campos técnicos como nombre, distancia, desnivel, disciplina y dificultad',
+          },
+        },
+        {
+          src: '/images/projects/oasis-climb-ui-4.jpg',
+          width: 1600,
+          height: 806,
+          alt: {
+            en: 'About us section of Oasis Climb UI with the project mission and an embedded video',
+            es: 'Sección «Sobre nosotros» de Oasis Climb UI con la misión del proyecto y un vídeo incrustado',
+          },
+        },
+      ],
       alt: {
         en: 'Desktop screenshot of the Oasis Climb UI home page with its video hero',
         es: 'Captura de escritorio de la portada de Oasis Climb UI con su carrusel de vídeo',

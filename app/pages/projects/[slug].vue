@@ -5,6 +5,7 @@ import { projects } from '~/data/projects'
 import { pageTitle } from '~/utils/seo'
 import ActionIcon from '~/components/home/ActionIcon.vue'
 import ActionLink from '~/components/home/ActionLink.vue'
+import { mediaImages } from '~/utils/projectMedia'
 
 const route = useRoute()
 const { t, locale } = useI18n()
@@ -20,6 +21,7 @@ const loc = (text: Parameters<typeof localized>[0]) => localized(text, locale.va
 const index = projectIndex(projects.findIndex((p) => p.slug === project.slug))
 const next = nextProject(project.slug)
 const nextIndex = next ? projectIndex(projects.findIndex((p) => p.slug === next.slug)) : ''
+const galleryImages = project.media.kind === 'image' ? mediaImages(project.media) : []
 const home = computed(() => localePath('/'))
 
 const metaItems = computed(() => [
@@ -118,7 +120,18 @@ usePageSeo({
       :aria-label="t('projectPage.visual')"
       class="grid place-items-center overflow-hidden bg-field px-4 py-7 text-field-fg sm:px-8 sm:py-14 lg:px-12 lg:py-[min(7cqi,88px)]"
     >
-      <figure class="w-[min(100%,920px)] -rotate-2 rounded-md shadow-[0_30px_60px_-20px_rgb(0_0_0/55%)] motion-safe:transition-transform motion-safe:duration-500 motion-safe:hover:rotate-0">
+      <ProjectGallery
+        v-if="galleryImages.length > 1"
+        :images="galleryImages"
+        :alt="loc(project.media.alt)"
+        :alts="galleryImages.map((image) => (image.alt ? loc(image.alt) : undefined))"
+        :pending-label="t('projectPage.capturePending')"
+        :region-label="t('projectPage.galleryLabel')"
+        :prev-label="t('projectPage.galleryPrev')"
+        :next-label="t('projectPage.galleryNext')"
+        :slide-label="(n, total) => t('projectPage.gallerySlide', { n, total })"
+      />
+      <figure v-else class="w-[min(100%,920px)] -rotate-2 rounded-md shadow-[0_30px_60px_-20px_rgb(0_0_0/55%)] motion-safe:transition-transform motion-safe:duration-500 motion-safe:hover:rotate-0">
         <ProjectVideo
           v-if="project.media.kind === 'video'"
           :src="project.media.src"
@@ -129,8 +142,8 @@ usePageSeo({
         />
         <ProjectImage
           v-else
-          :image="project.media.image"
-          :alt="loc(project.media.alt)"
+          :image="galleryImages[0]"
+          :alt="galleryImages[0]?.alt ? loc(galleryImages[0].alt) : loc(project.media.alt)"
           :pending-label="t('projectPage.capturePending')"
         />
       </figure>

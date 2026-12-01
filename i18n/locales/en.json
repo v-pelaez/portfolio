@@ -234,6 +234,10 @@
     "capturePending": "Capture pending · 16:10",
     "videoPending": "Video and poster pending · 16:9",
     "figureDiagram": "Diagram · drawn for this page",
-    "figureScreenshot": "Screenshot · /demo in the repo"
+    "figureScreenshot": "Screenshot · /demo in the repo",
+    "galleryLabel": "Screenshots of the project",
+    "galleryPrev": "Previous screenshot",
+    "galleryNext": "Next screenshot",
+    "gallerySlide": "Screenshot {n} of {total}"
   }
 }
