@@ -70,6 +70,18 @@ describe.each(themes)('axe en tema %s', (theme) => {
     await context.close()
   })
 
+  it('la ficha muestra «Takeaways» justo después de «Scope and next steps»', async () => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })
+    await context.addInitScript((t) => localStorage.setItem('theme', t), theme)
+    const page = await context.newPage()
+    await page.goto(base + `/projects/${slug}`)
+    const h = await page.$$eval('main h2', (els) => els.map((e) => e.textContent?.trim()))
+    const i = h.indexOf('Scope and next steps')
+    expect(i).toBeGreaterThanOrEqual(0)
+    expect(h[i + 1]).toBe('Takeaways')
+    await context.close()
+  })
+
   it('recorrido con teclado: foco visible, sin trampas y menú con Esc', async () => {
     const context = await browser.newContext({ viewport: { width: 390, height: 800 } })
     await context.addInitScript((t) => localStorage.setItem('theme', t), theme)

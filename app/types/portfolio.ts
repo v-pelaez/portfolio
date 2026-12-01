@@ -77,6 +77,7 @@ export interface PortfolioProject {
   readonly decisions: readonly ArchitecturalDecision[]
   readonly challenges: readonly LocalizedText[]
   readonly limitations: readonly LocalizedText[]
+  readonly takeaways?: LocalizedText
   readonly stack: readonly string[]
   readonly links: ProjectLinks
   readonly media: ProjectMedia

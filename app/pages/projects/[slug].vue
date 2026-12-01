@@ -181,6 +181,10 @@ usePageSeo({
           </li>
         </ul>
       </ProjectCaseSection>
+
+      <ProjectCaseSection v-if="project.takeaways" :index="projectIndex(4)" :title="t('project.takeaways')">
+        <RichText block class="max-w-[60ch] text-lg wrap-anywhere" :text="loc(project.takeaways)" />
+      </ProjectCaseSection>
     </div>
 
     <NuxtLink

@@ -73,6 +73,10 @@ export const projects: readonly PortfolioProject[] = [
         es: 'Cada instalación gestiona un solo mundo. Fue una decisión de alcance: admitir varios exigiría separar usuarios, contenido, directores de juego y ambientación en cada entidad, una ampliación grande para el tiempo del que disponía y que no necesitaba. Para ambientaciones distintas, dos instalaciones aíslan mejor los usuarios, el contenido y los directores.',
       },
     ],
+    takeaways: {
+      en: 'Turning a course project into a real tool for people I know changed how I see development. Every feature now starts from what users need, not just my own judgement, and I learn from my teammates’ code reviews.',
+      es: 'Convertir un proyecto formativo en una herramienta real para gente que conozco cambió mi forma de ver el desarrollo. Ahora cada funcionalidad parte de lo que necesitan los usuarios, no solo de mi criterio, y aprendo de las revisiones de código de mis compañeros.',
+    },
     stack: [
       'Vue 3',
       'PrimeVue',
@@ -199,6 +203,10 @@ export const projects: readonly PortfolioProject[] = [
         es: 'El límite de peticiones vive en memoria: funciona por instancia y se reinicia con ella. En un despliegue con varias instancias, también pasaría a un estado compartido (por ejemplo, Redis).',
       },
     ],
+    takeaways: {
+      en: 'What added the most value was discussing the product and its decisions before writing a line of code. Deciding well means questioning every option, and a senior developer’s review taught me what to look for from now on.',
+      es: 'Lo que más valor aportó fue discutir el producto y sus decisiones antes de escribir una línea de código. Decidir bien exige cuestionar cada opción, y la revisión de un desarrollador senior me enseñó en qué fijarme a partir de ahora.',
+    },
     stack: [
       'NestJS',
       'TypeScript',
@@ -311,6 +319,10 @@ export const projects: readonly PortfolioProject[] = [
         es: 'Cloudflare sirve muchas webs desde las mismas direcciones IP. Durante los partidos de fútbol, los bloqueos que LaLiga ha obtenido por vía judicial contra la emisión ilegal cortan en España algunas de esas direcciones, y esta web puede quedar inaccesible junto con ellas. El siguiente paso es un servidor propio de unos 5 € al mes, muy por debajo de los 47 € del mantenimiento de WordPress. Como todo es estático (`.output/public`), mudarse es sencillo: solo hay que rehacer en nginx o Caddy las cabeceras, la página 404, la redirección de `www` y `robots.txt`, que hoy gestiona Cloudflare.',
       },
     ],
+    takeaways: {
+      en: 'It was my first project with search visibility as a goal from the start. I learned that SEO is built throughout a project, from the site’s structure to the final details.',
+      es: 'Fue mi primer proyecto con el posicionamiento en buscadores como objetivo desde el principio. Aprendí que el SEO se construye durante todo el proyecto, desde la estructura del sitio hasta los últimos detalles.',
+    },
     stack: [
       'Nuxt 4',
       'Vue 3',
@@ -427,6 +439,10 @@ export const projects: readonly PortfolioProject[] = [
         es: 'No se ha probado con usuarios de forma estructurada. El siguiente paso sería probarlo con escaladores.',
       },
     ],
+    takeaways: {
+      en: 'Revisiting finished work taught me to measure before changing anything, and to see the real impact of a technology migration, even on a small project. That baseline let me show what improved and own what got worse, such as the JavaScript weight after moving to Vue.',
+      es: 'Volver sobre un trabajo terminado me enseñó a medir antes de cambiar nada y a ver el impacto real de migrar de tecnología, incluso en un proyecto pequeño. Gracias a esa medición de partida pude demostrar qué mejoró y reconocer qué empeoró, como el peso del JavaScript al pasar a Vue.',
+    },
     stack: [
       'Vue 3',
       'TypeScript',

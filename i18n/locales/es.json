@@ -169,8 +169,9 @@
   "project": {
     "context": "Contexto y problema",
     "decisions": "Decisiones arquitectónicas clave",
-    "challenges": "Retos técnicos / Aprendizajes",
+    "challenges": "Retos técnicos",
     "limitations": "Alcance y siguientes pasos",
+    "takeaways": "Qué me llevo",
     "role": "ROL",
     "year": "AÑO",
     "status": "ESTADO",

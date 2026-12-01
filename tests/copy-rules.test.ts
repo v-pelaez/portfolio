@@ -26,6 +26,7 @@ function projectFields(p: (typeof projects)[number]): Field[] {
   })
   p.challenges.forEach((c, i) => add(`challenges[${i}]`, c))
   p.limitations.forEach((c, i) => add(`limitations[${i}]`, c))
+  if (p.takeaways) add('takeaways', p.takeaways)
   return out
 }
 

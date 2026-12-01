@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { projects } from '../app/data/projects'
+import type { PortfolioProject } from '../app/types/portfolio'
 import { getProject, localized, nextProject, projectIndex } from '../app/utils/projects'
 
 describe('projectIndex', () => {
@@ -61,6 +62,24 @@ describe('catalog', () => {
         expect(c.es).not.toMatch(stale)
       }
     }
+  })
+
+  it('takeaways: the four projects have both locales, no AI and no TODO', () => {
+    expect(projects).toHaveLength(4)
+    for (const p of projects) {
+      expect(p.takeaways).toBeDefined()
+      for (const l of ['en', 'es'] as const) {
+        const text = p.takeaways![l]
+        expect(text.trim()).not.toBe('')
+        expect(text).not.toMatch(/TODO:|\bAI\b|\bIA\b|inteligencia artificial|artificial intelligence/i)
+      }
+    }
+  })
+
+  it('takeaways is an optional field of the type', () => {
+    const { takeaways: _omit, ...rest } = projects[0]!
+    const without: PortfolioProject = rest
+    expect(without.takeaways).toBeUndefined()
   })
 
   it('gearflow-api has no API docs link', () => {

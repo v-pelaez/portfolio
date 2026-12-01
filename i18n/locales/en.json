@@ -169,8 +169,9 @@
   "project": {
     "context": "Context & Problem",
     "decisions": "Key Architectural Decisions",
-    "challenges": "Technical Challenges / Takeaways",
+    "challenges": "Technical Challenges",
     "limitations": "Scope and next steps",
+    "takeaways": "Takeaways",
     "role": "ROLE",
     "year": "YEAR",
     "status": "STATUS",
