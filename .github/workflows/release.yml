@@ -1,7 +1,7 @@
 name: Release gate
 
 # Comprobaciones propias de `main`; lint, typecheck, generate y test ya los corre ci.yml en todas las ramas.
-# Solo avisa: con el repo privado en el plan gratuito de GitHub no hay protección de rama ni rulesets,
+# Solo avisa: todavía no hay protección de rama,
 # así que un run en rojo no impide mergear ni hacer push a `main`. Hay que mirarlo a mano antes de mergear.
 on:
   pull_request:

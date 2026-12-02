@@ -10,3 +10,5 @@ dist
 *.log
 .mockups/
 agora.json
+# Foto original del retrato: solo en local (npm run build:portrait), nunca en el repo público
+scripts/portrait/*.[jJ][pP][gG]

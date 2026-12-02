@@ -1,9 +1,9 @@
 // Genera el retrato tramado de "Sobre mí" en public/images/about/ (580 y 1160 px de ancho, PNG, 4:5).
 // Uso: npm run build:portrait (a mano; los ficheros generados se commitean).
-// Lee scripts/portrait/portrait*.jpg (fuera de public/, la foto original no se publica).
+// Lee scripts/portrait/portrait*.jpg: foto local, ignorada por git (la original no se publica).
 // Por qué sin sharp: no es dependencia; se procesa con el Edge instalado (canvas) vía playwright-core.
 // Por qué se tramado a cada tamaño final: un tramado reescalado después mezcla puntos y pierde el 1 bit.
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { chromium } from 'playwright-core'
 
@@ -21,7 +21,8 @@ const GAMMA = 0.78
 const INK = [0x1d, 0x20, 0x21]
 const PAPER = [0xfb, 0xf1, 0xc7]
 
-const files = readdirSync(srcDir).filter((f) => /^portrait.*\.jpg$/i.test(f)).sort()
+// En un clon limpio la carpeta no existe: la foto no está en el repo
+const files = existsSync(srcDir) ? readdirSync(srcDir).filter((f) => /^portrait.*\.jpg$/i.test(f)).sort() : []
 if (files.length === 0) throw new Error(`No hay scripts/portrait/portrait*.jpg en ${srcDir}`)
 const file = files[0]
 const src = `data:image/jpeg;base64,${readFileSync(join(srcDir, file)).toString('base64')}`
