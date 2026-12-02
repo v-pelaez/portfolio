@@ -2,6 +2,9 @@
   "name": "portfolio",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "dev": "nuxt dev",
     "generate": "nuxt generate",
@@ -21,18 +24,18 @@
     "test:a11y": "npm run generate && vitest run --config vitest.a11y.config.ts"
   },
   "dependencies": {
-    "lucide-vue-next": "^1.0.0",
-    "nuxt": "^4.6.4",
-    "vue": "^3.5.45",
+    "@lucide/vue": "^1.80.0",
+    "nuxt": "^4.7.0",
+    "vue": "^3.5.46",
     "vue-router": "^5.5.1"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.0",
+    "@axe-core/playwright": "^4.14.1",
     "@fontsource-variable/fraunces": "^5.3.0",
     "@nuxt/eslint": "^1.17.0",
     "@nuxt/fonts": "^1.2.0",
     "@nuxtjs/i18n": "^10.6.0",
-    "@nuxtjs/sitemap": "^9.1.0",
+    "@nuxtjs/sitemap": "^9.2.0",
     "@tailwindcss/vite": "^4.3.5",
     "@vitejs/plugin-vue": "^6.0.11",
     "eslint": "^10.15.0",
@@ -43,8 +46,8 @@
     "subset-font": "^2.9.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
-    "unpdf": "^2.2.1",
-    "vitest": "^5.1.0",
+    "unpdf": "^2.2.2",
+    "vitest": "^5.1.1",
     "vue-tsc": "^3.3.14"
   }
 }

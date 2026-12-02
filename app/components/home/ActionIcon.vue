@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Flecha Lucide afilada (trazo 2.5, remate plano (butt: con square el final del palo asoma por los lados de la punta a tamaño grande), unión en inglete) en --hot; un símbolo por tipo de acción
-import { ArrowDownToLine, ArrowLeft, ArrowRight, ArrowUpRight, Check, Copy } from 'lucide-vue-next'
+import { ArrowDownToLine, ArrowLeft, ArrowRight, ArrowUpRight, Check, Copy } from '@lucide/vue'
 
 export type ActionKind = 'go' | 'reach' | 'download' | 'back' | 'copy' | 'copied'
 

@@ -2,7 +2,8 @@ import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { projects } from '../app/data/projects'
 
-// Por qué: se salta si no hay build previo; `npm run check` no debe depender de `generate`
+// Por qué: en local se salta si no hay build (`npm run check` no debe depender de `generate`);
+// en CI el build es obligatorio y su falta hace fallar, para que no se salte en silencio
 const root = new URL('../.output/public/', import.meta.url)
 const built = existsSync(new URL('index.html', root))
 
@@ -34,6 +35,10 @@ describe('internal links (PF-157)', () => {
   it('do not count as external: a localized path needs no target', () => {
     expect(externalWithoutNewTab('<a href="/es/projects/gearflow-api" class="rich-link">x</a>', ['vpelaez.com'])).toEqual([])
   })
+})
+
+it.runIf(!!process.env.CI)('build exists in CI', () => {
+  expect(built, '.output/public/index.html missing: run `npm run generate` before `npm test`').toBe(true)
 })
 
 describe.skipIf(!built)('generated HTML external links', () => {

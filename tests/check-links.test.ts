@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 // @ts-expect-error script .mjs sin tipos
-import { run } from '../scripts/check-links.mjs'
+import { readSiteUrl, run } from '../scripts/check-links.mjs'
 
 function fixture(content: string) {
   const file = join(mkdtempSync(join(tmpdir(), 'links-')), 'f.ts')
@@ -39,6 +39,38 @@ describe('check-links', () => {
     const fetch = reply(200)
     expect(await run([fixture(`x: 'TODO: fill'`)], { fetch, log: () => {} })).toBe(1)
     expect(await run([fixture(`url: 'https://example.com'`)], { fetch, log: () => {} })).toBe(1)
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it.each(['https://linkedin.com/in/x/', 'https://www.linkedin.com/in/x/'])(
+    'tolerates 999 from %s',
+    async (url) => {
+      expect(await run([fixture(`a: '${url}'`)], { fetch: reply(999), log: () => {} })).toBe(0)
+    },
+  )
+
+  it.each(['https://other.dev/x', 'https://linkedin.com.evil.dev/x'])(
+    'fails on 999 from %s',
+    async (url) => {
+      expect(await run([fixture(`a: '${url}'`)], { fetch: reply(999), log: () => {} })).toBe(1)
+    },
+  )
+
+  it('never requests URLs under the origin of site.url', async () => {
+    const f = fixture(
+      `a: 'https://own.dev'\nb: 'https://own.dev/og.png'\nc: 'https://own.dev.evil.com/x'`,
+    )
+    const fetch = reply(200)
+    expect(await run([f], { fetch, log: () => {}, siteUrl: 'https://own.dev' })).toBe(0)
+    expect(fetch.mock.calls.map((c: unknown[]) => c[0])).toEqual(['https://own.dev.evil.com/x'])
+  })
+
+  it('reads site.url from the config file by default', async () => {
+    expect(readSiteUrl(fixture(`export const site = {\n  url: 'https://own.dev',\n}`))).toBe(
+      'https://own.dev',
+    )
+    const fetch = reply(200)
+    expect(await run([fixture(`a: '${readSiteUrl()}/x'`)], { fetch, log: () => {} })).toBe(0)
     expect(fetch).not.toHaveBeenCalled()
   })
 })

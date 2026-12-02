@@ -1,6 +1,6 @@
 import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import ProjectCard from '../app/components/home/ProjectCard.vue'
 import { projects } from '../app/data/projects'
 import { captureAltOf, captureOf, hasDemoVideo } from '../app/utils/capture'
@@ -11,6 +11,19 @@ const bySlug = (slug: string): PortfolioProject => {
   if (!p) throw new Error(`missing ${slug}`)
   return p
 }
+
+// Cualquier [Vue warn] (p. ej. un componente sin importar, que en Nuxt taparía el auto-import) hace
+// fallar el test. Por qué console.warn y no app.config.warnHandler: en SSR no todos los avisos pasan por él
+let warn: MockInstance<typeof console.warn>
+beforeEach(() => {
+  warn = vi.spyOn(console, 'warn')
+})
+afterEach(() => {
+  // Solo el mensaje: el resto de argumentos es la traza de componentes con el proyecto entero
+  const vueWarnings = warn.mock.calls.map((args) => String(args[0])).filter((m) => m.includes('[Vue warn]'))
+  warn.mockRestore()
+  expect(vueWarnings).toEqual([])
+})
 
 // Sin Nuxt: $t devuelve la clave y NuxtLink se sustituye por un <a>
 async function render(project: PortfolioProject, index: number, locale: 'en' | 'es' = 'en') {
@@ -32,6 +45,18 @@ describe('ProjectCard', () => {
   it('shows the two-digit index derived from position', async () => {
     const html = await render(bySlug('hnospelaez'), 2)
     expect(html).toMatch(/data-testid="index"[^>]*>03</)
+  })
+
+  it('renders the summary as rich text', async () => {
+    const gearflow = bySlug('gearflow-api')
+    // Texto plano anterior al primer salto de línea o marca **
+    const fragment = gearflow.summary.en.split(/\n|\*\*/)[0] ?? ''
+    expect(fragment.length).toBeGreaterThan(20)
+    const html = await render(gearflow, 1)
+    // Solo texto visible: sin el import, el resumen quedaría en el atributo text de un <richtext> sin resolver
+    const text = html.replace(/<!--.*?-->|<[^>]*>/g, '')
+    expect(text).toContain(fragment)
+    expect(text).not.toContain('**')
   })
 
   it('links the case study with the locale prefix', async () => {

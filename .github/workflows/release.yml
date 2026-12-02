@@ -1,0 +1,35 @@
+name: Release gate
+
+# Comprobaciones propias de `main`; lint, typecheck, generate y test ya los corre ci.yml en todas las ramas.
+# Solo avisa: con el repo privado en el plan gratuito de GitHub no hay protección de rama ni rulesets,
+# así que un run en rojo no impide mergear ni hacer push a `main`. Hay que mirarlo a mano antes de mergear.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  release-checks:
+    name: release-checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check:content
+      - run: npm run check:links
+      # test:a11y usa channel 'msedge'; solo se instala si la imagen del runner no lo trae
+      - name: Ensure Microsoft Edge
+        run: command -v microsoft-edge || npx playwright-core install --with-deps msedge
+      # test:a11y ya hace generate
+      - run: npm run test:a11y
+      # Informativo: no bloquea el gate y se ejecuta aunque falle un paso anterior
+      - name: npm audit (informative)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: npm audit
