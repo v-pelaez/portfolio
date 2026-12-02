@@ -128,14 +128,14 @@
       "third": "THE CAMERA"
     },
     "paragraphs": [
-      "I specialize in end-to-end TypeScript development, moving comfortably between static-generated Nuxt interfaces and containerized NestJS APIs backed by PostgreSQL. I prioritize clean architecture, strict type safety, and solutions proportional to the actual business problem.",
-      "Before transitioning into software engineering, I spent over 10 years in audiovisual production. That background directly informs how I work today: delivering under tight deadlines, translating non-technical stakeholder needs into concrete products, and maintaining high standards for visual hierarchy and user experience."
+      "I specialize in **end-to-end TypeScript development**, moving comfortably between static-generated Nuxt interfaces and containerized NestJS APIs backed by PostgreSQL. I prioritize clean architecture, strict type safety, and solutions proportional to the actual business problem.",
+      "Before transitioning into software engineering, I spent **over 10 years in audiovisual production**. That background directly informs how I work today: delivering under tight deadlines, translating non-technical stakeholder needs into concrete products, and maintaining high standards for visual hierarchy and user experience."
     ],
     "facts": {
       "languages": "LANGUAGES",
       "focus": "FOCUS"
     },
-    "languagesValue": "Spanish (native), English",
+    "languagesValue": "Spanish (native) · English (B1)",
     "focusValue": "Full-Stack TypeScript",
     "portraitCaption": "FIG. 01",
     "portraitAlt": "Portrait of Víctor Peláez",
@@ -153,7 +153,8 @@
   },
   "contact": {
     "title": "CONTACT",
-    "lead": "Hiring a full-stack TypeScript developer? Email me and I'll reply within two working days.",
+    "leadQuestion": "Hiring a full-stack TypeScript developer?",
+    "leadAnswer": "Email me and I'll reply within two working days.",
     "emailLabel": "Email",
     "headline": {
       "first": "LET'S WORK",

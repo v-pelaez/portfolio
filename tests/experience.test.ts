@@ -36,8 +36,8 @@ describe('experience data', () => {
     expect(role('stemdo-internship')).toMatchObject({ start: '2026-02', end: '2026-04' })
   })
 
-  it('has the Appian bootcamp and DAW as education, DAW keeping grade and final project', () => {
-    expect(education.map((e) => e.id)).toEqual(['appian-bootcamp', 'daw'])
+  it('has DAW first and the Appian bootcamp as education, DAW keeping grade and final project', () => {
+    expect(education.map((e) => e.id)).toEqual(['daw', 'appian-bootcamp'])
     expect(edu('appian-bootcamp')).toMatchObject({
       school: 'Stemdo',
       start: '2026-04',
@@ -117,7 +117,9 @@ describe('ExperienceList', () => {
     expect(html).toContain(edu('appian-bootcamp')!.title[locale])
     expect(html).toContain(edu('appian-bootcamp')!.school)
     expect(html).toContain(edu('daw')!.title[locale])
-    expect(html).toContain(edu('daw')!.points![0]![locale])
+    // Las marcas (**, *) se pintan como <strong>/<em>: se compara el texto plano
+    const plain = html.replace(/<!--.*?-->|<[^>]+>/g, '')
+    expect(plain).toContain(edu('daw')!.points![0]![locale].replace(/\*/g, ''))
     expect(html).toContain(edu('daw')!.averageGrade![locale])
     expect(html).toContain(`href="${locale === 'es' ? '/es' : ''}/projects/compendium"`)
   })

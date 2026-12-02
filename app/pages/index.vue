@@ -16,8 +16,8 @@ const cv = computed(() => pickCv(site.cv, locale.value as LocaleCode))
     <!-- Contenedor con nombre: las unidades cqi de la portada se miden contra el ancho de la página -->
     <HomeHero />
     <HomeTicker />
-    <HomeExperienceSection :locale="locale as LocaleCode" :locale-path="localePath" />
     <HomeSelectedWork />
+    <HomeExperienceSection :locale="locale as LocaleCode" :locale-path="localePath" />
     <HomeEngineeringFocus />
     <HomeAboutSection :portrait-src="portrait.src" :portrait-srcset="portrait.srcset" />
     <HomeContactSection :email="site.email" :github="site.github" :linkedin="site.linkedin" :cv="cv" />

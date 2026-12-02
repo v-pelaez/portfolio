@@ -24,6 +24,43 @@ describe.skipIf(!built)('generated HTML SEO tags', () => {
   })
 })
 
+describe.skipIf(!built)('generated HTML favicons', () => {
+  it.each(pages)('%s links the three icons', (_route, file) => {
+    const html = readFileSync(new URL(file, root), 'utf8')
+    expect(html).toMatch(/<link[^>]+rel="icon"[^>]+type="image\/svg\+xml"[^>]+href="\/favicon\.svg"/)
+    expect(html).toMatch(/<link[^>]+rel="icon"[^>]+href="\/favicon\.ico"[^>]+sizes="32x32"/)
+    expect(html).toMatch(/<link[^>]+rel="apple-touch-icon"[^>]+href="\/apple-touch-icon\.png"/)
+  })
+})
+
+describe('favicon files', () => {
+  const read = (f: string) => readFileSync(new URL(`../public/${f}`, import.meta.url))
+
+  it('favicon.svg uses paths, no fonts, and follows the browser colour scheme', () => {
+    const svg = read('favicon.svg').toString('utf8')
+    expect(svg).not.toContain('<text')
+    expect(svg).not.toContain('@font-face')
+    expect(svg).toContain('prefers-color-scheme')
+    expect(svg).toContain('<path')
+  })
+
+  it('favicon.ico is a valid 32x32 ICO', () => {
+    const ico = read('favicon.ico')
+    expect(ico.readUInt16LE(0)).toBe(0)
+    expect(ico.readUInt16LE(2)).toBe(1)
+    expect(ico.readUInt16LE(4)).toBe(1)
+    expect(ico[6]).toBe(32)
+    expect(ico[7]).toBe(32)
+  })
+
+  it('apple-touch-icon.png is a 180x180 PNG', () => {
+    const png = read('apple-touch-icon.png')
+    expect(png.subarray(1, 4).toString('ascii')).toBe('PNG')
+    expect(png.readUInt32BE(16)).toBe(180)
+    expect(png.readUInt32BE(20)).toBe(180)
+  })
+})
+
 describe('public/og-image.png', () => {
   it('is a 1200x630 PNG', () => {
     const png = readFileSync(new URL('../public/og-image.png', import.meta.url))

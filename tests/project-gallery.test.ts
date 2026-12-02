@@ -40,6 +40,27 @@ describe('ProjectGallery', () => {
     expect(next).not.toContain('aria-disabled="true"')
   })
 
+  it('renders square 44px buttons (no rounded-full)', async () => {
+    const html = await render([1, 2].map(image))
+    const prev = /<button[^>]*aria-label="Previous screenshot"[^>]*>/.exec(html)![0]
+    const next = /<button[^>]*aria-label="Next screenshot"[^>]*>/.exec(html)![0]
+    for (const b of [prev, next]) {
+      expect(b).toContain('size-11')
+      expect(b).toContain('border-2')
+      expect(b).not.toMatch(/rounded/)
+    }
+  })
+
+  it('with a single image renders just the labelled image: no controls, focus stop, region or slide', async () => {
+    // Los comentarios de la plantilla salen en el SSR de test y nombran «tabindex»: se quitan
+    const html = (await render([image(1)])).replace(/<!--.*?-->/gs, '')
+    expect(html).not.toContain('<button')
+    expect(html).not.toContain('1 / 1')
+    expect(html).not.toContain('1 of 1')
+    expect(html).not.toMatch(/tabindex|role=|aria-roledescription|aria-label=/)
+    expect(html).toMatch(/<img[^>]*alt="Screenshot"/)
+  })
+
   it('only the first image loads eagerly; the rest are lazy', async () => {
     const html = await render([1, 2, 3].map(image))
     const loadings = [...html.matchAll(/<img[^>]*loading="(\w+)"/g)].map((m) => m[1])

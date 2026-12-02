@@ -56,20 +56,20 @@ export const experience: readonly ExperienceOrg[] = [
         },
         points: [
           {
-            en: "Co-coordinated a team of 7 (2 front-end, 3 back-end and 2 operations, that is, deployment and infrastructure) with Scrum, t-shirt sizing and Trello: task allocation, tracking, unblocking and the team's technical decisions, while also coding on the front end.",
-            es: 'Co-coordinación de un equipo de 7 personas (2 de frontend, 3 de backend y 2 de operaciones, es decir, despliegue e infraestructura) con Scrum, estimación por tallas y Trello: reparto de tareas, seguimiento, desbloqueo y decisiones técnicas del equipo, a la vez que programaba en frontend.',
+            en: "Co-coordinated a **team of 7** (2 front-end, 3 back-end and 2 operations, that is, deployment and infrastructure) with Scrum, *t-shirt sizing* and Trello: task allocation, tracking, unblocking and the team's technical decisions, while also coding on the front end.",
+            es: 'Co-coordinación de un **equipo de 7 personas** (2 de frontend, 3 de backend y 2 de operaciones, es decir, despliegue e infraestructura) con Scrum, estimación por tallas y Trello: reparto de tareas, seguimiento, desbloqueo y decisiones técnicas del equipo, a la vez que programaba en frontend.',
           },
           {
-            en: 'Weekly updates tailored to each audience (Human Resources, technical profiles) and validation of deliverables with the manager and with the company itself, which acted as our client.',
-            es: 'Weeklies adaptadas a cada público (Recursos Humanos, perfiles técnicos) y validación de entregables con el manager y con la propia empresa, que actuaba como nuestro cliente.',
+            en: '**Weekly updates tailored to each audience** (Human Resources, technical profiles) and validation of deliverables with the manager and with the company itself, which acted as our client.',
+            es: '**Weeklies adaptadas a cada público** (Recursos Humanos, perfiles técnicos) y validación de entregables con el manager y con la propia empresa, que actuaba como nuestro cliente.',
           },
           {
-            en: 'Development of the internal peer-to-peer training platform: front end with Vue, TypeScript and Tailwind CSS, and collaboration on the back end (NestJS and PostgreSQL) and the infrastructure (Docker).',
-            es: 'Desarrollo de la plataforma interna de formación entre iguales: frontend con Vue, TypeScript y Tailwind CSS, y colaboración en el backend (NestJS y PostgreSQL) y en la infraestructura (Docker).',
+            en: 'Development of the internal peer-to-peer training platform: front end with **Vue, TypeScript and Tailwind CSS**, and collaboration on the back end (NestJS and PostgreSQL) and the infrastructure (Docker).',
+            es: 'Desarrollo de la plataforma interna de formación entre iguales: frontend con **Vue, TypeScript y Tailwind CSS**, y colaboración en el backend (NestJS y PostgreSQL) y en la infraestructura (Docker).',
           },
           {
-            en: 'When I moved on to the bootcamp, we handed the project over, with its documentation, to the incoming team.',
-            es: 'Al pasar al bootcamp, hicimos el traspaso del proyecto, con su documentación, al siguiente equipo.',
+            en: 'When I moved on to the bootcamp, we **handed the project over**, with its documentation, to the incoming team.',
+            es: 'Al pasar al bootcamp, **hicimos el traspaso del proyecto**, con su documentación, al siguiente equipo.',
           },
         ],
       },
@@ -78,34 +78,6 @@ export const experience: readonly ExperienceOrg[] = [
 ]
 
 export const education: readonly EducationEntry[] = [
-  {
-    id: 'appian-bootcamp',
-    title: {
-      en: 'Appian Bootcamp, company-sponsored',
-      es: 'Bootcamp Appian becado por la empresa',
-    },
-    school: 'Stemdo',
-    start: '2026-04',
-    end: '2026-06',
-    note: {
-      en: 'Appian is a low-code platform, that is, visual programming.',
-      es: 'Appian es una plataforma low-code, de programación visual.',
-    },
-    points: [
-      {
-        en: 'I passed both phases, the initial and the advanced, including a selective cut halfway through the programme.',
-        es: 'Superé las dos fases, la inicial y la avanzada, incluido un corte selectivo a mitad del programa.',
-      },
-      {
-        en: 'I coordinated the group project.',
-        es: 'Coordiné el proyecto grupal.',
-      },
-      {
-        en: 'The individual project, corporate and for real use, closed the advanced phase: a warehouse, inventory and order system whose logistics core I later rewrote in gearflow-api.',
-        es: 'El proyecto individual, corporativo y de uso real, cerró la fase avanzada: un sistema de almacenes, inventario y pedidos, cuyo núcleo logístico reescribí después en gearflow-api.',
-      },
-    ],
-  },
   {
     id: 'daw',
     title: {
@@ -117,8 +89,8 @@ export const education: readonly EducationEntry[] = [
     end: '2026',
     points: [
       {
-        en: 'Dual training at Stemdo (Feb–Mar 2025), in a consulting environment after an entrance interview: web architecture fundamentals, relational databases, Git and teamwork.',
-        es: 'Formación dual en Stemdo (feb.–mar. 2025), en un entorno de consultoría y tras una entrevista de acceso: fundamentos de arquitectura web, bases de datos relacionales, Git y trabajo en equipo.',
+        en: 'Dual training at Stemdo (Feb–Mar 2025), in a consulting environment after an **entrance interview**: web architecture fundamentals, relational databases, Git and teamwork.',
+        es: 'Formación dual en Stemdo (feb.–mar. 2025), en un entorno de consultoría y tras una **entrevista de acceso**: fundamentos de arquitectura web, bases de datos relacionales, Git y trabajo en equipo.',
       },
     ],
     averageGrade: { en: '9 out of 10', es: '9 sobre 10' },
@@ -127,6 +99,34 @@ export const education: readonly EducationEntry[] = [
       name: 'Compendium',
       grade: { en: '9.9 out of 10', es: '9,9 sobre 10' },
     },
+  },
+  {
+    id: 'appian-bootcamp',
+    title: {
+      en: 'Appian Bootcamp, company-sponsored',
+      es: 'Bootcamp Appian becado por la empresa',
+    },
+    school: 'Stemdo',
+    start: '2026-04',
+    end: '2026-06',
+    note: {
+      en: 'Appian is a *low-code* platform, that is, visual programming.',
+      es: 'Appian es una plataforma *low-code*, de programación visual.',
+    },
+    points: [
+      {
+        en: 'I passed both phases, the initial and the advanced, including a **selective cut** halfway through the programme.',
+        es: 'Superé las dos fases, la inicial y la avanzada, incluido un **corte selectivo** a mitad del programa.',
+      },
+      {
+        en: 'I **coordinated the group project**.',
+        es: '**Coordiné el proyecto grupal**.',
+      },
+      {
+        en: 'The individual project, corporate and for real use, closed the advanced phase: a warehouse, inventory and order system whose logistics core I later rewrote in [gearflow-api](/projects/gearflow-api).',
+        es: 'El proyecto individual, corporativo y de uso real, cerró la fase avanzada: un sistema de almacenes, inventario y pedidos, cuyo núcleo logístico reescribí después en [gearflow-api](/projects/gearflow-api).',
+      },
+    ],
   },
 ]
 

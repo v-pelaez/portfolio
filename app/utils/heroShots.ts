@@ -13,7 +13,6 @@ export const HERO_SHOTS: readonly HeroShot[] = [
   { slug: 'compendium-4', width: 240, height: 121 },
   { slug: 'gearflow-playground', width: 240, height: 129 },
   { slug: 'hnospelaez-1', width: 240, height: 121 },
-  { slug: 'hnospelaez-2', width: 240, height: 121 },
   { slug: 'oasis-climb-ui-1', width: 240, height: 121 },
   { slug: 'oasis-climb-ui-2', width: 240, height: 121 },
   { slug: 'oasis-climb-ui-3', width: 240, height: 121 },

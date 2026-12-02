@@ -128,14 +128,14 @@
       "third": "DE CÁMARA"
     },
     "paragraphs": [
-      "Me especializo en desarrollo end-to-end con TypeScript, moviéndome con soltura entre interfaces estáticas en Nuxt y APIs contenedorizadas en NestJS sobre PostgreSQL. Priorizo la arquitectura limpia, el tipado estricto y las soluciones proporcionales al problema real de negocio.",
-      "Antes de dar el salto al desarrollo de software trabajé más de 10 años en producción audiovisual. Esa etapa define cómo trabajo hoy: cumplir plazos cerrados, traducir necesidades de clientes no técnicos en producto concreto y cuidar la jerarquía visual y la experiencia de usuario."
+      "Me especializo en **desarrollo end-to-end con TypeScript**, moviéndome con soltura entre interfaces estáticas en Nuxt y APIs contenedorizadas en NestJS sobre PostgreSQL. Priorizo la arquitectura limpia, el tipado estricto y las soluciones proporcionales al problema real de negocio.",
+      "Antes de dar el salto al desarrollo de software trabajé **más de 10 años en producción audiovisual**. Esa etapa define cómo trabajo hoy: cumplir plazos cerrados, traducir necesidades de clientes no técnicos en producto concreto y cuidar la jerarquía visual y la experiencia de usuario."
     ],
     "facts": {
       "languages": "IDIOMAS",
       "focus": "ENFOQUE"
     },
-    "languagesValue": "Español (nativo), inglés",
+    "languagesValue": "Español (nativo) · Inglés (B1)",
     "focusValue": "Full-Stack TypeScript",
     "portraitCaption": "FIG. 01",
     "portraitAlt": "Retrato de Víctor Peláez",
@@ -153,7 +153,8 @@
   },
   "contact": {
     "title": "CONTACTO",
-    "lead": "¿Buscas un desarrollador full-stack TypeScript? Escríbeme y te respondo en dos días laborables.",
+    "leadQuestion": "¿Buscas un desarrollador full-stack TypeScript?",
+    "leadAnswer": "Escríbeme y te respondo en dos días laborables.",
     "emailLabel": "Email",
     "headline": {
       "first": "TRABAJEMOS",

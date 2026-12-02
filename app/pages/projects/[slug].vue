@@ -3,6 +3,7 @@ import type { LocaleCode } from '~/types/portfolio'
 import { getProject, localized, nextProject, projectIndex } from '~/utils/projects'
 import { projects } from '~/data/projects'
 import { pageTitle } from '~/utils/seo'
+import { stripMarks } from '~/utils/richText'
 import ActionIcon from '~/components/home/ActionIcon.vue'
 import ActionLink from '~/components/home/ActionLink.vue'
 import { mediaImages } from '~/utils/projectMedia'
@@ -42,7 +43,7 @@ const actions = computed(() =>
 // Por qué: summary puede ser un placeholder TODO: mientras no haya contenido real; se publica tal cual, sin recortar en silencio
 usePageSeo({
   title: () => pageTitle(project.title, t('site.brand')),
-  description: () => loc(project.summary).replace(/\n+/g, ' '),
+  description: () => stripMarks(loc(project.summary)).replace(/\n+/g, ' '),
   path: `/projects/${project.slug}`,
   type: 'article',
 })

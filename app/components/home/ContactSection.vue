@@ -52,7 +52,9 @@ const actionCls =
         <CrossedHeading class="block whitespace-nowrap" level="span" :text="$t('contact.headline.second')" :cross-index="-1" />
       </span>
     </h2>
-    <p class="mt-7 max-w-[36ch] text-[17px] text-muted">{{ $t('contact.lead') }}</p>
+    <p class="mt-7 text-[17px] text-muted">
+      <span class="sm:block">{{ $t('contact.leadQuestion') }}</span> <span class="sm:block">{{ $t('contact.leadAnswer') }}</span>
+    </p>
 
     <a
       ref="emailEl"

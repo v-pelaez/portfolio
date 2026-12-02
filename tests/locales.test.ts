@@ -23,16 +23,17 @@ describe('locales', () => {
     }
   })
 
-  it('the full-stack positioning has no "frontend" in hero.kicker, contact.lead or seo.*', () => {
+  it('the full-stack positioning has no "frontend" in hero.kicker, contact.leadQuestion, contact.leadAnswer or seo.*', () => {
     for (const name of ['en', 'es']) {
       const l = load(name) as {
         hero: { kicker: string }
-        contact: { lead: string }
+        contact: { leadQuestion: string; leadAnswer: string }
         seo: Record<string, string>
       }
-      const texts = [l.hero.kicker, l.contact.lead, ...Object.values(l.seo)]
+      const texts = [l.hero.kicker, l.contact.leadQuestion, l.contact.leadAnswer, ...Object.values(l.seo)]
       for (const t of texts) expect(t).not.toMatch(/frontend/i)
-      expect(l.contact.lead).not.toContain('TODO:')
+      expect(l.contact.leadQuestion).not.toContain('TODO:')
+      expect(l.contact.leadAnswer).not.toContain('TODO:')
     }
   })
 })

@@ -24,6 +24,12 @@ export default defineNuxtConfig({
 
   app: {
     head: {
+      // SVG para navegadores modernos (sigue el tema del navegador), ICO de reserva y icono de iOS.
+      link: [
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+        { rel: 'icon', href: '/favicon.ico', sizes: '32x32' },
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+      ],
       // Bloqueante y crítico para fijar el atributo data-theme antes del primer pintado (sin FOUC).
       // Debe mantenerse equivalente a resolveTheme() en app/utils/theme.ts.
       script: [

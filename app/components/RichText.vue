@@ -6,7 +6,7 @@ import { computed } from 'vue'
 import RichInline from './RichInline.vue'
 import { parseInline, parseRichText } from '../utils/richText'
 
-const props = defineProps<{ text: string; block?: boolean }>()
+const props = defineProps<{ text: string; block?: boolean; localePath?: (path: string) => string }>()
 const inline = computed(() => parseInline(props.text))
 const blocks = computed(() => (props.block ? parseRichText(props.text) : []))
 </script>
@@ -14,13 +14,13 @@ const blocks = computed(() => (props.block ? parseRichText(props.text) : []))
 <template>
   <div v-if="block" class="rich-text">
     <template v-for="(b, i) in blocks" :key="i">
-      <p v-if="b.type === 'paragraph'"><RichInline :nodes="b.inline" /></p>
+      <p v-if="b.type === 'paragraph'"><RichInline :nodes="b.inline" :locale-path="localePath" /></p>
       <ul v-else class="rich-list">
-        <li v-for="(item, j) in b.items" :key="j"><RichInline :nodes="item" /></li>
+        <li v-for="(item, j) in b.items" :key="j"><RichInline :nodes="item" :locale-path="localePath" /></li>
       </ul>
     </template>
   </div>
-  <RichInline v-else :nodes="inline" />
+  <RichInline v-else :nodes="inline" :locale-path="localePath" />
 </template>
 
 <style scoped>

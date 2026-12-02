@@ -16,7 +16,6 @@ const names = [
   'compendium-4',
   'gearflow-playground',
   'hnospelaez-1',
-  'hnospelaez-2',
   'oasis-climb-ui-1',
   'oasis-climb-ui-2',
   'oasis-climb-ui-3',

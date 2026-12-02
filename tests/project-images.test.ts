@@ -50,11 +50,11 @@ describe('project images', () => {
   }
 
   // Todo proyecto con interfaz (todos menos gearflow-api, que es un diagrama) enseña 3-4 capturas con alt ES y EN
-  // Excepción: Hermanos Peláez tiene 2. Es un sitio de una sola página y el resto de vistas muestran datos personales
-  // reales (foto y nombre del fundador, teléfono, correo), así que solo se capturan portada y valores (PF-150).
+  // Excepción: Hermanos Peláez tiene 1. Es un sitio de una sola página y el resto de vistas muestran datos personales
+  // reales (foto y nombre del fundador, teléfono, correo), así que solo se captura la portada con el botón completo (PF-158).
   const EXPECTED_COUNT: Record<string, readonly [number, number]> = {
     compendium: [3, 4],
-    hnospelaez: [2, 4],
+    hnospelaez: [1, 1],
     'oasis-climb-ui': [3, 4],
   }
 

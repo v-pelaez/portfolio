@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { headlineCrossIndex } from '../../utils/crossedHeadlines'
 import CrossedHeading from '../CrossedHeading.vue'
+import RichText from '../RichText.vue'
 
 withDefaults(defineProps<{ portraitSrc?: string; portraitSrcset?: string }>(), { portraitSrc: undefined, portraitSrcset: undefined })
 </script>
@@ -73,15 +74,15 @@ withDefaults(defineProps<{ portraitSrc?: string; portraitSrcset?: string }>(), {
 
     <div class="mt-[clamp(36px,6cqi,72px)] grid gap-9 lg:ml-auto lg:w-[min(100%,940px)] lg:grid-cols-2 lg:gap-16">
       <div class="max-w-[52ch] text-[17px]">
-        <p v-for="i in [0, 1]" :key="i" class="mt-4 first:mt-0">{{ $t(`about.paragraphs[${i}]`) }}</p>
+        <p v-for="i in [0, 1]" :key="i" class="mt-4 first:mt-0"><RichText :text="$t(`about.paragraphs[${i}]`)" /></p>
       </div>
       <!-- Sin fila "Ubicación": ya aparece (HUELVA, ES y coordenadas) en la etiqueta del retrato o, sin retrato, en el bloque de respaldo. -->
-      <dl class="grid content-start border-b border-line">
-        <div class="grid gap-1 border-t border-line py-4 sm:grid-cols-[9em_1fr] sm:gap-4">
+      <dl class="grid content-start divide-y divide-line">
+        <div class="grid gap-1 py-4 first:pt-0 last:pb-0 sm:grid-cols-[9em_1fr] sm:items-center sm:gap-4">
           <dt class="font-display text-[11px] leading-[1.4] font-bold tracking-[0.16em] text-muted uppercase">{{ $t('about.facts.languages') }}</dt>
           <dd>{{ $t('about.languagesValue') }}</dd>
         </div>
-        <div class="grid gap-1 border-t border-line py-4 sm:grid-cols-[9em_1fr] sm:gap-4">
+        <div class="grid gap-1 py-4 first:pt-0 last:pb-0 sm:grid-cols-[9em_1fr] sm:items-center sm:gap-4">
           <dt class="font-display text-[11px] leading-[1.4] font-bold tracking-[0.16em] text-muted uppercase">{{ $t('about.facts.focus') }}</dt>
           <dd>{{ $t('about.focusValue') }}</dd>
         </div>

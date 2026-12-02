@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { createSSRApp } from 'vue'
+import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
-import { parseInline, parseRichText } from '../app/utils/richText'
+import { parseInline, parseRichText, stripMarks } from '../app/utils/richText'
 
 describe('parseRichText', () => {
   it('separa párrafos con una línea en blanco', () => {
@@ -30,6 +30,50 @@ describe('parseRichText', () => {
 
   it('devuelve vacío para texto vacío', () => {
     expect(parseRichText('')).toEqual([])
+  })
+})
+
+describe('parseInline: énfasis y enlaces internos (PF-D154)', () => {
+  it('reconoce **negrita**, *cursiva* y [texto](/ruta)', () => {
+    expect(parseInline('a **b** c *d* e [f](/projects/x) g')).toEqual([
+      { type: 'text', value: 'a ' },
+      { type: 'strong', value: 'b' },
+      { type: 'text', value: ' c ' },
+      { type: 'em', value: 'd' },
+      { type: 'text', value: ' e ' },
+      { type: 'link', text: 'f', href: '/projects/x', internal: true },
+      { type: 'text', value: ' g' },
+    ])
+  })
+
+  it('el código tiene prioridad sobre las marcas', () => {
+    expect(parseInline('`**a**` y `*b*` y **c**')).toEqual([
+      { type: 'code', value: '**a**' },
+      { type: 'text', value: ' y ' },
+      { type: 'code', value: '*b*' },
+      { type: 'text', value: ' y ' },
+      { type: 'strong', value: 'c' },
+    ])
+  })
+
+  it('un ** sin cerrar queda literal', () => {
+    expect(parseInline('a **b c')).toEqual([{ type: 'text', value: 'a **b c' }])
+  })
+
+  it('no crea enlace con javascript:, data:, //host ni /\\host', () => {
+    for (const t of ['[x](javascript:alert(1))', '[x](data:text/html,a)', '[x](//evil.io)', '[x](/\\evil.io)', '[x](/\\/evil.io)']) {
+      expect(parseInline(t).every((n) => n.type === 'text')).toBe(true)
+    }
+  })
+
+  it('un enlace externo no es interno', () => {
+    expect(parseInline('[a](https://a.io)')).toEqual([{ type: 'link', text: 'a', href: 'https://a.io' }])
+  })
+})
+
+describe('stripMarks', () => {
+  it('quita las marcas y deja el texto', () => {
+    expect(stripMarks('a **b** *c* [d](/x) `**e**`')).toBe('a b c d **e**')
   })
 })
 
@@ -88,5 +132,23 @@ describe('RichText (render)', () => {
     for (const f of ['RichText.vue', 'RichInline.vue']) {
       expect(readFileSync(new URL(`../app/components/${f}`, import.meta.url), 'utf8')).not.toContain('v-html')
     }
+  })
+})
+
+describe('RichText (énfasis y enlaces internos)', () => {
+  it('pinta strong, em y NuxtLink con la ruta localizada y sin target', async () => {
+    const { default: RichText } = await import('../app/components/RichText.vue')
+    const app = createSSRApp(RichText, { text: '**a** *b* [c](/projects/x)', localePath: (p: string) => `/es${p}` })
+    app.component('NuxtLink', {
+      props: ['to'],
+      setup: (p: { to: string }, { slots }: { slots: { default?: () => unknown } }) => () =>
+        h('a', { href: p.to }, slots.default?.() as never),
+    })
+    const html = await renderToString(app)
+    expect(html).toMatch(/<strong[^>]*>a<\/strong>/)
+    expect(html).toMatch(/<em[^>]*>b<\/em>/)
+    expect(html).toMatch(/<a href="\/es\/projects\/x"[^>]*>c<\/a>/)
+    expect(html).not.toContain('target=')
+    expect(html).not.toContain('<svg')
   })
 })
