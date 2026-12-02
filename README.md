@@ -17,9 +17,11 @@ The source of the personal portfolio of Víctor Peláez, a full-stack TypeScript
 
 ## Getting started
 
-Requires Node 24 or newer (npm 11). Installing and building need network access: the build downloads the Unbounded font and then serves it from the site itself.
+The repository is `v-pelaez/portfolio` on GitHub. Requires Node 24 or newer (npm 11). Installing and building need network access: the build downloads the Unbounded font and then serves it from the site itself.
 
 ```bash
+git clone https://github.com/v-pelaez/portfolio.git
+cd portfolio
 npm install
 npm run dev -- --port 3000
 ```
@@ -41,7 +43,12 @@ public/           files served as they are: images, CV PDFs, icons, robots.txt
 scripts/          asset generators and release checks
 tests/            Vitest unit and build tests, plus the browser accessibility suite
 .github/workflows/  CI and the release gate for `main`
+LICENSE, NOTICE     MIT licence for the code, and the content it does not cover
 ```
+
+## Branches
+
+`dev` is the integration branch, where finished work lands. `main` is the release branch and is updated through a pull request from `dev`.
 
 ## Checks
 
@@ -130,3 +137,9 @@ Not deployed yet; planned on a self-hosted VPS.
 Codes such as `PF-23` or `PF-D175` in commits, comments and documentation refer to tickets and decisions on a private planning board. They record why something was done; none of them is needed to read or run the code.
 
 The repository is published as a showcase of the work and is not open to contributions.
+
+## License
+
+The source code is released under the [MIT License](LICENSE).
+
+The personal content is **not** covered by that licence and all rights are reserved: the CV, the portrait, the texts about the author and the projects (including those written inside source files such as `app/data/` and `i18n/locales/`), the drawings, the screenshots, and the logos and brand assets. Third-party logos, fonts and other material keep their own rights. [NOTICE](NOTICE) lists what is excluded.
