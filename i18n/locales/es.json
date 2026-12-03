@@ -1,0 +1,245 @@
+{
+  "site": {
+    "brand": "V.PELAEZ // DEV",
+    "skipToContent": "Saltar al contenido"
+  },
+  "nav": {
+    "work": "PROYECTOS",
+    "about": "SOBRE MÍ",
+    "contact": "CONTACTO",
+    "menu": "MENÚ",
+    "close": "CERRAR",
+    "home": "vp. Víctor Peláez, inicio",
+    "label": "Principal"
+  },
+  "actions": {
+    "selectedWork": "PROYECTOS",
+    "experience": "EXPERIENCIA REAL EN EQUIPO",
+    "getInTouch": "HABLEMOS",
+    "downloadCv": "DESCARGAR CV",
+    "copyEmail": "COPIAR EMAIL",
+    "emailCopied": "EMAIL COPIADO",
+    "watchDemo": "VER DEMO",
+    "caseStudy": "CASO DE ESTUDIO",
+    "liveSite": "SITIO EN VIVO",
+    "liveDemo": "DEMO EN VIVO",
+    "apiDocs": "DOCS DE LA API",
+    "github": "GITHUB",
+    "linkedin": "LINKEDIN",
+    "back": "VOLVER",
+    "nextProject": "SIGUIENTE PROYECTO"
+  },
+  "theme": {
+    "dark": "OSCURO",
+    "light": "CLARO",
+    "toggle": "Cambiar tema de color"
+  },
+  "language": {
+    "label": "Idioma",
+    "en": "EN",
+    "es": "ES"
+  },
+  "seo": {
+    "homeTitle": "Víctor Peláez — Desarrollador Full-Stack TypeScript",
+    "homeDescription": "Construyo aplicaciones web mantenibles y backends transaccionales con Vue.js, Nuxt, NestJS y PostgreSQL.",
+    "ogImageAlt": "Víctor Peláez, Desarrollador Full-Stack TypeScript: nombre, rol y stack en una tarjeta tipográfica clara con la P de Peláez cruzada en rojo",
+    "notFoundDescription": "Página no encontrada"
+  },
+  "hero": {
+    "kicker": "DISPONIBLE PARA TRABAJAR",
+    "lines": {
+      "first": "FULL-STACK",
+      "second": "TYPESCRIPT",
+      "third": "DEVELOPER"
+    },
+    "title": "Víctor Peláez — Desarrollador Full-Stack TypeScript",
+    "subtitle": "Centrado en el modelado de datos, el tipado estricto y las decisiones técnicas prácticas."
+  },
+  "experience": {
+    "title": "EXPERIENCIA"
+  },
+  "work": {
+    "title": "PROYECTOS",
+    "index": "01"
+  },
+  "badges": {
+    "PRODUCTION": "EN LÍNEA",
+    "PRIVATE_REPO": "REPO PRIVADO",
+    "OPEN_SOURCE": "OPEN SOURCE",
+    "CLIENT": "CLIENTE",
+    "BACKEND_API": "API BACKEND",
+    "SPA": "SPA"
+  },
+  "ticker": [
+    "Vue 3",
+    "Nuxt 4",
+    "NestJS",
+    "PostgreSQL",
+    "Prisma",
+    "Docker",
+    "TypeScript estricto"
+  ],
+  "focus": {
+    "title": "ENFOQUE DE INGENIERÍA",
+    "columns": {
+      "frontend": {
+        "title": "FRONTEND Y UI",
+        "items": [
+          "Vue 3",
+          "Nuxt 4",
+          "TypeScript estricto",
+          "Tailwind CSS",
+          "SSG",
+          "SEO técnico",
+          "Accesibilidad",
+          "i18n"
+        ]
+      },
+      "backend": {
+        "title": "BACKEND Y DATOS",
+        "items": [
+          "NestJS",
+          "PostgreSQL",
+          "Prisma ORM",
+          "TypeORM",
+          "APIs REST/OpenAPI",
+          "RBAC",
+          "Modelado transaccional"
+        ]
+      },
+      "delivery": {
+        "title": "ENTREGA Y CALIDAD",
+        "items": [
+          "Docker",
+          "Git/GitHub Actions",
+          "Cloudflare",
+          "Testing (Vitest/Supertest)",
+          "ESLint/Prettier",
+          "Arquitectura proporcional al problema"
+        ]
+      }
+    },
+    "also": "También he trabajado con: Java, Django, Laravel, MongoDB, SQLite, Appian"
+  },
+  "about": {
+    "title": {
+      "first": "DIEZ AÑOS",
+      "second": "detrás",
+      "third": "DE CÁMARA"
+    },
+    "paragraphs": [
+      "Me especializo en **desarrollo end-to-end con TypeScript**, moviéndome con soltura entre interfaces estáticas en Nuxt y APIs contenedorizadas en NestJS sobre PostgreSQL. Priorizo la arquitectura limpia, el tipado estricto y las soluciones proporcionales al problema real de negocio.",
+      "Antes de dar el salto al desarrollo de software trabajé **más de 10 años en producción audiovisual**. Esa etapa define cómo trabajo hoy: cumplir plazos cerrados, traducir necesidades de clientes no técnicos en producto concreto y cuidar la jerarquía visual y la experiencia de usuario."
+    ],
+    "facts": {
+      "languages": "IDIOMAS",
+      "focus": "ENFOQUE"
+    },
+    "languagesValue": "Español (nativo) · Inglés (B1)",
+    "focusValue": "Full-Stack TypeScript",
+    "portraitCaption": "FIG. 01",
+    "portraitAlt": "Retrato de Víctor Peláez",
+    "portrait": {
+      "place": "HUELVA, ES",
+      "available": "DISPONIBLE PARA TRABAJAR"
+    },
+    "experience": {
+      "title": "PUESTOS",
+      "education": "FORMACIÓN",
+      "to": "a",
+      "averageGrade": "Nota media",
+      "finalProject": "Proyecto final"
+    }
+  },
+  "contact": {
+    "title": "CONTACTO",
+    "leadQuestion": "¿Buscas un desarrollador full-stack TypeScript?",
+    "leadAnswer": "Escríbeme y te respondo en dos días laborables.",
+    "emailLabel": "Email",
+    "headline": {
+      "first": "TRABAJEMOS",
+      "second": "JUNTOS"
+    },
+    "copied": "Email copiado al portapapeles.",
+    "copyFailed": "No se pudo copiar automáticamente: la dirección está seleccionada, pulsa Ctrl+C."
+  },
+  "footer": {
+    "sourceCode": "Código fuente",
+    "builtWith": "Hecho con Nuxt, Vue y Tailwind CSS",
+    "copyright": "© {year} Víctor Peláez"
+  },
+  "project": {
+    "context": "Contexto y problema",
+    "decisions": "Decisiones arquitectónicas clave",
+    "challenges": "Retos técnicos",
+    "limitations": "Alcance y siguientes pasos",
+    "takeaways": "Qué me llevo",
+    "role": "ROL",
+    "year": "AÑO",
+    "status": "ESTADO",
+    "stack": "STACK",
+    "nextProject": "SIGUIENTE PROYECTO",
+    "breadcrumb": "PROYECTOS",
+    "deployment": {
+      "PRODUCTION": "EN LÍNEA",
+      "DEMO": "DEMO",
+      "IN_DEVELOPMENT": "EN DESARROLLO",
+      "SOURCE_ONLY": "EN LOCAL · DOCKER"
+    },
+    "repo": {
+      "PUBLIC": "REPO PÚBLICO",
+      "PRIVATE": "REPO PRIVADO"
+    }
+  },
+  "diagram": {
+    "gearflow": {
+      "title": "Ciclo de vida de un pedido y colisión de fechas de la Sony FX6 #PG-01 en gearflow-api",
+      "desc": "Un pedido de alquiler pasa de DRAFT a CONFIRMED, PREPARING, DISPATCHED y RETURNED; DRAFT o CONFIRMED pueden pasar a CANCELLED, que libera las fechas. Confirmar bloquea las fechas: para la Sony FX6 #PG-01 entre el 27 de nov y el 8 de dic de 2026, una reserva ya ocupa del 27 al 30 de nov más un margen el 1 de dic. La primera petición del 4 al 7 de dic recibe 200 y las otras cuatro con las mismas fechas reciben 409.",
+      "gridTitle": "Sony FX6 #PG-01 · 27 nov – 8 dic 2026",
+      "monthNov": "Nov",
+      "monthDec": "Dic",
+      "held": "Reservado",
+      "legendHeld": "Reservado",
+      "legendBuffer": "Margen",
+      "legendOk": "200 aceptada",
+      "legendConflict": "409 conflicto",
+      "gridProse": "Cinco peticiones piden la misma unidad del 4 al 7 de dic. La primera gana y las otras cuatro reciben 409, porque PostgreSQL rechaza fechas solapadas para una unidad aunque las peticiones compitan.",
+      "cancelNote": "DRAFT o CONFIRMED pueden pasar a CANCELLED, que libera las fechas.",
+      "apiNote": "gearflow-api es una API y no tiene pantallas propias.",
+      "lifecycleProse": "Confirmar un pedido bloquea sus fechas: mientras esté activo, ningún otro pedido puede tomar la misma unidad en días solapados.",
+      "states": {
+        "DRAFT": "Creado, todavía no bloquea nada.",
+        "CONFIRMED": "Las fechas quedan bloqueadas para esta unidad.",
+        "PREPARING": "Se está preparando el equipo.",
+        "DISPATCHED": "El equipo está con el cliente.",
+        "RETURNED": "De vuelta en el almacén. El pedido se cierra."
+      }
+    }
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "back": "Volver al inicio",
+    "eyebrow": "ERROR 404",
+    "heading": "PÁGINA NO ENCONTRADA",
+    "lead": "Esta página no existe o se ha movido. Lo que buscas seguramente está a un clic desde el inicio.",
+    "work": "Ver proyectos",
+    "contact": "Contacto",
+    "capture": "Captura no encontrada · 16:10"
+  },
+  "home": {
+    "cvOther": "CV ({lang})",
+    "badgesLabel": "Etiquetas del proyecto"
+  },
+  "projectPage": {
+    "breadcrumb": "Ruta de navegación",
+    "visual": "Visual principal",
+    "capturePending": "Captura pendiente · 16:10",
+    "videoPending": "Vídeo y póster pendientes · 16:9",
+    "figureDiagram": "Diagrama de funcionamiento",
+    "figureScreenshot": "Captura · /demo del repo",
+    "galleryLabel": "Capturas del proyecto",
+    "galleryPrev": "Captura anterior",
+    "galleryNext": "Captura siguiente",
+    "gallerySlide": "Captura {n} de {total}"
+  }
+}

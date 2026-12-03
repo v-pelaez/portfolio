@@ -1,0 +1,105 @@
+@import 'tailwindcss';
+@import './tokens.css';
+/* Fraunces con los cuatro ejes (opsz, SOFT, WONK, wght), roman + italic, self-hosted vía npm */
+@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource-variable/fraunces/full-italic.css';
+
+/* "inline" para que las utilidades lean var(--bg) en runtime y el cambio de tema no requiera recompilar */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-display: var(--display);
+  --color-hot: var(--hot);
+  --color-field: var(--field);
+  --color-field-fg: var(--field-fg);
+  --color-acid: var(--acid);
+  --color-focus: var(--focus);
+  --font-display: 'Unbounded', sans-serif;
+  --font-serif: 'Fraunces Variable', serif;
+}
+
+@theme {
+  --animate-marquee: marquee 30s linear infinite;
+  --animate-drift: drift 12s ease-in-out infinite alternate;
+  --animate-shot-in: shot-in 1.4s ease-out both;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes shot-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes drift {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(2%, -3%, 0);
+    }
+  }
+}
+
+@layer base {
+  body {
+    background-color: var(--bg);
+    color: var(--fg);
+  }
+
+  /* Anillo de foco visible y consistente en ambos temas */
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+}
+
+@utility focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+}
+
+/* Grano de película: ruido fractal en SVG inline (sin petición extra) mezclado en overlay */
+@utility grain {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+    opacity: 0.16;
+  }
+}
+
+/* Por qué: con reduced-motion no debe haber ninguna animación ni transición */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Secciones y <main> reciben foco por script al navegar por anclas; no son controles, así que sin anillo */
+:where(main, section)[tabindex='-1']:focus {
+  outline: none;
+}

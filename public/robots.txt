@@ -1,0 +1,5 @@
+# Misma URL que site.url en app/config/site.ts: si cambia el dominio, actualizar las dos
+User-agent: *
+Allow: /
+
+Sitemap: https://vpelaez.com/sitemap.xml

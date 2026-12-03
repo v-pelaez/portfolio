@@ -1,0 +1,22 @@
+What the licence covers
+=======================
+
+The MIT License in the LICENSE file applies to the source code of this
+repository only.
+
+It does NOT apply to the personal content, in any version of it found in the
+repository or its history. All rights to that content are reserved by
+V. Peláez:
+
+- The CV: the PDFs in public/cv/ and the text of scripts/cv/cv-fullstack.en.html.
+- The portrait (public/images/about/) and any other photograph of the author.
+- The texts about the author and the projects, in both languages, including
+  those written inside source files such as app/data/ and i18n/locales/.
+- The drawings in scripts/compendium-art/.
+- The screenshots and thumbnails in public/images/.
+- The author's name, logos and brand assets, such as the VP monogram, the
+  favicons and the social card (public/og-image.png).
+
+Third-party logos, trademarks, fonts, photographs and packages that appear in
+or are used by this project keep their own rights and licences. Nothing here
+grants any right over them.

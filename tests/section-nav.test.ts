@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest'
+import { mostVisibleSection, normalizePath, parseRestore, sameDocumentAnchor, serializeRestore } from '../app/utils/sectionNav'
+
+const at = 'https://x.test/es/'
+
+describe('sameDocumentAnchor', () => {
+  it('detects anchors of the same page, with or without trailing slash', () => {
+    expect(sameDocumentAnchor('/es#work', at)).toBe('work')
+    expect(sameDocumentAnchor('#main', at)).toBe('main')
+    expect(sameDocumentAnchor('https://x.test/es/#contact', 'https://x.test/es')).toBe('contact')
+  })
+
+  it('ignores other pages, other origins and empty hashes', () => {
+    expect(sameDocumentAnchor('/#work', at)).toBeNull()
+    expect(sameDocumentAnchor('/projects/a#work', at)).toBeNull()
+    expect(sameDocumentAnchor('https://other.test/es#work', at)).toBeNull()
+    expect(sameDocumentAnchor('/es', at)).toBeNull()
+    expect(sameDocumentAnchor('/es#', at)).toBeNull()
+  })
+})
+
+describe('mostVisibleSection', () => {
+  const rects = [
+    { id: 'a', top: -500, bottom: 100 },
+    { id: 'b', top: 100, bottom: 700 },
+    { id: 'c', top: 700, bottom: 1300 },
+  ]
+  it('returns the section with the largest visible height', () => {
+    expect(mostVisibleSection(rects, 800)).toBe('b')
+  })
+  it('returns null when nothing is visible', () => {
+    expect(mostVisibleSection([{ id: 'z', top: 900, bottom: 1200 }], 800)).toBeNull()
+  })
+})
+
+describe('restore record', () => {
+  const now = 1_000_000
+  it('is valid for the same path within the TTL', () => {
+    const raw = serializeRestore({ id: 'about', path: '/es', at: now })
+    expect(parseRestore(raw, '/es', now + 1000)).toBe('about')
+  })
+  it('is rejected for another path, when stale or when corrupt', () => {
+    const raw = serializeRestore({ id: 'about', path: '/es', at: now })
+    expect(parseRestore(raw, '/', now + 1000)).toBeNull()
+    expect(parseRestore(raw, '/es', now + 60_000)).toBeNull()
+    expect(parseRestore('{oops', '/es', now)).toBeNull()
+    expect(parseRestore(null, '/es', now)).toBeNull()
+  })
+})
+
+describe('normalizePath', () => {
+  it('drops trailing slashes but keeps the root', () => {
+    expect(normalizePath('/es/')).toBe('/es')
+    expect(normalizePath('/')).toBe('/')
+  })
+})

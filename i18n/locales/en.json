@@ -1,0 +1,245 @@
+{
+  "site": {
+    "brand": "V.PELAEZ // DEV",
+    "skipToContent": "Skip to content"
+  },
+  "nav": {
+    "work": "PROJECTS",
+    "about": "ABOUT",
+    "contact": "CONTACT",
+    "menu": "MENU",
+    "close": "CLOSE",
+    "home": "vp. Víctor Peláez, home",
+    "label": "Main"
+  },
+  "actions": {
+    "selectedWork": "PROJECTS",
+    "experience": "REAL TEAM EXPERIENCE",
+    "getInTouch": "GET IN TOUCH",
+    "downloadCv": "DOWNLOAD CV",
+    "copyEmail": "COPY EMAIL",
+    "emailCopied": "EMAIL COPIED",
+    "watchDemo": "WATCH DEMO",
+    "caseStudy": "CASE STUDY",
+    "liveSite": "LIVE SITE",
+    "liveDemo": "LIVE DEMO",
+    "apiDocs": "API DOCS",
+    "github": "GITHUB",
+    "linkedin": "LINKEDIN",
+    "back": "BACK",
+    "nextProject": "NEXT PROJECT"
+  },
+  "theme": {
+    "dark": "DARK",
+    "light": "LIGHT",
+    "toggle": "Toggle color theme"
+  },
+  "language": {
+    "label": "Language",
+    "en": "EN",
+    "es": "ES"
+  },
+  "seo": {
+    "homeTitle": "Víctor Peláez — Full-Stack TypeScript Developer",
+    "homeDescription": "I build maintainable web applications and transactional backends with Vue.js, Nuxt, NestJS, and PostgreSQL.",
+    "ogImageAlt": "Víctor Peláez, Full-Stack TypeScript Developer: name, role and stack on a light typographic card with the P of Peláez crossed in red",
+    "notFoundDescription": "Page not found"
+  },
+  "hero": {
+    "kicker": "AVAILABLE FOR WORK",
+    "lines": {
+      "first": "FULL-STACK",
+      "second": "TYPESCRIPT",
+      "third": "DEVELOPER"
+    },
+    "title": "Víctor Peláez — Full-Stack TypeScript Developer",
+    "subtitle": "Focused on data modeling, strict typing and practical engineering decisions."
+  },
+  "experience": {
+    "title": "EXPERIENCE"
+  },
+  "work": {
+    "title": "PROJECTS",
+    "index": "01"
+  },
+  "badges": {
+    "PRODUCTION": "LIVE",
+    "PRIVATE_REPO": "PRIVATE REPO",
+    "OPEN_SOURCE": "OPEN SOURCE",
+    "CLIENT": "CLIENT",
+    "BACKEND_API": "BACKEND API",
+    "SPA": "SPA"
+  },
+  "ticker": [
+    "Vue 3",
+    "Nuxt 4",
+    "NestJS",
+    "PostgreSQL",
+    "Prisma",
+    "Docker",
+    "Strict TypeScript"
+  ],
+  "focus": {
+    "title": "ENGINEERING FOCUS",
+    "columns": {
+      "frontend": {
+        "title": "FRONTEND & UI",
+        "items": [
+          "Vue 3",
+          "Nuxt 4",
+          "Strict TypeScript",
+          "Tailwind CSS",
+          "SSG",
+          "Technical SEO",
+          "Accessibility",
+          "i18n"
+        ]
+      },
+      "backend": {
+        "title": "BACKEND & DATA",
+        "items": [
+          "NestJS",
+          "PostgreSQL",
+          "Prisma ORM",
+          "TypeORM",
+          "REST/OpenAPI APIs",
+          "RBAC",
+          "Transactional modeling"
+        ]
+      },
+      "delivery": {
+        "title": "DELIVERY & QUALITY",
+        "items": [
+          "Docker",
+          "Git/GitHub Actions",
+          "Cloudflare",
+          "Testing (Vitest/Supertest)",
+          "ESLint/Prettier",
+          "Proportional architecture"
+        ]
+      }
+    },
+    "also": "Also worked with: Java, Django, Laravel, MongoDB, SQLite, Appian"
+  },
+  "about": {
+    "title": {
+      "first": "TEN YEARS",
+      "second": "behind",
+      "third": "THE CAMERA"
+    },
+    "paragraphs": [
+      "I specialize in **end-to-end TypeScript development**, moving comfortably between static-generated Nuxt interfaces and containerized NestJS APIs backed by PostgreSQL. I prioritize clean architecture, strict type safety, and solutions proportional to the actual business problem.",
+      "Before transitioning into software engineering, I spent **over 10 years in audiovisual production**. That background directly informs how I work today: delivering under tight deadlines, translating non-technical stakeholder needs into concrete products, and maintaining high standards for visual hierarchy and user experience."
+    ],
+    "facts": {
+      "languages": "LANGUAGES",
+      "focus": "FOCUS"
+    },
+    "languagesValue": "Spanish (native) · English (B1)",
+    "focusValue": "Full-Stack TypeScript",
+    "portraitCaption": "FIG. 01",
+    "portraitAlt": "Portrait of Víctor Peláez",
+    "portrait": {
+      "place": "HUELVA, ES",
+      "available": "AVAILABLE FOR WORK"
+    },
+    "experience": {
+      "title": "ROLES",
+      "education": "EDUCATION",
+      "to": "to",
+      "averageGrade": "Average grade",
+      "finalProject": "Final project"
+    }
+  },
+  "contact": {
+    "title": "CONTACT",
+    "leadQuestion": "Hiring a full-stack TypeScript developer?",
+    "leadAnswer": "Email me and I'll reply within two working days.",
+    "emailLabel": "Email",
+    "headline": {
+      "first": "LET'S WORK",
+      "second": "TOGETHER"
+    },
+    "copied": "Email copied to clipboard.",
+    "copyFailed": "Could not copy automatically: the address is selected, press Ctrl+C."
+  },
+  "footer": {
+    "sourceCode": "Source code",
+    "builtWith": "Built with Nuxt, Vue and Tailwind CSS",
+    "copyright": "© {year} Víctor Peláez"
+  },
+  "project": {
+    "context": "Context & Problem",
+    "decisions": "Key Architectural Decisions",
+    "challenges": "Technical Challenges",
+    "limitations": "Scope and next steps",
+    "takeaways": "Takeaways",
+    "role": "ROLE",
+    "year": "YEAR",
+    "status": "STATUS",
+    "stack": "STACK",
+    "nextProject": "NEXT PROJECT",
+    "breadcrumb": "PROJECTS",
+    "deployment": {
+      "PRODUCTION": "LIVE",
+      "DEMO": "DEMO",
+      "IN_DEVELOPMENT": "IN DEVELOPMENT",
+      "SOURCE_ONLY": "RUNS LOCALLY · DOCKER"
+    },
+    "repo": {
+      "PUBLIC": "PUBLIC REPO",
+      "PRIVATE": "PRIVATE REPO"
+    }
+  },
+  "diagram": {
+    "gearflow": {
+      "title": "Sony FX6 #PG-01 booking lifecycle and date collision in gearflow-api",
+      "desc": "A rental order moves from DRAFT to CONFIRMED, PREPARING, DISPATCHED and RETURNED; DRAFT or CONFIRMED can go to CANCELLED, which releases the dates. Confirming blocks the dates: for the Sony FX6 #PG-01 over 27 Nov to 8 Dec 2026, one booking already holds 27 to 30 Nov plus a buffer on 1 Dec. The first request for 4 to 7 Dec gets 200, and the four others for the same dates get 409.",
+      "gridTitle": "Sony FX6 #PG-01 · 27 Nov – 8 Dec 2026",
+      "monthNov": "Nov",
+      "monthDec": "Dec",
+      "held": "Held",
+      "legendHeld": "Reserved",
+      "legendBuffer": "Buffer",
+      "legendOk": "200 accepted",
+      "legendConflict": "409 conflict",
+      "gridProse": "Five requests ask for the same unit on 4 to 7 Dec. The first one wins and the other four are rejected with 409, because PostgreSQL refuses overlapping dates for one unit even when the requests race.",
+      "cancelNote": "DRAFT or CONFIRMED can go to CANCELLED, which releases the dates.",
+      "apiNote": "gearflow-api is an API and has no screens of its own.",
+      "lifecycleProse": "Confirming an order blocks its dates: while it is active, no other order can take the same unit on overlapping days.",
+      "states": {
+        "DRAFT": "Created, nothing is blocked yet.",
+        "CONFIRMED": "The dates are blocked for this unit.",
+        "PREPARING": "The equipment is being prepared.",
+        "DISPATCHED": "The equipment is out with the customer.",
+        "RETURNED": "Back in the warehouse. The order is closed."
+      }
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "back": "Back to home",
+    "eyebrow": "ERROR 404",
+    "heading": "NOT FOUND",
+    "lead": "This page does not exist, or it moved. What you are looking for is probably one click away from home.",
+    "work": "See projects",
+    "contact": "Contact",
+    "capture": "Capture not found · 16:10"
+  },
+  "home": {
+    "cvOther": "CV ({lang})",
+    "badgesLabel": "Project tags"
+  },
+  "projectPage": {
+    "breadcrumb": "Breadcrumb",
+    "visual": "Main visual",
+    "capturePending": "Capture pending · 16:10",
+    "videoPending": "Video and poster pending · 16:9",
+    "figureDiagram": "How it works",
+    "figureScreenshot": "Screenshot · /demo in the repo",
+    "galleryLabel": "Screenshots of the project",
+    "galleryPrev": "Previous screenshot",
+    "galleryNext": "Next screenshot",
+    "gallerySlide": "Screenshot {n} of {total}"
+  }
+}
