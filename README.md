@@ -65,7 +65,7 @@ What runs on GitHub Actions (Node 24):
 | lint, typecheck | yes | yes (via `ci.yml`) |
 | `generate`, then `npm test` (build tests mandatory) | yes | yes (via `ci.yml`) |
 | `check:content` | no | yes |
-| `check:links` (999 accepted only from linkedin.com; `site.url` not requested) | no | yes |
+| `check:links` (429 and 999 accepted only from linkedin.com; `site.url` not requested) | no | yes |
 | `test:a11y` | no | yes |
 | `npm audit` | no | informative (`continue-on-error`) |
 
@@ -86,7 +86,7 @@ These scripts are not part of `npm run check` or `npm run generate`. "Edge" mean
 | `npm run build:hero-shots` | Resizes the project captures listed in the script into 240 px WebP thumbnails for the home page background, in `public/images/hero/`. | Edge |
 | `npm run test:a11y` | Builds the site and runs the browser accessibility suite (`tests/a11y.spec.ts`) against it. | Edge, network (for the build) |
 | `npm run check:content` | Fails while an unfinished-content marker remains in the project data, the site settings or the UI text, or if the home page points to a placeholder portrait. | nothing beyond `npm install` |
-| `npm run check:links` | Requests every external link in the site settings and the project data and fails if one does not answer with 200, or if an unfinished-content marker or an `example.com` placeholder remains. Links to the site's own domain are skipped, and LinkedIn's 999 reply to automated requests is accepted. | network |
+| `npm run check:links` | Requests every external link in the site settings and the project data and fails if one does not answer with 200, or if an unfinished-content marker or an `example.com` placeholder remains. Links to the site's own domain are skipped, and LinkedIn's 429 and 999 replies to automated requests are accepted. | network |
 
 The source photo for `build:portrait` is not in the repository. Put your own as `scripts/portrait/portrait*.jpg` (for example `scripts/portrait/portrait.jpg`; git ignores it). If several files match, the first one in alphabetical order is used.
 

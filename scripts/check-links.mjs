@@ -2,7 +2,7 @@
 // Necesita red, por eso NO forma parte de `npm run check` ni de ci.yml: corre en el gate de `main`
 // (.github/workflows/release.yml) y se puede lanzar a mano antes de publicar.
 // Excepciones: no se pide nada bajo el origen de `site.url` (la web no existe hasta desplegar `main`)
-// y se acepta el 999 solo de LinkedIn.
+// y se aceptan el 999 y el 429 solo de LinkedIn.
 // Los ficheros, el `fetch` y `siteUrl` son inyectables para probarlo sin tocar la red.
 import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -12,8 +12,9 @@ const root = resolve(fileURLToPath(import.meta.url), '..', '..')
 const URL_RE = /https?:\/\/[^\s'"`<>)]+/g
 const PLACEHOLDER_RE = /TODO:|example\.com/
 const TIMEOUT_MS = 10000
-// LinkedIn responde 999 a los robots aunque el perfil exista
+// LinkedIn responde 999 o 429 (límite de peticiones) a los robots aunque el perfil exista
 const LINKEDIN_HOSTS = new Set(['linkedin.com', 'www.linkedin.com'])
+const LINKEDIN_BOT_STATUSES = new Set([429, 999])
 
 export function defaultFiles(base = root) {
   return [join(base, 'app/config/site.ts'), join(base, 'app/data/projects.ts')]
@@ -28,7 +29,10 @@ const isOwnUrl = (url, siteUrl) =>
   Boolean(siteUrl) && URL.canParse(url) && new URL(url).origin === new URL(siteUrl).origin
 
 const isAccepted = (url, status) =>
-  status === 200 || (status === 999 && URL.canParse(url) && LINKEDIN_HOSTS.has(new URL(url).hostname))
+  status === 200 ||
+  (LINKEDIN_BOT_STATUSES.has(status) &&
+    URL.canParse(url) &&
+    LINKEDIN_HOSTS.has(new URL(url).hostname))
 
 // Devuelve { placeholders: [{file,line,text}], urls: [{file,line,url}] }
 export function collect(files) {

@@ -128,6 +128,7 @@ describe.each(themes)('axe en tema %s', (theme) => {
     }
     // Menú móvil: se abre con Enter, Esc lo cierra y devuelve el foco al botón
     await page.goto(base + '/')
+    await page.waitForLoadState('networkidle')
     const button = page.locator('button[aria-controls="mobile-menu"]')
     await button.focus()
     await page.keyboard.press('Enter')
