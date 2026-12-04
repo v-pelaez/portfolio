@@ -9,7 +9,7 @@
     "contact": "CONTACTO",
     "menu": "MENÚ",
     "close": "CERRAR",
-    "home": "vp. Víctor Peláez, inicio",
+    "home": "v. peláez. Víctor Peláez, inicio",
     "label": "Principal"
   },
   "actions": {
@@ -46,7 +46,7 @@
     "notFoundDescription": "Página no encontrada"
   },
   "hero": {
-    "kicker": "DISPONIBLE PARA TRABAJAR",
+    "kicker": "VÍCTOR PELÁEZ — DISPONIBLE PARA TRABAJAR",
     "lines": {
       "first": "FULL-STACK",
       "second": "TYPESCRIPT",
