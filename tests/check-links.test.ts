@@ -42,19 +42,21 @@ describe('check-links', () => {
     expect(fetch).not.toHaveBeenCalled()
   })
 
-  it.each(['https://linkedin.com/in/x/', 'https://www.linkedin.com/in/x/'])(
-    'tolerates 999 from %s',
-    async (url) => {
-      expect(await run([fixture(`a: '${url}'`)], { fetch: reply(999), log: () => {} })).toBe(0)
-    },
-  )
+  describe.each([429, 999])('status %i', (status) => {
+    it.each(['https://linkedin.com/in/x/', 'https://www.linkedin.com/in/x/'])(
+      'is tolerated from %s',
+      async (url) => {
+        expect(await run([fixture(`a: '${url}'`)], { fetch: reply(status), log: () => {} })).toBe(0)
+      },
+    )
 
-  it.each(['https://other.dev/x', 'https://linkedin.com.evil.dev/x'])(
-    'fails on 999 from %s',
-    async (url) => {
-      expect(await run([fixture(`a: '${url}'`)], { fetch: reply(999), log: () => {} })).toBe(1)
-    },
-  )
+    it.each(['https://other.dev/x', 'https://linkedin.com.evil.dev/x'])(
+      'fails from %s',
+      async (url) => {
+        expect(await run([fixture(`a: '${url}'`)], { fetch: reply(status), log: () => {} })).toBe(1)
+      },
+    )
+  })
 
   it('never requests URLs under the origin of site.url', async () => {
     const f = fixture(
