@@ -55,7 +55,7 @@ const navLink =
       class="focus-ring inline-flex min-h-11 items-center font-serif text-[34px] leading-none font-light text-fg italic"
       style="font-variation-settings: 'WONK' 1, 'opsz' 144"
     >
-      vp<span class="text-hot">.</span>
+      v<span class="text-hot">.</span>&nbsp;peláez
     </NuxtLink>
 
     <nav :aria-label="$t('nav.label')" class="hidden items-center gap-8 lg:flex">
