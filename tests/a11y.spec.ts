@@ -572,3 +572,96 @@ describe('cabecera: enlaces, sección activa y 1024px (PF-197)', () => {
     await context.close()
   })
 })
+
+describe('Sobre mí, Enfoque y ticker (PF-199)', () => {
+  it.each(themes)('titular de Sobre mí con fondo sólido bg-bg y sin text-shadow en tema %s', async (theme) => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })
+    await context.addInitScript((t) => localStorage.setItem('theme', t), theme)
+    const page = await context.newPage()
+    await page.goto(base + '/')
+    await page.waitForLoadState('networkidle')
+    await page.evaluate(() => document.fonts.ready)
+
+    const info = await page.evaluate(() => {
+      const bodyBg = getComputedStyle(document.body).backgroundColor
+      const h2 = document.getElementById('about-title')!
+      const lines = [...h2.querySelectorAll<HTMLElement>(':scope > span[aria-hidden="true"] > span')].map((el) => {
+        const cs = getComputedStyle(el)
+        return { bg: cs.backgroundColor, zIndex: cs.zIndex, pos: cs.position, width: el.getBoundingClientRect().width }
+      })
+      return { bodyBg, textShadow: getComputedStyle(h2).textShadow, lines, h2ContainerWidth: h2.parentElement!.getBoundingClientRect().width }
+    })
+
+    expect(info.textShadow).toBe('none')
+    expect(info.lines).toHaveLength(3)
+    for (const line of info.lines) {
+      expect(line.bg).toBe(info.bodyBg)
+      expect(line.width).toBeLessThan(info.h2ContainerWidth)
+    }
+    expect(info.lines[2]!.pos).toBe('relative')
+    expect(Number(info.lines[2]!.zIndex)).toBeGreaterThanOrEqual(1)
+    await context.close()
+  })
+
+  it.each([320, 360])('el punto de disponibilidad mide 10x10 px a %ipx', async (width) => {
+    const context = await browser.newContext({ viewport: { width, height: 900 } })
+    const page = await context.newPage()
+    await page.goto(base + '/')
+    await page.waitForLoadState('networkidle')
+
+    const dot = await page.evaluate(() => {
+      const el = document.querySelector<HTMLElement>('[data-testid="portrait-tag"] i')!
+      const r = el.getBoundingClientRect()
+      return { offsetW: el.offsetWidth, offsetH: el.offsetHeight, rectW: r.width, rectH: r.height }
+    })
+
+    expect(dot.offsetW).toBe(10)
+    expect(dot.offsetH).toBe(10)
+    expect(Math.abs(dot.rectW - dot.rectH)).toBeLessThanOrEqual(0.1)
+    await context.close()
+  })
+
+  it.each([
+    ['/', ['BACKEND & DATA', 'FRONTEND & UI', 'DELIVERY & QUALITY']],
+    ['/es', ['BACKEND Y DATOS', 'FRONTEND Y UI', 'ENTREGA Y CALIDAD']],
+  ])('%s: columnas de Enfoque en orden backend, frontend, delivery y ticker empieza por NestJS', async (path, expectedCols) => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })
+    const page = await context.newPage()
+    await page.goto(base + path)
+    await page.waitForLoadState('networkidle')
+    await page.evaluate(() => document.fonts.ready)
+
+    const metrics = await page.evaluate(() => {
+      const cols = [...document.querySelectorAll('#focus h3')].map((h) => h.textContent?.trim())
+      const uls = [...document.querySelectorAll<HTMLElement>('div.bg-field ul')]
+      const lis = [...uls[0]!.querySelectorAll<HTMLLIElement>('li')]
+      const pairs = lis.slice(0, -1).map((li, i) => {
+        const span = li.querySelector('span')!
+        const nextSpan = lis[i + 1]!.querySelector('span')!
+        const cs = getComputedStyle(li)
+        const spanCs = getComputedStyle(span)
+        const afterW = parseFloat(getComputedStyle(li, '::after').width)
+        const gap = parseFloat(cs.columnGap)
+        const mr = parseFloat(spanCs.marginRight)
+        const visualTextEnd = span.getBoundingClientRect().right + mr
+        const diamondCenter = visualTextEnd + gap + afterW / 2
+        const diamondHalf = (afterW * Math.SQRT2) / 2
+        const leftSpace = diamondCenter - diamondHalf - visualTextEnd
+        const rightSpace = nextSpan.getBoundingClientRect().left - (diamondCenter + diamondHalf)
+        return Math.abs(leftSpace - rightSpace)
+      })
+      return {
+        cols,
+        firstTicker: lis[0]?.textContent?.trim(),
+        ulWidths: uls.map((u) => u.getBoundingClientRect().width),
+        maxDiff: Math.max(...pairs),
+      }
+    })
+
+    expect(metrics.cols).toEqual(expectedCols)
+    expect(metrics.firstTicker).toBe('NestJS')
+    expect(Math.abs(metrics.ulWidths[0]! - metrics.ulWidths[1]!)).toBeLessThanOrEqual(0.5)
+    expect(metrics.maxDiff).toBeLessThanOrEqual(1)
+    await context.close()
+  })
+})

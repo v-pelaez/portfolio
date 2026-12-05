@@ -2,7 +2,7 @@
 import { headlineCrossIndex } from '../../utils/crossedHeadlines'
 const { tm, rt, t } = useI18n()
 
-const KEYS = ['frontend', 'backend', 'delivery'] as const
+const KEYS = ['backend', 'frontend', 'delivery'] as const
 const columns = computed(() =>
   KEYS.map((key) => ({
     key,
