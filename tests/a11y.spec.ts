@@ -278,6 +278,46 @@ describe('navegación por secciones', () => {
     await context.close()
   })
 
+  it.each(['/', '/es'])('%s: pulsar el logo vuelve arriba del todo, sin cambiar la URL, y el siguiente Tab llega al skip link', async (path) => {
+    const context = await browser.newContext({ viewport: desktop, reducedMotion: 'reduce' })
+    const page = await context.newPage()
+    await page.goto(base + path)
+    await page.waitForLoadState('networkidle')
+    await page.evaluate(() => window.scrollTo(0, 1500))
+    await page.waitForTimeout(100)
+    await page.evaluate(() => window.scrollBy(0, -100))
+    await page.waitForTimeout(400)
+    await page.locator('header a').first().click()
+    expect(await page.evaluate(() => ({ y: Math.round(scrollY), url: location.pathname + location.search + location.hash }))).toEqual({
+      y: 0,
+      url: path,
+    })
+    await page.keyboard.press('Tab')
+    expect(await page.evaluate(() => document.activeElement?.getAttribute('href'))).toBe('#main')
+    await context.close()
+  })
+
+  it('pulsar el logo desde una ficha navega a la portada, y Ctrl/clic central no se interceptan', async () => {
+    const context = await browser.newContext({ viewport: desktop, reducedMotion: 'reduce' })
+    const page = await context.newPage()
+    await page.goto(base + `/projects/${slug}`)
+    await page.waitForLoadState('networkidle')
+    await page.locator('header a').first().click()
+    await page.waitForURL((u) => u.pathname === '/')
+    await page.waitForLoadState('networkidle')
+    await page.evaluate(() => window.scrollTo(0, 1500))
+    const prevented = await page.evaluate(() => {
+      const a = document.querySelector('header a')!
+      const ctrl = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true, button: 0 })
+      const mid = new MouseEvent('auxclick', { bubbles: true, cancelable: true, button: 1 })
+      a.dispatchEvent(ctrl)
+      a.dispatchEvent(mid)
+      return { ctrl: ctrl.defaultPrevented, mid: mid.defaultPrevented, y: Math.round(window.scrollY) }
+    })
+    expect(prevented).toEqual({ ctrl: false, mid: false, y: 1500 })
+    await context.close()
+  })
+
   it.each(themes)('cambiar el tema (a %s) tras desplazarse no mueve el scroll', async (target) => {
     const context = await browser.newContext({ viewport: desktop, reducedMotion: 'reduce' })
     await context.addInitScript((t) => localStorage.setItem('theme', t === 'dark' ? 'light' : 'dark'), target)
