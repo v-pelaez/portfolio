@@ -297,6 +297,31 @@ describe('navegación por secciones', () => {
     await context.close()
   })
 
+  it.each(['/', '/es'])('%s: pulsar el logo con #mobile-menu abierto cierra el menú, vuelve arriba y el siguiente Tab llega al skip link', async (path) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 800 }, reducedMotion: 'reduce' })
+    const page = await context.newPage()
+    await page.goto(base + path)
+    await page.waitForLoadState('networkidle')
+    await page.evaluate(() => window.scrollTo(0, 1500))
+    await page.waitForTimeout(100)
+    await page.evaluate(() => window.scrollBy(0, -100))
+    await page.waitForTimeout(400)
+    const button = page.locator('button[aria-controls="mobile-menu"]')
+    await button.click()
+    expect(await page.locator('#mobile-menu').isVisible()).toBe(true)
+    expect(await button.getAttribute('aria-expanded')).toBe('true')
+    await page.locator('header a').first().click()
+    expect(await page.locator('#mobile-menu').isVisible()).toBe(false)
+    expect(await button.getAttribute('aria-expanded')).toBe('false')
+    expect(await page.evaluate(() => ({ y: Math.round(scrollY), url: location.pathname + location.search + location.hash }))).toEqual({
+      y: 0,
+      url: path,
+    })
+    await page.keyboard.press('Tab')
+    expect(await page.evaluate(() => document.activeElement?.getAttribute('href'))).toBe('#main')
+    await context.close()
+  })
+
   it('pulsar el logo desde una ficha navega a la portada, y Ctrl/clic central no se interceptan', async () => {
     const context = await browser.newContext({ viewport: desktop, reducedMotion: 'reduce' })
     const page = await context.newPage()

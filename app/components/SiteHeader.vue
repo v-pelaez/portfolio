@@ -64,6 +64,7 @@ const navLink =
       :aria-label="$t('nav.home')"
       class="focus-ring inline-flex min-h-11 items-center font-serif text-[34px] leading-none font-light text-fg italic"
       style="font-variation-settings: 'WONK' 1, 'opsz' 144"
+      @click="close"
     >
       v<span class="text-hot">.</span>&nbsp;peláez
     </NuxtLink>
