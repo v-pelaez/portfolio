@@ -89,7 +89,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       return
     }
 
-    if (samePageTop(anchor.href, location.href)) {
+    if (!anchor.hasAttribute('data-switch-locale') && samePageTop(anchor.href, location.href)) {
       event.preventDefault()
       goToTop()
       cleanUrl()

@@ -388,6 +388,54 @@ describe('navegación por secciones', () => {
     await context.close()
   })
 
+  it.each(['/', '/es'])('%s: pulsar el idioma activo no salta arriba ni deja section-nav:restore pendiente', async (path) => {
+    const context = await browser.newContext({ viewport: desktop, reducedMotion: 'reduce' })
+    const page = await context.newPage()
+    await page.goto(base + path)
+    await page.waitForLoadState('networkidle')
+    await page.evaluate(() => document.getElementById('about')!.scrollIntoView())
+    await page.waitForTimeout(300)
+    await Promise.all([
+      page.waitForNavigation(),
+      page.locator('nav a[data-switch-locale][aria-current="true"]').first().evaluate((a: HTMLElement) => a.click()),
+    ])
+    await page.waitForLoadState('networkidle')
+    await page.waitForTimeout(300)
+    const s = await state(page)
+    expect(new URL(page.url()).pathname).toBe(path)
+    expect(s.hash).toBe('')
+    expect(s.y).toBeGreaterThan(0)
+    expect(await inView(page, 'about')).toBe(true)
+    expect(await page.evaluate(() => sessionStorage.getItem('section-nav:restore'))).toBeNull()
+    await context.close()
+  })
+
+  it('pulsar el idioma activo desde #mobile-menu recarga en la misma sección sin dejar el menú abierto', async () => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 800 }, reducedMotion: 'reduce' })
+    const page = await context.newPage()
+    await page.goto(base + '/')
+    await page.waitForLoadState('networkidle')
+    await page.evaluate(() => document.getElementById('about')!.scrollIntoView())
+    await page.waitForTimeout(100)
+    await page.evaluate(() => window.scrollBy(0, -100))
+    await page.waitForTimeout(400)
+    await page.locator('button[aria-controls="mobile-menu"]').click()
+    expect(await page.locator('#mobile-menu').isVisible()).toBe(true)
+    await Promise.all([
+      page.waitForNavigation(),
+      page.locator('#mobile-menu a[data-switch-locale][aria-current="true"]').click(),
+    ])
+    await page.waitForLoadState('networkidle')
+    await page.waitForTimeout(300)
+    const s = await state(page)
+    expect(await page.locator('#mobile-menu').isVisible()).toBe(false)
+    expect(s.hash).toBe('')
+    expect(s.y).toBeGreaterThan(0)
+    expect(await inView(page, 'about')).toBe(true)
+    expect(await page.evaluate(() => sessionStorage.getItem('section-nav:restore'))).toBeNull()
+    await context.close()
+  })
+
   it('desde una ficha de proyecto el menú lleva a la sección de la portada con la URL limpia', async () => {
     const context = await browser.newContext({ viewport: desktop, reducedMotion: 'reduce' })
     const page = await context.newPage()
