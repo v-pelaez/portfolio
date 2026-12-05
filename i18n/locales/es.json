@@ -72,12 +72,12 @@
     "SPA": "SPA"
   },
   "ticker": [
-    "Vue 3",
-    "Nuxt 4",
     "NestJS",
     "PostgreSQL",
     "Prisma",
     "Docker",
+    "Vue 3",
+    "Nuxt 4",
     "TypeScript estricto"
   ],
   "focus": {

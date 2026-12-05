@@ -5,6 +5,8 @@ import { renderToString } from 'vue/server-renderer'
 import { describe, expect, it } from 'vitest'
 import AboutSection from '../app/components/home/AboutSection.vue'
 import ContactSection from '../app/components/home/ContactSection.vue'
+import en from '../i18n/locales/en.json'
+import es from '../i18n/locales/es.json'
 
 // Sin Nuxt: $t devuelve la clave; NuxtLink se sustituye por un <a>
 async function render(component: object, props: Record<string, unknown>) {
@@ -44,6 +46,39 @@ describe('AboutSection', () => {
     expect(html).not.toContain('<img')
     expect(html).not.toContain('about.facts.location')
     expect(html).toContain('about.facts.languages')
+  })
+
+  it('uses solid bg-bg lines without text-shadow on the title and shrink-0 on both availability dots', async () => {
+    const withPortrait = await render(AboutSection, {
+      portraitSrc: '/img/me-580.png',
+      locale: 'en',
+      localePath: (p: string) => p,
+    })
+    const withoutPortrait = await render(AboutSection, { locale: 'en', localePath: (p: string) => p })
+    expect(withPortrait).not.toContain('text-shadow')
+    expect(withPortrait.match(/bg-bg/g)).toHaveLength(3)
+    expect(withPortrait.match(/w-fit/g)).toHaveLength(3)
+    expect(withPortrait).toMatch(/<i class="[^"]*size-2\.5[^"]*shrink-0[^"]*rounded-full/)
+    expect(withoutPortrait).toMatch(/<i class="[^"]*size-2\.5[^"]*shrink-0[^"]*rounded-full/)
+  })
+})
+
+describe('EngineeringFocus and HomeTicker (PF-199)', () => {
+  it('orders focus columns as backend, frontend, delivery', () => {
+    const src = readFileSync(join(process.cwd(), 'app/components/home/EngineeringFocus.vue'), 'utf8')
+    expect(src).toContain("const KEYS = ['backend', 'frontend', 'delivery'] as const")
+  })
+
+  it('starts the ticker with NestJS in both EN and ES and keeps symmetric diamond spacing', () => {
+    expect(es.ticker).toEqual(['NestJS', 'PostgreSQL', 'Prisma', 'Docker', 'Vue 3', 'Nuxt 4', 'TypeScript estricto'])
+    expect(en.ticker).toEqual(['NestJS', 'PostgreSQL', 'Prisma', 'Docker', 'Vue 3', 'Nuxt 4', 'Strict TypeScript'])
+
+    const ticker = readFileSync(join(process.cwd(), 'app/components/home/HomeTicker.vue'), 'utf8')
+    expect(ticker).toContain('gap-7')
+    expect(ticker).toContain('pr-7')
+    expect(ticker).toContain('-mr-[0.08em]')
+    expect(ticker).not.toContain('px-7')
+    expect(ticker).not.toContain('after:ml-3.5')
   })
 })
 
