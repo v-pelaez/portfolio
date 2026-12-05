@@ -1,8 +1,8 @@
 name: Release gate
 
 # Comprobaciones propias de `main`; lint, typecheck, generate y test ya los corre ci.yml en todas las ramas.
-# Solo avisa: todavía no hay protección de rama,
-# así que un run en rojo no impide mergear ni hacer push a `main`. Hay que mirarlo a mano antes de mergear.
+# `main` está protegida por el ruleset `protect-main`: exige pull request con los checks `check` y `release-checks`
+# en verde, y prohíbe force push y borrado de la rama.
 on:
   pull_request:
     branches: [main]

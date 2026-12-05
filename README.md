@@ -69,7 +69,7 @@ What runs on GitHub Actions (Node 24):
 | `test:a11y` | no | yes |
 | `npm audit` | no | informative (`continue-on-error`) |
 
-The `main` gate (`release.yml`) is advisory: there is no branch protection yet (a repository rule that can require checks to pass), so a red run does not block merging or pushing to `main`. The owner must check that `release-checks` is green on the pull request before merging to `main`.
+`main` is protected by the `protect-main` repository ruleset: updates require a pull request with passing `check` (`ci.yml`) and `release-checks` (`release.yml`) status checks, and force pushes and branch deletion are blocked.
 
 The tests that read the build (`seo-output`, `external-links`) are skipped locally when there is no `.output/public`, but fail in CI (`CI` set). To run them locally, run `npm test` after `npm run generate`.
 
