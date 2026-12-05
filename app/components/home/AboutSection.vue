@@ -39,7 +39,7 @@ withDefaults(defineProps<{ portraitSrc?: string; portraitSrcset?: string }>(), {
           <span class="text-[11px] leading-[1.3] font-bold tracking-[0.16em]">{{ $t('about.portrait.place') }}</span>
           <b class="text-[clamp(16px,2.6cqi,28px)] leading-[0.95] font-extrabold tracking-[-0.02em]">37.2614° N<br />6.9447° W</b>
           <span class="inline-flex items-center gap-2.5 text-xs leading-[1.3] font-bold tracking-[0.12em]">
-            <i class="size-2.5 rounded-full bg-field-fg" aria-hidden="true" />{{ $t('about.portrait.available') }}
+            <i class="size-2.5 shrink-0 rounded-full bg-field-fg" aria-hidden="true" />{{ $t('about.portrait.available') }}
           </span>
         </div>
       </figure>
@@ -53,21 +53,21 @@ withDefaults(defineProps<{ portraitSrc?: string; portraitSrcset?: string }>(), {
           <span class="text-[11px] leading-[1.3] font-bold tracking-[0.16em]">{{ $t('about.portrait.place') }}</span>
           <b class="text-[clamp(18px,3.4cqi,34px)] leading-[0.95] font-extrabold tracking-[-0.02em]">37.2614° N<br />6.9447° W</b>
           <span class="inline-flex items-center gap-2.5 text-xs leading-[1.3] font-bold tracking-[0.12em]">
-            <i class="size-2.5 rounded-full bg-field-fg" aria-hidden="true" />{{ $t('about.portrait.available') }}
+            <i class="size-2.5 shrink-0 rounded-full bg-field-fg" aria-hidden="true" />{{ $t('about.portrait.available') }}
           </span>
         </div>
       </div>
 
-      <!-- Por qué: se solapa con el retrato (misma celda de la rejilla); el halo en --bg mantiene legible el texto naranja sobre naranja -->
+      <!-- Por qué: se solapa con el retrato (misma celda de la rejilla); el fondo sólido en --bg mantiene legible el texto y z-1 en la 3.ª línea evita que la C serifa quede tapada -->
       <h2
         id="about-title"
-        class="relative z-3 col-start-1 row-start-1 -mb-0.5 self-end justify-self-start text-[min(8.2cqi,100px)] leading-[1.05] [text-shadow:0_0_0.1em_var(--bg),0_0_0.05em_var(--bg)]"
+        class="relative z-3 col-start-1 row-start-1 -mb-0.5 self-end justify-self-start text-[min(8.2cqi,100px)] leading-[1.05]"
       >
         <span class="sr-only">{{ $t('about.title.first') }} {{ $t('about.title.second') }} {{ $t('about.title.third') }}</span>
         <span class="block" aria-hidden="true">
-          <CrossedHeading class="block whitespace-nowrap" level="span" :text="$t('about.title.first')" :cross-index="-1" />
-          <CrossedHeading class="block whitespace-nowrap" level="span" :text="$t('about.title.second')" :cross-index="-1" />
-          <CrossedHeading class="block whitespace-nowrap" level="span" :text="$t('about.title.third')" :cross-index="headlineCrossIndex('about.title.third', $t('about.title.third'))" />
+          <CrossedHeading class="block w-fit whitespace-nowrap bg-bg px-[0.12em]" level="span" :text="$t('about.title.first')" :cross-index="-1" />
+          <CrossedHeading class="block w-fit whitespace-nowrap bg-bg px-[0.12em]" level="span" :text="$t('about.title.second')" :cross-index="-1" />
+          <CrossedHeading class="relative z-1 block w-fit whitespace-nowrap bg-bg px-[0.12em]" level="span" :text="$t('about.title.third')" :cross-index="headlineCrossIndex('about.title.third', $t('about.title.third'))" />
         </span>
       </h2>
     </div>

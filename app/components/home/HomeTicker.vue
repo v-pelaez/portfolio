@@ -17,9 +17,9 @@ const items = computed(() => (tm('ticker') as string[]).map((m) => rt(m)))
         <li
           v-for="item in items"
           :key="item"
-          class="inline-flex items-center gap-3.5 px-7 py-[15px] font-display text-[15px] leading-none font-extrabold tracking-[0.08em] whitespace-nowrap uppercase after:ml-3.5 after:size-2 after:rotate-45 after:bg-field-fg after:content-['']"
+          class="inline-flex items-center gap-7 py-[15px] pr-7 font-display text-[15px] leading-none font-extrabold tracking-[0.08em] whitespace-nowrap uppercase after:size-2 after:rotate-45 after:bg-field-fg after:content-['']"
         >
-          {{ item }}
+          <span class="-mr-[0.08em]">{{ item }}</span>
         </li>
       </ul>
     </div>

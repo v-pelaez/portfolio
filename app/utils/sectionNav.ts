@@ -9,9 +9,9 @@ export function normalizePath(path: string): string {
   return path.length > 1 ? path.replace(/\/+$/, '') || '/' : path
 }
 
-// Devuelve el id de ancla si `href` apunta a un ancla de la misma página; si no, null.
-// "Misma página" = mismo origen y misma ruta (ignorando la barra final).
-export function sameDocumentAnchor(href: string, currentUrl: string): string | null {
+// Resuelve `href` respecto a `currentUrl` y lo devuelve solo si apunta a la misma página (mismo origen,
+// misma ruta ignorando la barra final y misma query).
+function resolveSamePage(href: string, currentUrl: string): URL | null {
   let target: URL
   let current: URL
   try {
@@ -23,8 +23,39 @@ export function sameDocumentAnchor(href: string, currentUrl: string): string | n
   if (target.origin !== current.origin) return null
   if (normalizePath(target.pathname) !== normalizePath(current.pathname)) return null
   if (target.search !== current.search) return null
+  return target
+}
+
+// Devuelve el id de ancla si `href` apunta a un ancla de la misma página; si no, null.
+// "Misma página" = mismo origen, misma ruta (ignorando la barra final) y misma query.
+export function sameDocumentAnchor(href: string, currentUrl: string): string | null {
+  const target = resolveSamePage(href, currentUrl)
+  if (!target) return null
   const id = decodeURIComponent(target.hash.slice(1))
   return id === '' ? null : id
+}
+
+export type NavKey = 'work' | 'experience' | 'about' | 'contact'
+
+const SECTION_TO_NAV: Readonly<Record<string, NavKey>> = {
+  work: 'work',
+  experience: 'experience',
+  focus: 'experience',
+  about: 'about',
+  contact: 'contact',
+}
+
+// Correspondencia entre el id de la sección visible y la clave del enlace en la cabecera.
+// "focus" cae bajo Experiencia; la portada ("top") y cualquier otro id devuelven null.
+export function navKeyForSection(id: string | null | undefined): NavKey | null {
+  if (!id) return null
+  return SECTION_TO_NAV[id] ?? null
+}
+
+// True si `href` apunta a la misma página sin ancla (p. ej. pulsar el logo desde la home).
+export function samePageTop(href: string, currentUrl: string): boolean {
+  const target = resolveSamePage(href, currentUrl)
+  return target !== null && target.hash === ''
 }
 
 export interface SectionRect {
