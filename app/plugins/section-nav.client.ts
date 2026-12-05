@@ -1,5 +1,13 @@
 import { markProgrammaticScroll } from '~/utils/programmaticScroll'
-import { mostVisibleSection, normalizePath, parseRestore, RESTORE_KEY, sameDocumentAnchor, serializeRestore } from '~/utils/sectionNav'
+import {
+  mostVisibleSection,
+  normalizePath,
+  parseRestore,
+  RESTORE_KEY,
+  sameDocumentAnchor,
+  samePageTop,
+  serializeRestore,
+} from '~/utils/sectionNav'
 
 // Navegación por secciones sin "#" en la URL.
 // Los enlaces conservan href="#sección" en el HTML (funcionan sin JS); con JS se intercepta el clic,
@@ -21,6 +29,20 @@ export default defineNuxtPlugin((nuxtApp) => {
     markProgrammaticScroll(behavior === 'smooth')
     el.scrollIntoView({ behavior, block: 'start' })
     el.focus({ preventScroll: true })
+  }
+
+  function goToTop() {
+    const behavior = reduced() ? 'instant' : 'smooth'
+    markProgrammaticScroll(behavior === 'smooth')
+    window.scrollTo({ top: 0, behavior })
+    // Por qué: devuelve el foco al principio del documento para que el siguiente Tab llegue al skip link
+    const body = document.body
+    if (!body) return
+    if (!body.hasAttribute('tabindex')) {
+      body.setAttribute('tabindex', '-1')
+      body.addEventListener('blur', () => body.removeAttribute('tabindex'), { once: true })
+    }
+    body.focus({ preventScroll: true })
   }
 
   function visibleSectionId(): string | null {
@@ -60,14 +82,23 @@ export default defineNuxtPlugin((nuxtApp) => {
 
     const id = sameDocumentAnchor(anchor.href, location.href)
     const el = id ? document.getElementById(id) : null
-    if (!el) return
-    event.preventDefault()
-    goTo(el, true)
-    cleanUrl()
+    if (el) {
+      event.preventDefault()
+      goTo(el, true)
+      cleanUrl()
+      return
+    }
+
+    if (samePageTop(anchor.href, location.href)) {
+      event.preventDefault()
+      goToTop()
+      cleanUrl()
+    }
   }
 
-  document.addEventListener('click', onClick)
-  document.addEventListener('auxclick', onClick)
+  // Por qué capture: NuxtLink llama a preventDefault() en burbuja antes de llegar a document
+  document.addEventListener('click', onClick, true)
+  document.addEventListener('auxclick', onClick, true)
 
   // Llegada a la página: restaurar la sección tras cambiar de idioma, o ir al hash si vienes de otra página.
   // Por qué se lee ya, en la inicialización del plugin: Nuxt quita y vuelve a poner el hash durante la
