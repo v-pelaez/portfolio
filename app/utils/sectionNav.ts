@@ -27,6 +27,23 @@ export function sameDocumentAnchor(href: string, currentUrl: string): string | n
   return id === '' ? null : id
 }
 
+export type NavKey = 'work' | 'experience' | 'about' | 'contact'
+
+const SECTION_TO_NAV: Readonly<Record<string, NavKey>> = {
+  work: 'work',
+  experience: 'experience',
+  focus: 'experience',
+  about: 'about',
+  contact: 'contact',
+}
+
+// Correspondencia entre el id de la sección visible y la clave del enlace en la cabecera.
+// "focus" cae bajo Experiencia; la portada ("top") y cualquier otro id devuelven null.
+export function navKeyForSection(id: string | null | undefined): NavKey | null {
+  if (!id) return null
+  return SECTION_TO_NAV[id] ?? null
+}
+
 export interface SectionRect {
   id: string
   top: number

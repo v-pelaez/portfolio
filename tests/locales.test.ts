@@ -23,6 +23,13 @@ describe('locales', () => {
     }
   })
 
+  it('both locales have nav.experience (PF-197)', () => {
+    for (const name of ['en', 'es']) {
+      const l = load(name) as { nav: Record<string, string> }
+      expect(l.nav.experience).toBeTruthy()
+    }
+  })
+
   it('the full-stack positioning has no "frontend" in hero.kicker, contact.leadQuestion, contact.leadAnswer or seo.*', () => {
     for (const name of ['en', 'es']) {
       const l = load(name) as {
