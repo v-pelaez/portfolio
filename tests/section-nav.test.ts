@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mostVisibleSection, normalizePath, parseRestore, sameDocumentAnchor, serializeRestore } from '../app/utils/sectionNav'
+import { mostVisibleSection, navKeyForSection, normalizePath, parseRestore, sameDocumentAnchor, serializeRestore } from '../app/utils/sectionNav'
 
 const at = 'https://x.test/es/'
 
@@ -52,5 +52,23 @@ describe('normalizePath', () => {
   it('drops trailing slashes but keeps the root', () => {
     expect(normalizePath('/es/')).toBe('/es')
     expect(normalizePath('/')).toBe('/')
+  })
+})
+
+describe('navKeyForSection', () => {
+  it('maps home section ids to header nav keys', () => {
+    expect(navKeyForSection('work')).toBe('work')
+    expect(navKeyForSection('experience')).toBe('experience')
+    expect(navKeyForSection('focus')).toBe('experience')
+    expect(navKeyForSection('about')).toBe('about')
+    expect(navKeyForSection('contact')).toBe('contact')
+  })
+
+  it('returns null for hero, unknown ids and empty values', () => {
+    expect(navKeyForSection('top')).toBeNull()
+    expect(navKeyForSection('other')).toBeNull()
+    expect(navKeyForSection(null)).toBeNull()
+    expect(navKeyForSection(undefined)).toBeNull()
+    expect(navKeyForSection('')).toBeNull()
   })
 })

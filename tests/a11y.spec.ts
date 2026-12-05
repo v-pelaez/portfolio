@@ -236,7 +236,7 @@ describe('navegación por secciones', () => {
     const page = await context.newPage()
     await page.goto(base + path)
     await page.waitForLoadState('networkidle')
-    for (const id of ['work', 'about', 'contact']) {
+    for (const id of ['work', 'experience', 'about', 'contact']) {
       await page.locator(`nav a[href$="#${id}"]`).first().click()
       await page.waitForTimeout(200)
       const s = await state(page)
@@ -258,7 +258,7 @@ describe('navegación por secciones', () => {
     const page = await context.newPage()
     const response = await page.request.get(base + '/')
     const html = await response.text()
-    for (const id of ['work', 'about', 'contact']) expect(html).toContain(`href="/#${id}"`)
+    for (const id of ['work', 'experience', 'about', 'contact']) expect(html).toContain(`href="/#${id}"`)
     for (const id of ['work', 'experience', 'contact']) expect(html).toContain(`href="#${id}"`) // portada
     expect(html).toMatch(/href="#main"/)
     await context.close()
@@ -476,5 +476,99 @@ describe('texto sin cortes ni desbordes', () => {
       expect(cut, `${prefix} @${width}`).toEqual([])
       await context.close()
     }
+  })
+})
+
+describe('cabecera: enlaces, sección activa y 1024px (PF-197)', () => {
+  it.each(['/', '/es'])('%s: orden de enlaces, una sola línea a 1024px y sin desborde', async (path) => {
+    const context = await browser.newContext({ viewport: { width: 1024, height: 800 } })
+    const page = await context.newPage()
+    await page.goto(base + path)
+    await page.waitForLoadState('networkidle')
+    await page.evaluate(() => document.fonts.ready)
+
+    const metrics = await page.evaluate(() => {
+      const header = document.querySelector('header')!
+      const logo = header.querySelector('a[href]')!
+      const desktopNav = header.querySelector<HTMLElement>(':scope > nav')!
+      const desktopLinks = [...desktopNav.querySelectorAll<HTMLAnchorElement>(':scope > a')]
+      const mobileLinks = [...header.querySelectorAll<HTMLAnchorElement>('#mobile-menu nav a')]
+      const allNavItems = [...desktopLinks, ...desktopNav.querySelectorAll<HTMLElement>('a[data-switch-locale], button[aria-pressed]')]
+      const tops = allNavItems.map((el) => Math.round(el.getBoundingClientRect().top))
+      return {
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        navOverflow: desktopNav.scrollWidth - desktopNav.clientWidth,
+        logoRight: Math.round(logo.getBoundingClientRect().right),
+        navLeft: Math.round(desktopNav.getBoundingClientRect().left),
+        desktopHrefs: desktopLinks.map((a) => a.getAttribute('href')),
+        mobileHrefs: mobileLinks.map((a) => a.getAttribute('href')),
+        wrappedLinks: desktopLinks.filter((a) => a.getClientRects().length > 1).length,
+        distinctTops: new Set(tops).size,
+      }
+    })
+
+    const prefix = path === '/' ? '/' : '/es'
+    const expected = [`${prefix}#work`, `${prefix}#experience`, `${prefix}#about`, `${prefix}#contact`]
+    expect(metrics.desktopHrefs).toEqual(expected)
+    expect(metrics.mobileHrefs).toEqual(expected)
+    expect(metrics.overflow).toBeLessThanOrEqual(0)
+    expect(metrics.navOverflow).toBeLessThanOrEqual(0)
+    expect(metrics.logoRight).toBeLessThan(metrics.navLeft)
+    expect(metrics.wrappedLinks).toBe(0)
+    expect(metrics.distinctTops).toBe(1)
+    await context.close()
+  })
+
+  it.each(['/', '/es'])('%s: aria-current sigue la sección visible (focus marca Experiencia; hero ninguno)', async (path) => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' })
+    const page = await context.newPage()
+    await page.goto(base + path)
+    await page.waitForLoadState('networkidle')
+
+    const readActive = () =>
+      page.evaluate(() => {
+        const desktop = [...document.querySelectorAll<HTMLAnchorElement>('header > nav > a[aria-current="true"]')]
+        const mobile = [...document.querySelectorAll<HTMLAnchorElement>('#mobile-menu nav a[aria-current="true"]')]
+        return {
+          desktop: desktop.map((a) => a.getAttribute('href')),
+          mobile: mobile.map((a) => a.getAttribute('href')),
+          underline: desktop[0] ? getComputedStyle(desktop[0]).textDecorationLine : null,
+        }
+      })
+
+    expect(await readActive()).toEqual({ desktop: [], mobile: [], underline: null })
+
+    const prefix = path === '/' ? '/' : '/es'
+    const cases: [string, string][] = [
+      ['work', `${prefix}#work`],
+      ['experience', `${prefix}#experience`],
+      ['focus', `${prefix}#experience`],
+      ['about', `${prefix}#about`],
+      ['contact', `${prefix}#contact`],
+    ]
+    for (const [sectionId, expectedHref] of cases) {
+      await page.evaluate((id) => document.getElementById(id)!.scrollIntoView({ behavior: 'instant', block: 'center' }), sectionId)
+      await page.waitForFunction(
+        (href) => document.querySelector('header > nav > a[aria-current="true"]')?.getAttribute('href') === href,
+        expectedHref,
+      )
+      const state = await readActive()
+      expect(state.desktop, sectionId).toEqual([expectedHref])
+      expect(state.mobile, sectionId).toEqual([expectedHref])
+      expect(state.underline, sectionId).toContain('underline')
+    }
+    await context.close()
+  })
+
+  it('fuera de la home ningún enlace de la cabecera tiene aria-current', async () => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } })
+    const page = await context.newPage()
+    for (const path of [`/projects/${slug}`, `/es/projects/${slug}`, '/es/no-existe']) {
+      await page.goto(base + path)
+      await page.waitForLoadState('networkidle')
+      const count = await page.locator('header > nav > a[aria-current], #mobile-menu nav a[aria-current]').count()
+      expect(count, path).toBe(0)
+    }
+    await context.close()
   })
 })
