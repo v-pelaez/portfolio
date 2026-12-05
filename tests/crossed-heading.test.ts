@@ -2,7 +2,7 @@ import { createSSRApp } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { describe, expect, it } from 'vitest'
 import CrossedHeading from '../app/components/CrossedHeading.vue'
-import { CROSSABLE_LETTERS, splitCrossed } from '../app/utils/crossedHeading'
+import { CROSSABLE_LETTERS, splitCrossed, splitCrossedWord } from '../app/utils/crossedHeading'
 import { crossedHeadlines, headlineCrossIndex } from '../app/utils/crossedHeadlines'
 import { projects } from '../app/data/projects'
 import en from '../i18n/locales/en.json'
@@ -29,15 +29,80 @@ describe('splitCrossed', () => {
   })
 })
 
+describe('splitCrossedWord', () => {
+  it('isolates the word around the crossed letter at the end, start, or middle', () => {
+    expect(splitCrossedWord('ENFOQUE DE INGENIERÍA', 13)).toEqual({
+      lead: 'ENFOQUE DE ',
+      wordBefore: 'IN',
+      crossed: 'G',
+      wordAfter: 'ENIERÍA',
+      tail: '',
+    })
+    expect(splitCrossedWord('ENGINEERING FOCUS', 2)).toEqual({
+      lead: '',
+      wordBefore: 'EN',
+      crossed: 'G',
+      wordAfter: 'INEERING',
+      tail: ' FOCUS',
+    })
+    expect(splitCrossedWord('ONE MAN THREE', 4)).toEqual({
+      lead: 'ONE ',
+      wordBefore: '',
+      crossed: 'M',
+      wordAfter: 'AN',
+      tail: ' THREE',
+    })
+    expect(splitCrossedWord('PROJECTS', 2)).toEqual({
+      lead: '',
+      wordBefore: 'PR',
+      crossed: 'O',
+      wordAfter: 'JECTS',
+      tail: '',
+    })
+  })
+
+  it('keeps full text in lead when not crossing', () => {
+    expect(splitCrossedWord('ABC DEF', -1)).toEqual({
+      lead: 'ABC DEF',
+      wordBefore: '',
+      crossed: '',
+      wordAfter: '',
+      tail: '',
+    })
+  })
+})
+
 describe('CrossedHeading', () => {
   const render = (props: Record<string, unknown>) =>
     renderToString(createSSRApp(CrossedHeading, props))
 
-  it('exposes the full text as accessible name and hides the visual pieces', async () => {
+  it('exposes the full text as accessible name and wraps the crossed word in whitespace-nowrap', async () => {
     const html = await render({ text: 'Compass', crossIndex: 2, level: 'h1' })
     expect(html).toContain('<h1')
     expect(html).toContain('<span class="sr-only">Compass</span>')
-    expect(html).toMatch(/<span aria-hidden="true">Co<span[^>]*>m<\/span>pass<\/span>/)
+    expect(html).toMatch(/<span aria-hidden="true"><span class="whitespace-nowrap">Co<span[^>]*>m<\/span>pass<\/span><\/span>/)
+  })
+
+  it('wraps only the word containing the crossed letter in multi-word headings', async () => {
+    const esHtml = await render({
+      text: es.focus.title,
+      crossIndex: headlineCrossIndex('focus.title', es.focus.title),
+      level: 'h2',
+    })
+    expect(esHtml).toContain(`<span class="sr-only">${es.focus.title}</span>`)
+    expect(esHtml).toMatch(
+      /<span aria-hidden="true">ENFOQUE DE <span class="whitespace-nowrap">IN<span[^>]*>G<\/span>ENIERÍA<\/span><\/span>/,
+    )
+
+    const enHtml = await render({
+      text: en.focus.title,
+      crossIndex: headlineCrossIndex('focus.title', en.focus.title),
+      level: 'h2',
+    })
+    expect(enHtml).toContain(`<span class="sr-only">${en.focus.title}</span>`)
+    expect(enHtml).toMatch(
+      /<span aria-hidden="true"><span class="whitespace-nowrap">EN<span[^>]*>G<\/span>INEERING<\/span> FOCUS<\/span>/,
+    )
   })
 
   it('renders a span when asked', async () => {

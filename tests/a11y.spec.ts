@@ -473,28 +473,87 @@ describe('texto sin cortes ni desbordes', () => {
     await context.close()
   })
 
-  it.each([1024, 1280])('ES a %ipx: los títulos de sección no parten ninguna palabra', async (width) => {
+  it.each([320, 768, 1024, 1280, 1440])('ES y EN a %ipx: los títulos de sección de case study caben sin partir palabras ni desbordar', async (width) => {
     const context = await browser.newContext({ viewport: { width, height: 900 } })
     const page = await context.newPage()
-    for (const p of projects) {
-      await page.goto(base + `/es/projects/${p.slug}`)
+    for (const prefix of ['', '/es']) {
+      for (const p of projects) {
+        await page.goto(base + `${prefix}/projects/${p.slug}`)
+        await page.waitForLoadState('networkidle')
+        const issues = await page.evaluate(() => {
+          const out: string[] = []
+          for (const h of document.querySelectorAll<HTMLElement>('[data-case-section] h2')) {
+            if (h.scrollWidth > h.clientWidth) out.push(`overflow: ${h.textContent?.trim()} (${h.scrollWidth} > ${h.clientWidth})`)
+            const node = h.firstChild
+            if (!node || node.nodeType !== Node.TEXT_NODE) continue
+            const text = node.textContent ?? ''
+            for (const m of text.matchAll(/\S+/g)) {
+              const r = document.createRange()
+              r.setStart(node, m.index!)
+              r.setEnd(node, m.index! + m[0].length)
+              if (new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size > 1) out.push(`split: ${m[0]}`)
+            }
+          }
+          return out
+        })
+        expect(issues, `${prefix || '/en'}/projects/${p.slug} @${width}`).toEqual([])
+      }
+    }
+    await context.close()
+  })
+
+  it.each([320, 360, 390])('a %ipx: titulares cruzados («ENFOQUE DE INGENIERÍA» / «ENGINEERING FOCUS») no parten palabras ni desbordan', async (width) => {
+    const context = await browser.newContext({ viewport: { width, height: 900 } })
+    const page = await context.newPage()
+    for (const path of ['/', '/es']) {
+      await page.goto(base + path)
       await page.waitForLoadState('networkidle')
-      const broken = await page.evaluate(() => {
+      const issues = await page.evaluate(() => {
         const out: string[] = []
-        for (const h of document.querySelectorAll<HTMLElement>('[data-case-section] h2')) {
-          const node = h.firstChild
-          if (!node || node.nodeType !== Node.TEXT_NODE) continue
+        const title = document.querySelector<HTMLElement>('#focus-title')
+        if (!title) return ['missing #focus-title']
+        if (title.scrollWidth > title.clientWidth) {
+          out.push(`overflow #focus-title (${title.scrollWidth} > ${title.clientWidth})`)
+        }
+        const visual = title.querySelector<HTMLElement>('[aria-hidden="true"]')
+        if (!visual) return ['missing visual span']
+        // Palabras en nodos de texto directos (fuera de whitespace-nowrap)
+        for (const node of visual.childNodes) {
+          if (node.nodeType !== Node.TEXT_NODE) continue
           const text = node.textContent ?? ''
           for (const m of text.matchAll(/\S+/g)) {
             const r = document.createRange()
             r.setStart(node, m.index!)
             r.setEnd(node, m.index! + m[0].length)
-            if (new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size > 1) out.push(m[0])
+            if (new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size > 1) out.push(`split: ${m[0]}`)
           }
+        }
+        // Palabra envuelta en whitespace-nowrap: todas sus piezas deben compartir línea
+        for (const wrap of visual.querySelectorAll<HTMLElement>('.whitespace-nowrap')) {
+          const lineHeight = parseFloat(getComputedStyle(wrap).lineHeight) || parseFloat(getComputedStyle(wrap).fontSize) * 1.05
+          const mids: number[] = []
+          for (const child of wrap.childNodes) {
+            if (child.nodeType === Node.TEXT_NODE && child.textContent?.length) {
+              const r = document.createRange()
+              r.selectNodeContents(child)
+              const rects = [...r.getClientRects()]
+              if (new Set(rects.map((q) => Math.round(q.top))).size > 1) out.push(`split-text: ${wrap.textContent}`)
+              if (rects[0]) mids.push((rects[0].top + rects[0].bottom) / 2)
+            } else if (child.nodeType === Node.ELEMENT_NODE) {
+              const rect = (child as HTMLElement).getBoundingClientRect()
+              mids.push((rect.top + rect.bottom) / 2)
+            }
+          }
+          if (mids.length > 1 && Math.max(...mids) - Math.min(...mids) > lineHeight * 0.6) {
+            out.push(`wrapped-nowrap: ${wrap.textContent}`)
+          }
+        }
+        if (document.documentElement.scrollWidth > document.documentElement.clientWidth) {
+          out.push(`page-overflow (${document.documentElement.scrollWidth} > ${document.documentElement.clientWidth})`)
         }
         return out
       })
-      expect(broken, `${p.slug} @${width}`).toEqual([])
+      expect(issues, `${path} @${width}`).toEqual([])
     }
     await context.close()
   })
