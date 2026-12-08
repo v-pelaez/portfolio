@@ -1,6 +1,6 @@
 # Portfolio (Nuxt 4 SSG)
 
-Personal portfolio: Nuxt 4, TypeScript strict, Tailwind CSS v4, i18n (EN/ES), static generation, deployed to a self-hosted VPS (pending; see PF-D165).
+Personal portfolio: Nuxt 4, TypeScript strict, Tailwind CSS v4, i18n (EN/ES), static generation, deployed to a self-hosted VPS (nginx) by the `deploy` job of `release.yml` on every push to `main` (see README, Deployment).
 
 ## Workflow
 - Branches: `main` (release), `dev` (integration), `epic/<slug>`, `ticket/<slug>`.

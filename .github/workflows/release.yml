@@ -3,6 +3,7 @@ name: Release gate
 # Comprobaciones propias de `main`; lint, typecheck, generate y test ya los corre ci.yml en todas las ramas.
 # `main` está protegida por el ruleset `protect-main`: exige pull request con los checks `check` y `release-checks`
 # en verde, y prohíbe force push y borrado de la rama.
+# Tras un push a `main` con el gate en verde, el job `deploy` publica el sitio en el VPS.
 on:
   pull_request:
     branches: [main]
@@ -34,8 +35,97 @@ jobs:
         run: command -v microsoft-edge || npx playwright-core install --with-deps msedge
       # test:a11y ya hace generate
       - run: npm run test:a11y
+      # Solo en `main` (no en las pull requests): se publica exactamente el build que acaba de pasar
+      # los tests de accesibilidad. Incluye ficheros ocultos (p. ej. un futuro `.well-known`),
+      # que la acción omite por defecto
+      - name: Save the generated site
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: .output/public
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
       # Informativo: no bloquea el gate y se ejecuta aunque falle un paso anterior
       - name: npm audit (informative)
         if: ${{ !cancelled() }}
         continue-on-error: true
         run: npm audit
+
+  # Despliegue en el VPS. Está apagado salvo que la variable del repo PORTFOLIO_DEPLOY sea `true`;
+  # si no, el job se salta y el workflow sigue en verde
+  deploy:
+    needs: release-checks
+    # Solo `main`: una ejecución manual puede lanzarse desde cualquier rama, y el rsync de abajo
+    # (con borrado) pondría ese build sin revisar en la web. En las pull requests github.ref no es main
+    if: vars.PORTFOLIO_DEPLOY == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # Los secretos de despliegue viven en este environment, que solo acepta la rama main
+    environment: production
+    permissions:
+      contents: read
+    # Un solo despliegue a la vez, y nunca se corta a medias
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: site/
+
+      # `tr` quita los CR que trae un secreto guardado desde Windows.
+      # `ssh-keygen -lf` falla aquí, con un error legible, si DEPLOY_KNOWN_HOSTS está vacío o mal
+      - name: Set up SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keygen -lf ~/.ssh/known_hosts
+
+      # En el servidor la clave solo puede escribir en /opt/services/portfolio (rrsync -wo):
+      # la ruta vacía tras `:` es esa carpeta. Sin -p/-o/-g, los ficheros toman los permisos por
+      # defecto del servidor y nginx puede leerlos. --delete-delay --delay-updates colocan los
+      # ficheros nuevos al final y borran los viejos después, así nunca hay HTML apuntando a un
+      # `_nuxt` que aún no está o que ya no está
+      - name: Upload the site
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+        run: |
+          rsync -rlz --delete-delay --delay-updates \
+            -e "ssh -p $DEPLOY_PORT -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes" \
+            site/ "portfolio-deploy@$DEPLOY_HOST:"
+
+      # Cada URL debe dar exactamente el código esperado (200 si no se indica otro).
+      # La ficha de proyecto y el PDF se toman del propio build, para no fijar nombres aquí
+      - name: Smoke test
+        run: |
+          base=https://vpelaez.com
+          check() {
+            echo "GET $1 (espera ${2:-200})"
+            code=$(curl -sS --retry 5 --retry-delay 5 -o "${3:-/dev/null}" -w '%{http_code}' "$1") || true
+            echo "HTTP $code"
+            [ "$code" = "${2:-200}" ]
+          }
+          check "$base/" 200 home.html
+          check "$base/es"
+          project=$(ls site/projects | head -n 1)
+          check "$base/projects/$project"
+          cv=$(cd site && ls cv/*.pdf | head -n 1)
+          check "$base/$cv"
+          asset=$(grep -oE '/_nuxt/[A-Za-z0-9._-]+\.js' home.html | head -n 1)
+          [ -n "$asset" ] || { echo "No hay JS de _nuxt en la home"; exit 1; }
+          check "$base$asset"
+          check "$base/smoke-test-ruta-inexistente" 404
+          # La web sirve este build y no el anterior: el id de build en vivo es el del artefacto
+          expected=$(jq -r .id site/_nuxt/builds/latest.json)
+          live=$(curl -sS --retry 5 --retry-delay 5 "$base/_nuxt/builds/latest.json" | jq -r .id)
+          echo "Build esperado: $expected / en vivo: $live"
+          [ -n "$expected" ] && [ "$expected" = "$live" ]
