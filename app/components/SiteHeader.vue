@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { normalizePath } from '~/utils/sectionNav'
+
 const localePath = useLocalePath()
 const route = useRoute()
 const { open, ariaExpanded, toggle, close, onKeydown } = useMenu()
@@ -8,18 +10,26 @@ const links = computed(() => {
   const home = localePath('/')
   return [
     { key: 'work', href: `${home}#work` },
+    { key: 'experience', href: `${home}#experience` },
     { key: 'about', href: `${home}#about` },
     { key: 'contact', href: `${home}#contact` },
-  ]
+  ] as const
 })
+
+const isHome = computed(() => normalizePath(route.path) === normalizePath(localePath('/')))
+const { activeSection, update: updateActiveSection } = useActiveSection(isHome)
 
 // Por qué: Esc cierra el menú y devuelve el foco al botón para no perder la posición del teclado
 function handleKeydown(event: KeyboardEvent) {
   if (onKeydown(event)) menuButton.value?.focus()
 }
 
+const stopPageFinish = useNuxtApp().hooks.hook('page:finish', updateActiveSection)
 onMounted(() => document.addEventListener('keydown', handleKeydown))
-onBeforeUnmount(() => document.removeEventListener('keydown', handleKeydown))
+onBeforeUnmount(() => {
+  document.removeEventListener('keydown', handleKeydown)
+  stopPageFinish()
+})
 
 // El menú se cierra al navegar (cambio de ruta o de hash)
 watch(() => route.fullPath, close)
@@ -54,6 +64,7 @@ const navLink =
       :aria-label="$t('nav.home')"
       class="focus-ring inline-flex min-h-11 items-center font-serif text-[34px] leading-none font-light text-fg italic"
       style="font-variation-settings: 'WONK' 1, 'opsz' 144"
+      @click="close"
     >
       v<span class="text-hot">.</span>&nbsp;peláez
     </NuxtLink>
@@ -63,11 +74,15 @@ const navLink =
         v-for="link in links"
         :key="link.key"
         :href="link.href"
-        :class="navLink"
-        class="hover:underline hover:decoration-2 hover:underline-offset-[0.4em]"
+        :aria-current="activeSection === link.key ? 'true' : undefined"
+        :class="[
+          navLink,
+          'whitespace-nowrap hover:underline hover:decoration-2 hover:underline-offset-[0.4em]',
+          activeSection === link.key && 'underline decoration-2 underline-offset-[0.4em]',
+        ]"
         >{{ $t(`nav.${link.key}`) }}</a
       >
-      <span class="inline-flex items-center gap-[18px]">
+      <span class="inline-flex shrink-0 items-center gap-[18px]">
         <LanguageSwitcher />
         <ThemeToggle />
       </span>
@@ -95,8 +110,12 @@ const navLink =
           v-for="link in links"
           :key="link.key"
           :href="link.href"
-          :class="navLink"
-          class="min-h-14! border-b border-field-fg/30 text-[26px]! font-extrabold tracking-[-0.01em]!"
+          :aria-current="activeSection === link.key ? 'true' : undefined"
+          :class="[
+            navLink,
+            'min-h-14! border-b border-field-fg/30 text-[26px]! font-extrabold tracking-[-0.01em]!',
+            activeSection === link.key && 'underline decoration-2 underline-offset-[0.25em]',
+          ]"
           @click="close"
           >{{ $t(`nav.${link.key}`) }}</a
         >

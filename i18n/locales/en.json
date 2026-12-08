@@ -5,6 +5,7 @@
   },
   "nav": {
     "work": "PROJECTS",
+    "experience": "EXPERIENCE",
     "about": "ABOUT",
     "contact": "CONTACT",
     "menu": "MENU",
@@ -71,12 +72,12 @@
     "SPA": "SPA"
   },
   "ticker": [
-    "Vue 3",
-    "Nuxt 4",
     "NestJS",
     "PostgreSQL",
     "Prisma",
     "Docker",
+    "Vue 3",
+    "Nuxt 4",
     "Strict TypeScript"
   ],
   "focus": {

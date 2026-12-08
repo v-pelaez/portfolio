@@ -64,6 +64,11 @@
     outline: 2px solid var(--focus);
     outline-offset: 3px;
   }
+
+  /* Por qué: section-nav enfoca body temporalmente al volver arriba; no debe dibujar un marco en toda la página */
+  body:focus-visible {
+    outline: none;
+  }
 }
 
 @utility focus-ring {

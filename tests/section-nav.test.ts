@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mostVisibleSection, normalizePath, parseRestore, sameDocumentAnchor, serializeRestore } from '../app/utils/sectionNav'
+import { mostVisibleSection, navKeyForSection, normalizePath, parseRestore, sameDocumentAnchor, samePageTop, serializeRestore } from '../app/utils/sectionNav'
 
 const at = 'https://x.test/es/'
 
@@ -16,6 +16,26 @@ describe('sameDocumentAnchor', () => {
     expect(sameDocumentAnchor('https://other.test/es#work', at)).toBeNull()
     expect(sameDocumentAnchor('/es', at)).toBeNull()
     expect(sameDocumentAnchor('/es#', at)).toBeNull()
+  })
+})
+
+describe('samePageTop', () => {
+  it('detects links to the current route without a hash, with or without trailing slash', () => {
+    expect(samePageTop('/es', at)).toBe(true)
+    expect(samePageTop('/es/', at)).toBe(true)
+    expect(samePageTop('https://x.test/es/', 'https://x.test/es')).toBe(true)
+    expect(samePageTop('/', 'https://x.test/')).toBe(true)
+    expect(samePageTop('/es?tab=1', 'https://x.test/es?tab=1')).toBe(true)
+  })
+
+  it('ignores links with a hash, other routes, other origins or different query strings', () => {
+    expect(samePageTop('/es#work', at)).toBe(false)
+    expect(samePageTop('#work', at)).toBe(false)
+    expect(samePageTop('/', at)).toBe(false)
+    expect(samePageTop('/projects/a', at)).toBe(false)
+    expect(samePageTop('https://other.test/es', at)).toBe(false)
+    expect(samePageTop('/es?tab=1', at)).toBe(false)
+    expect(samePageTop('/es', 'https://x.test/es?tab=1')).toBe(false)
   })
 })
 
@@ -52,5 +72,23 @@ describe('normalizePath', () => {
   it('drops trailing slashes but keeps the root', () => {
     expect(normalizePath('/es/')).toBe('/es')
     expect(normalizePath('/')).toBe('/')
+  })
+})
+
+describe('navKeyForSection', () => {
+  it('maps home section ids to header nav keys', () => {
+    expect(navKeyForSection('work')).toBe('work')
+    expect(navKeyForSection('experience')).toBe('experience')
+    expect(navKeyForSection('focus')).toBe('experience')
+    expect(navKeyForSection('about')).toBe('about')
+    expect(navKeyForSection('contact')).toBe('contact')
+  })
+
+  it('returns null for hero, unknown ids and empty values', () => {
+    expect(navKeyForSection('top')).toBeNull()
+    expect(navKeyForSection('other')).toBeNull()
+    expect(navKeyForSection(null)).toBeNull()
+    expect(navKeyForSection(undefined)).toBeNull()
+    expect(navKeyForSection('')).toBeNull()
   })
 })

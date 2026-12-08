@@ -3,7 +3,7 @@
 The source of the personal portfolio of Víctor Peláez, a full-stack TypeScript developer: a home page and one case study per project, in English and Spanish.
 
 - **Stack:** Nuxt 4 (static site generation), Vue 3, TypeScript in strict mode, Tailwind CSS v4, Nuxt i18n, Vitest.
-- **Status:** not deployed yet. To see the site, run it locally (see [Getting started](#getting-started)).
+- **Live:** [vpelaez.com](https://vpelaez.com), deployed automatically from `main` (see [Deployment](#deployment)).
 
 ## Highlights
 
@@ -69,7 +69,7 @@ What runs on GitHub Actions (Node 24):
 | `test:a11y` | no | yes |
 | `npm audit` | no | informative (`continue-on-error`) |
 
-The `main` gate (`release.yml`) is advisory: there is no branch protection yet (a repository rule that can require checks to pass), so a red run does not block merging or pushing to `main`. The owner must check that `release-checks` is green on the pull request before merging to `main`.
+`main` is protected by the `protect-main` repository ruleset: updates require a pull request with passing `check` (`ci.yml`) and `release-checks` (`release.yml`) status checks, and force pushes and branch deletion are blocked.
 
 The tests that read the build (`seo-output`, `external-links`) are skipped locally when there is no `.output/public`, but fail in CI (`CI` set). To run them locally, run `npm test` after `npm run generate`.
 
@@ -130,7 +130,24 @@ GitHub Actions (`.github/workflows/`) follow the same rule: move to a new versio
 
 ## Deployment
 
-Not deployed yet; planned on a self-hosted VPS.
+The site is served as static files by nginx on a self-hosted VPS. Every push to `main` deploys it, through the `Release gate` workflow (`.github/workflows/release.yml`):
+
+1. `release-checks` runs the release checks; its `test:a11y` step generates `.output/public`, which is saved as the `site` artifact. A failing check means no deploy.
+2. `deploy` uploads that artifact with `rsync` over SSH, as the `portfolio-deploy` user. On the server its key is restricted by `rrsync -wo` to writing inside the site folder: it cannot open a shell, run commands or read files.
+3. A smoke test then checks the live site: `/`, `/es`, a project page, a CV PDF and a `_nuxt` asset must answer 200, an unknown path must answer 404, and `/_nuxt/builds/latest.json` must carry the id of the build just uploaded.
+
+`rsync --delete-delay --delay-updates` moves the new files into place at the end and deletes old ones only after that, so a visitor never gets HTML that points at missing `_nuxt` files.
+
+Setup on GitHub:
+
+- Environment `production`, limited to the `main` branch, with the secrets `DEPLOY_SSH_KEY` (private key), `DEPLOY_KNOWN_HOSTS` (the server's pinned host key), `DEPLOY_HOST` and `DEPLOY_PORT`.
+- Repository variable `PORTFOLIO_DEPLOY`: the switch. Only `true` deploys; `gh variable set PORTFOLIO_DEPLOY --body false` stops deploys without changing code.
+
+Day to day:
+
+- **Deploy:** merge the release pull request `dev` → `main`.
+- **Roll back:** revert the merge commit on `main` through a pull request; its push deploys the previous build.
+- **Re-run a failed deploy:** `gh run rerun <run id> --failed` re-runs only the failed job and reuses the build artifact. The deploy only uploads if the run's commit is still the tip of `main`; otherwise it skips with a notice, so an old run can never overwrite a newer build.
 
 ## About this repository
 

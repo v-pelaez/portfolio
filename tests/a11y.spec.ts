@@ -236,7 +236,7 @@ describe('navegación por secciones', () => {
     const page = await context.newPage()
     await page.goto(base + path)
     await page.waitForLoadState('networkidle')
-    for (const id of ['work', 'about', 'contact']) {
+    for (const id of ['work', 'experience', 'about', 'contact']) {
       await page.locator(`nav a[href$="#${id}"]`).first().click()
       await page.waitForTimeout(200)
       const s = await state(page)
@@ -258,7 +258,7 @@ describe('navegación por secciones', () => {
     const page = await context.newPage()
     const response = await page.request.get(base + '/')
     const html = await response.text()
-    for (const id of ['work', 'about', 'contact']) expect(html).toContain(`href="/#${id}"`)
+    for (const id of ['work', 'experience', 'about', 'contact']) expect(html).toContain(`href="/#${id}"`)
     for (const id of ['work', 'experience', 'contact']) expect(html).toContain(`href="#${id}"`) // portada
     expect(html).toMatch(/href="#main"/)
     await context.close()
@@ -275,6 +275,71 @@ describe('navegación por secciones', () => {
     const s = await state(page)
     expect(s.active).toBe('main')
     expect(s.hash).toBe('')
+    await context.close()
+  })
+
+  it.each(['/', '/es'])('%s: pulsar el logo vuelve arriba del todo, sin cambiar la URL, y el siguiente Tab llega al skip link', async (path) => {
+    const context = await browser.newContext({ viewport: desktop, reducedMotion: 'reduce' })
+    const page = await context.newPage()
+    await page.goto(base + path)
+    await page.waitForLoadState('networkidle')
+    await page.evaluate(() => window.scrollTo(0, 1500))
+    await page.waitForTimeout(100)
+    await page.evaluate(() => window.scrollBy(0, -100))
+    await page.waitForTimeout(400)
+    await page.locator('header a').first().click()
+    expect(await page.evaluate(() => ({ y: Math.round(scrollY), url: location.pathname + location.search + location.hash }))).toEqual({
+      y: 0,
+      url: path,
+    })
+    await page.keyboard.press('Tab')
+    expect(await page.evaluate(() => document.activeElement?.getAttribute('href'))).toBe('#main')
+    await context.close()
+  })
+
+  it.each(['/', '/es'])('%s: pulsar el logo con #mobile-menu abierto cierra el menú, vuelve arriba y el siguiente Tab llega al skip link', async (path) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 800 }, reducedMotion: 'reduce' })
+    const page = await context.newPage()
+    await page.goto(base + path)
+    await page.waitForLoadState('networkidle')
+    await page.evaluate(() => window.scrollTo(0, 1500))
+    await page.waitForTimeout(100)
+    await page.evaluate(() => window.scrollBy(0, -100))
+    await page.waitForTimeout(400)
+    const button = page.locator('button[aria-controls="mobile-menu"]')
+    await button.click()
+    expect(await page.locator('#mobile-menu').isVisible()).toBe(true)
+    expect(await button.getAttribute('aria-expanded')).toBe('true')
+    await page.locator('header a').first().click()
+    expect(await page.locator('#mobile-menu').isVisible()).toBe(false)
+    expect(await button.getAttribute('aria-expanded')).toBe('false')
+    expect(await page.evaluate(() => ({ y: Math.round(scrollY), url: location.pathname + location.search + location.hash }))).toEqual({
+      y: 0,
+      url: path,
+    })
+    await page.keyboard.press('Tab')
+    expect(await page.evaluate(() => document.activeElement?.getAttribute('href'))).toBe('#main')
+    await context.close()
+  })
+
+  it('pulsar el logo desde una ficha navega a la portada, y Ctrl/clic central no se interceptan', async () => {
+    const context = await browser.newContext({ viewport: desktop, reducedMotion: 'reduce' })
+    const page = await context.newPage()
+    await page.goto(base + `/projects/${slug}`)
+    await page.waitForLoadState('networkidle')
+    await page.locator('header a').first().click()
+    await page.waitForURL((u) => u.pathname === '/')
+    await page.waitForLoadState('networkidle')
+    await page.evaluate(() => window.scrollTo(0, 1500))
+    const prevented = await page.evaluate(() => {
+      const a = document.querySelector('header a')!
+      const ctrl = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true, button: 0 })
+      const mid = new MouseEvent('auxclick', { bubbles: true, cancelable: true, button: 1 })
+      a.dispatchEvent(ctrl)
+      a.dispatchEvent(mid)
+      return { ctrl: ctrl.defaultPrevented, mid: mid.defaultPrevented, y: Math.round(window.scrollY) }
+    })
+    expect(prevented).toEqual({ ctrl: false, mid: false, y: 1500 })
     await context.close()
   })
 
@@ -320,6 +385,54 @@ describe('navegación por secciones', () => {
     expect(s.hash).toBe('')
     expect(await inView(page, id)).toBe(true)
     expect(await inView(page, 'contact')).toBe(false)
+    await context.close()
+  })
+
+  it.each(['/', '/es'])('%s: pulsar el idioma activo no salta arriba ni deja section-nav:restore pendiente', async (path) => {
+    const context = await browser.newContext({ viewport: desktop, reducedMotion: 'reduce' })
+    const page = await context.newPage()
+    await page.goto(base + path)
+    await page.waitForLoadState('networkidle')
+    await page.evaluate(() => document.getElementById('about')!.scrollIntoView())
+    await page.waitForTimeout(300)
+    await Promise.all([
+      page.waitForNavigation(),
+      page.locator('nav a[data-switch-locale][aria-current="true"]').first().evaluate((a: HTMLElement) => a.click()),
+    ])
+    await page.waitForLoadState('networkidle')
+    await page.waitForTimeout(300)
+    const s = await state(page)
+    expect(new URL(page.url()).pathname).toBe(path)
+    expect(s.hash).toBe('')
+    expect(s.y).toBeGreaterThan(0)
+    expect(await inView(page, 'about')).toBe(true)
+    expect(await page.evaluate(() => sessionStorage.getItem('section-nav:restore'))).toBeNull()
+    await context.close()
+  })
+
+  it('pulsar el idioma activo desde #mobile-menu recarga en la misma sección sin dejar el menú abierto', async () => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 800 }, reducedMotion: 'reduce' })
+    const page = await context.newPage()
+    await page.goto(base + '/')
+    await page.waitForLoadState('networkidle')
+    await page.evaluate(() => document.getElementById('about')!.scrollIntoView())
+    await page.waitForTimeout(100)
+    await page.evaluate(() => window.scrollBy(0, -100))
+    await page.waitForTimeout(400)
+    await page.locator('button[aria-controls="mobile-menu"]').click()
+    expect(await page.locator('#mobile-menu').isVisible()).toBe(true)
+    await Promise.all([
+      page.waitForNavigation(),
+      page.locator('#mobile-menu a[data-switch-locale][aria-current="true"]').click(),
+    ])
+    await page.waitForLoadState('networkidle')
+    await page.waitForTimeout(300)
+    const s = await state(page)
+    expect(await page.locator('#mobile-menu').isVisible()).toBe(false)
+    expect(s.hash).toBe('')
+    expect(s.y).toBeGreaterThan(0)
+    expect(await inView(page, 'about')).toBe(true)
+    expect(await page.evaluate(() => sessionStorage.getItem('section-nav:restore'))).toBeNull()
     await context.close()
   })
 
@@ -433,28 +546,87 @@ describe('texto sin cortes ni desbordes', () => {
     await context.close()
   })
 
-  it.each([1024, 1280])('ES a %ipx: los títulos de sección no parten ninguna palabra', async (width) => {
+  it.each([320, 768, 1024, 1280, 1440])('ES y EN a %ipx: los títulos de sección de case study caben sin partir palabras ni desbordar', async (width) => {
     const context = await browser.newContext({ viewport: { width, height: 900 } })
     const page = await context.newPage()
-    for (const p of projects) {
-      await page.goto(base + `/es/projects/${p.slug}`)
+    for (const prefix of ['', '/es']) {
+      for (const p of projects) {
+        await page.goto(base + `${prefix}/projects/${p.slug}`)
+        await page.waitForLoadState('networkidle')
+        const issues = await page.evaluate(() => {
+          const out: string[] = []
+          for (const h of document.querySelectorAll<HTMLElement>('[data-case-section] h2')) {
+            if (h.scrollWidth > h.clientWidth) out.push(`overflow: ${h.textContent?.trim()} (${h.scrollWidth} > ${h.clientWidth})`)
+            const node = h.firstChild
+            if (!node || node.nodeType !== Node.TEXT_NODE) continue
+            const text = node.textContent ?? ''
+            for (const m of text.matchAll(/\S+/g)) {
+              const r = document.createRange()
+              r.setStart(node, m.index!)
+              r.setEnd(node, m.index! + m[0].length)
+              if (new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size > 1) out.push(`split: ${m[0]}`)
+            }
+          }
+          return out
+        })
+        expect(issues, `${prefix || '/en'}/projects/${p.slug} @${width}`).toEqual([])
+      }
+    }
+    await context.close()
+  })
+
+  it.each([320, 360, 390])('a %ipx: titulares cruzados («ENFOQUE DE INGENIERÍA» / «ENGINEERING FOCUS») no parten palabras ni desbordan', async (width) => {
+    const context = await browser.newContext({ viewport: { width, height: 900 } })
+    const page = await context.newPage()
+    for (const path of ['/', '/es']) {
+      await page.goto(base + path)
       await page.waitForLoadState('networkidle')
-      const broken = await page.evaluate(() => {
+      const issues = await page.evaluate(() => {
         const out: string[] = []
-        for (const h of document.querySelectorAll<HTMLElement>('[data-case-section] h2')) {
-          const node = h.firstChild
-          if (!node || node.nodeType !== Node.TEXT_NODE) continue
+        const title = document.querySelector<HTMLElement>('#focus-title')
+        if (!title) return ['missing #focus-title']
+        if (title.scrollWidth > title.clientWidth) {
+          out.push(`overflow #focus-title (${title.scrollWidth} > ${title.clientWidth})`)
+        }
+        const visual = title.querySelector<HTMLElement>('[aria-hidden="true"]')
+        if (!visual) return ['missing visual span']
+        // Palabras en nodos de texto directos (fuera de whitespace-nowrap)
+        for (const node of visual.childNodes) {
+          if (node.nodeType !== Node.TEXT_NODE) continue
           const text = node.textContent ?? ''
           for (const m of text.matchAll(/\S+/g)) {
             const r = document.createRange()
             r.setStart(node, m.index!)
             r.setEnd(node, m.index! + m[0].length)
-            if (new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size > 1) out.push(m[0])
+            if (new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size > 1) out.push(`split: ${m[0]}`)
           }
+        }
+        // Palabra envuelta en whitespace-nowrap: todas sus piezas deben compartir línea
+        for (const wrap of visual.querySelectorAll<HTMLElement>('.whitespace-nowrap')) {
+          const lineHeight = parseFloat(getComputedStyle(wrap).lineHeight) || parseFloat(getComputedStyle(wrap).fontSize) * 1.05
+          const mids: number[] = []
+          for (const child of wrap.childNodes) {
+            if (child.nodeType === Node.TEXT_NODE && child.textContent?.length) {
+              const r = document.createRange()
+              r.selectNodeContents(child)
+              const rects = [...r.getClientRects()]
+              if (new Set(rects.map((q) => Math.round(q.top))).size > 1) out.push(`split-text: ${wrap.textContent}`)
+              if (rects[0]) mids.push((rects[0].top + rects[0].bottom) / 2)
+            } else if (child.nodeType === Node.ELEMENT_NODE) {
+              const rect = (child as HTMLElement).getBoundingClientRect()
+              mids.push((rect.top + rect.bottom) / 2)
+            }
+          }
+          if (mids.length > 1 && Math.max(...mids) - Math.min(...mids) > lineHeight * 0.6) {
+            out.push(`wrapped-nowrap: ${wrap.textContent}`)
+          }
+        }
+        if (document.documentElement.scrollWidth > document.documentElement.clientWidth) {
+          out.push(`page-overflow (${document.documentElement.scrollWidth} > ${document.documentElement.clientWidth})`)
         }
         return out
       })
-      expect(broken, `${p.slug} @${width}`).toEqual([])
+      expect(issues, `${path} @${width}`).toEqual([])
     }
     await context.close()
   })
@@ -476,5 +648,192 @@ describe('texto sin cortes ni desbordes', () => {
       expect(cut, `${prefix} @${width}`).toEqual([])
       await context.close()
     }
+  })
+})
+
+describe('cabecera: enlaces, sección activa y 1024px (PF-197)', () => {
+  it.each(['/', '/es'])('%s: orden de enlaces, una sola línea a 1024px y sin desborde', async (path) => {
+    const context = await browser.newContext({ viewport: { width: 1024, height: 800 } })
+    const page = await context.newPage()
+    await page.goto(base + path)
+    await page.waitForLoadState('networkidle')
+    await page.evaluate(() => document.fonts.ready)
+
+    const metrics = await page.evaluate(() => {
+      const header = document.querySelector('header')!
+      const logo = header.querySelector('a[href]')!
+      const desktopNav = header.querySelector<HTMLElement>(':scope > nav')!
+      const desktopLinks = [...desktopNav.querySelectorAll<HTMLAnchorElement>(':scope > a')]
+      const mobileLinks = [...header.querySelectorAll<HTMLAnchorElement>('#mobile-menu nav a')]
+      const allNavItems = [...desktopLinks, ...desktopNav.querySelectorAll<HTMLElement>('a[data-switch-locale], button[aria-pressed]')]
+      const tops = allNavItems.map((el) => Math.round(el.getBoundingClientRect().top))
+      return {
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        navOverflow: desktopNav.scrollWidth - desktopNav.clientWidth,
+        logoRight: Math.round(logo.getBoundingClientRect().right),
+        navLeft: Math.round(desktopNav.getBoundingClientRect().left),
+        desktopHrefs: desktopLinks.map((a) => a.getAttribute('href')),
+        mobileHrefs: mobileLinks.map((a) => a.getAttribute('href')),
+        wrappedLinks: desktopLinks.filter((a) => a.getClientRects().length > 1).length,
+        distinctTops: new Set(tops).size,
+      }
+    })
+
+    const prefix = path === '/' ? '/' : '/es'
+    const expected = [`${prefix}#work`, `${prefix}#experience`, `${prefix}#about`, `${prefix}#contact`]
+    expect(metrics.desktopHrefs).toEqual(expected)
+    expect(metrics.mobileHrefs).toEqual(expected)
+    expect(metrics.overflow).toBeLessThanOrEqual(0)
+    expect(metrics.navOverflow).toBeLessThanOrEqual(0)
+    expect(metrics.logoRight).toBeLessThan(metrics.navLeft)
+    expect(metrics.wrappedLinks).toBe(0)
+    expect(metrics.distinctTops).toBe(1)
+    await context.close()
+  })
+
+  it.each(['/', '/es'])('%s: aria-current sigue la sección visible (focus marca Experiencia; hero ninguno)', async (path) => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' })
+    const page = await context.newPage()
+    await page.goto(base + path)
+    await page.waitForLoadState('networkidle')
+
+    const readActive = () =>
+      page.evaluate(() => {
+        const desktop = [...document.querySelectorAll<HTMLAnchorElement>('header > nav > a[aria-current="true"]')]
+        const mobile = [...document.querySelectorAll<HTMLAnchorElement>('#mobile-menu nav a[aria-current="true"]')]
+        return {
+          desktop: desktop.map((a) => a.getAttribute('href')),
+          mobile: mobile.map((a) => a.getAttribute('href')),
+          underline: desktop[0] ? getComputedStyle(desktop[0]).textDecorationLine : null,
+        }
+      })
+
+    expect(await readActive()).toEqual({ desktop: [], mobile: [], underline: null })
+
+    const prefix = path === '/' ? '/' : '/es'
+    const cases: [string, string][] = [
+      ['work', `${prefix}#work`],
+      ['experience', `${prefix}#experience`],
+      ['focus', `${prefix}#experience`],
+      ['about', `${prefix}#about`],
+      ['contact', `${prefix}#contact`],
+    ]
+    for (const [sectionId, expectedHref] of cases) {
+      await page.evaluate((id) => document.getElementById(id)!.scrollIntoView({ behavior: 'instant', block: 'center' }), sectionId)
+      await page.waitForFunction(
+        (href) => document.querySelector('header > nav > a[aria-current="true"]')?.getAttribute('href') === href,
+        expectedHref,
+      )
+      const state = await readActive()
+      expect(state.desktop, sectionId).toEqual([expectedHref])
+      expect(state.mobile, sectionId).toEqual([expectedHref])
+      expect(state.underline, sectionId).toContain('underline')
+    }
+    await context.close()
+  })
+
+  it('fuera de la home ningún enlace de la cabecera tiene aria-current', async () => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } })
+    const page = await context.newPage()
+    for (const path of [`/projects/${slug}`, `/es/projects/${slug}`, '/es/no-existe']) {
+      await page.goto(base + path)
+      await page.waitForLoadState('networkidle')
+      const count = await page.locator('header > nav > a[aria-current], #mobile-menu nav a[aria-current]').count()
+      expect(count, path).toBe(0)
+    }
+    await context.close()
+  })
+})
+
+describe('Sobre mí, Enfoque y ticker (PF-199)', () => {
+  it.each(themes)('titular de Sobre mí con fondo sólido bg-bg y sin text-shadow en tema %s', async (theme) => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })
+    await context.addInitScript((t) => localStorage.setItem('theme', t), theme)
+    const page = await context.newPage()
+    await page.goto(base + '/')
+    await page.waitForLoadState('networkidle')
+    await page.evaluate(() => document.fonts.ready)
+
+    const info = await page.evaluate(() => {
+      const bodyBg = getComputedStyle(document.body).backgroundColor
+      const h2 = document.getElementById('about-title')!
+      const lines = [...h2.querySelectorAll<HTMLElement>(':scope > span[aria-hidden="true"] > span')].map((el) => {
+        const cs = getComputedStyle(el)
+        return { bg: cs.backgroundColor, zIndex: cs.zIndex, pos: cs.position, width: el.getBoundingClientRect().width }
+      })
+      return { bodyBg, textShadow: getComputedStyle(h2).textShadow, lines, h2ContainerWidth: h2.parentElement!.getBoundingClientRect().width }
+    })
+
+    expect(info.textShadow).toBe('none')
+    expect(info.lines).toHaveLength(3)
+    for (const line of info.lines) {
+      expect(line.bg).toBe(info.bodyBg)
+      expect(line.width).toBeLessThan(info.h2ContainerWidth)
+    }
+    expect(info.lines[2]!.pos).toBe('relative')
+    expect(Number(info.lines[2]!.zIndex)).toBeGreaterThanOrEqual(1)
+    await context.close()
+  })
+
+  it.each([320, 360])('el punto de disponibilidad mide 10x10 px a %ipx', async (width) => {
+    const context = await browser.newContext({ viewport: { width, height: 900 } })
+    const page = await context.newPage()
+    await page.goto(base + '/')
+    await page.waitForLoadState('networkidle')
+
+    const dot = await page.evaluate(() => {
+      const el = document.querySelector<HTMLElement>('[data-testid="portrait-tag"] i')!
+      const r = el.getBoundingClientRect()
+      return { offsetW: el.offsetWidth, offsetH: el.offsetHeight, rectW: r.width, rectH: r.height }
+    })
+
+    expect(dot.offsetW).toBe(10)
+    expect(dot.offsetH).toBe(10)
+    expect(Math.abs(dot.rectW - dot.rectH)).toBeLessThanOrEqual(0.1)
+    await context.close()
+  })
+
+  it.each([
+    ['/', ['BACKEND & DATA', 'FRONTEND & UI', 'DELIVERY & QUALITY']],
+    ['/es', ['BACKEND Y DATOS', 'FRONTEND Y UI', 'ENTREGA Y CALIDAD']],
+  ])('%s: columnas de Enfoque en orden backend, frontend, delivery y ticker empieza por NestJS', async (path, expectedCols) => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })
+    const page = await context.newPage()
+    await page.goto(base + path)
+    await page.waitForLoadState('networkidle')
+    await page.evaluate(() => document.fonts.ready)
+
+    const metrics = await page.evaluate(() => {
+      const cols = [...document.querySelectorAll('#focus h3')].map((h) => h.textContent?.trim())
+      const uls = [...document.querySelectorAll<HTMLElement>('div.bg-field ul')]
+      const lis = [...uls[0]!.querySelectorAll<HTMLLIElement>('li')]
+      const pairs = lis.slice(0, -1).map((li, i) => {
+        const span = li.querySelector('span')!
+        const nextSpan = lis[i + 1]!.querySelector('span')!
+        const cs = getComputedStyle(li)
+        const spanCs = getComputedStyle(span)
+        const afterW = parseFloat(getComputedStyle(li, '::after').width)
+        const gap = parseFloat(cs.columnGap)
+        const mr = parseFloat(spanCs.marginRight)
+        const visualTextEnd = span.getBoundingClientRect().right + mr
+        const diamondCenter = visualTextEnd + gap + afterW / 2
+        const diamondHalf = (afterW * Math.SQRT2) / 2
+        const leftSpace = diamondCenter - diamondHalf - visualTextEnd
+        const rightSpace = nextSpan.getBoundingClientRect().left - (diamondCenter + diamondHalf)
+        return Math.abs(leftSpace - rightSpace)
+      })
+      return {
+        cols,
+        firstTicker: lis[0]?.textContent?.trim(),
+        ulWidths: uls.map((u) => u.getBoundingClientRect().width),
+        maxDiff: Math.max(...pairs),
+      }
+    })
+
+    expect(metrics.cols).toEqual(expectedCols)
+    expect(metrics.firstTicker).toBe('NestJS')
+    expect(Math.abs(metrics.ulWidths[0]! - metrics.ulWidths[1]!)).toBeLessThanOrEqual(0.5)
+    expect(metrics.maxDiff).toBeLessThanOrEqual(1)
+    await context.close()
   })
 })
