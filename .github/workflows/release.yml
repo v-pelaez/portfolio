@@ -89,12 +89,29 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           ssh-keygen -lf ~/.ssh/known_hosts
 
+      # `concurrency` evita despliegues simultáneos pero no los mantiene en orden: una ejecución
+      # antigua que esperaba en cola podría pisar un build más nuevo (o un `gh run rerun` de un
+      # commit viejo). Por eso solo se despliega si este commit sigue siendo la punta de `main`
+      - name: Check this commit is still the tip of main
+        id: tip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tip=$(gh api "repos/${{ github.repository }}/commits/main" -H 'Accept: application/vnd.github.sha')
+          if [ "$tip" = "${{ github.sha }}" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Deploy skipped: main moved on to $tip, newer than ${{ github.sha }}"
+          fi
+
       # En el servidor la clave solo puede escribir en /opt/services/portfolio (rrsync -wo):
       # la ruta vacía tras `:` es esa carpeta. Sin -p/-o/-g, los ficheros toman los permisos por
       # defecto del servidor y nginx puede leerlos. --delete-delay --delay-updates colocan los
       # ficheros nuevos al final y borran los viejos después, así nunca hay HTML apuntando a un
       # `_nuxt` que aún no está o que ya no está
       - name: Upload the site
+        if: steps.tip.outputs.current == 'true'
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
@@ -106,6 +123,7 @@ jobs:
       # Cada URL debe dar exactamente el código esperado (200 si no se indica otro).
       # La ficha de proyecto y el PDF se toman del propio build, para no fijar nombres aquí
       - name: Smoke test
+        if: steps.tip.outputs.current == 'true'
         run: |
           base=https://vpelaez.com
           check() {

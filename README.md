@@ -147,7 +147,7 @@ Day to day:
 
 - **Deploy:** merge the release pull request `dev` → `main`.
 - **Roll back:** revert the merge commit on `main` through a pull request; its push deploys the previous build.
-- **Re-run a failed deploy:** `gh run rerun <run id> --failed` re-runs only the failed job and reuses the build artifact.
+- **Re-run a failed deploy:** `gh run rerun <run id> --failed` re-runs only the failed job and reuses the build artifact. The deploy only uploads if the run's commit is still the tip of `main`; otherwise it skips with a notice, so an old run can never overwrite a newer build.
 
 ## About this repository
 
