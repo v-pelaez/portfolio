@@ -42,6 +42,18 @@ export default defineNuxtConfig({
     },
   },
 
+  // Precarga de Fraunces: el logo de la cabecera y la letra tachada del titular la necesitan en el primer pintado,
+  // y sin precarga el texto cambia de tipografía tarde (salto de layout).
+  // Se marca en el manifiesto del build y no con useHead porque 404.html y 200.html se generan sin ejecutar
+  // ningún componente (ni app.vue ni error.vue): del manifiesto salen los <link> de todas las páginas.
+  hooks: {
+    'build:manifest': (manifest) => {
+      for (const resource of Object.values(manifest)) {
+        if (/^fraunces-italic-latin\..*\.woff2$/.test(resource.file)) resource.preload = true
+      }
+    },
+  },
+
   vite: {
     plugins: [tailwindcss()],
   },
@@ -69,11 +81,21 @@ export default defineNuxtConfig({
   },
 
   // Self-hosted: @nuxt/fonts descarga en build y sirve desde el propio dominio.
-  // Fraunces (ejes opsz/SOFT/WONK/wght) se importa desde @fontsource-variable en main.css
-  // porque la API de Google no expone estos ejes de forma fiable.
+  // Unbounded solo se usa en 700 (font-bold) y 800 (font-extrabold) y solo en inglés y español, así que se piden
+  // esos dos pesos y los subsets latin y latin-ext (los demás solo añadían @font-face sin usar al HTML de cada página).
+  // Se precargan los dos pesos del subset latin porque salen en el primer pintado (cabecera, kicker y titular del hero).
+  // Fraunces no pasa por aquí: tiene su @font-face recortado en main.css (ver scripts/build-fonts.mjs).
   fonts: {
     provider: 'fontsource',
-    families: [{ name: 'Unbounded', provider: 'fontsource', weights: [400, 500, 700, 800, 900] }],
+    families: [
+      {
+        name: 'Unbounded',
+        provider: 'fontsource',
+        weights: [700, 800],
+        subsets: ['latin', 'latin-ext'],
+        preload: { subsets: ['latin'], weights: [700, 800] },
+      },
+    ],
   },
 
   typescript: {

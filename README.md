@@ -83,7 +83,8 @@ These scripts are not part of `npm run check` or `npm run generate`. "Edge" mean
 | `npm run build:favicon` | Draws the VP monogram as vector paths and writes `favicon.svg`, `favicon.ico` and `apple-touch-icon.png` to `public/`. `-- --preview <dir>` also writes 16 px and 64 px PNGs in both palettes. | Edge, network (fetches the Unbounded font with `npm pack`), `tar` |
 | `npm run build:portrait` | Turns a source photo into the 1-bit dithered portrait (two colours only) at 580 px and 1160 px wide, in `public/images/about/`. | Edge, a local photo (see below) |
 | `npm run build:og-image` | Renders the social card (the preview shown when a link is shared) to `public/og-image.png`. | Edge, network (fetches the Unbounded font with `npm pack`), `tar` |
-| `npm run build:hero-shots` | Resizes the project captures listed in the script into 240 px WebP thumbnails for the home page background, in `public/images/hero/`. | Edge |
+| `npm run build:hero-shots` | Resizes the project captures listed in the script into 560 px WebP thumbnails for the home page background, in `public/images/hero/`. | Edge |
+| `npm run build:fonts` | Cuts the Fraunces italic font down to what the site uses (italic only, weights 300 to 600, no SOFT axis, the characters of the `unicode-range` in `main.css`) and writes `app/assets/fonts/fraunces-italic-latin.woff2`, about 56 KB instead of 150 KB. Run it again if the `unicode-range` changes. | nothing beyond `npm install` |
 | `npm run test:a11y` | Builds the site and runs the browser accessibility suite (`tests/a11y.spec.ts`) against it. | Edge, network (for the build) |
 | `npm run check:content` | Fails while an unfinished-content marker remains in the project data, the site settings or the UI text, or if the home page points to a placeholder portrait. | nothing beyond `npm install` |
 | `npm run check:links` | Requests every external link in the site settings and the project data and fails if one does not answer with 200, or if an unfinished-content marker or an `example.com` placeholder remains. Links to the site's own domain are skipped, and LinkedIn's 429 and 999 replies to automated requests are accepted. | network |
@@ -148,6 +149,36 @@ Day to day:
 - **Deploy:** merge the release pull request `dev` → `main`.
 - **Roll back:** revert the merge commit on `main` through a pull request; its push deploys the previous build.
 - **Re-run a failed deploy:** `gh run rerun <run id> --failed` re-runs only the failed job and reuses the build artifact. The deploy only uploads if the run's commit is still the tip of `main`; otherwise it skips with a notice, so an old run can never overwrite a newer build.
+
+## Site image on GitHub Container Registry
+
+Besides the `rsync` deploy above, every push to `main` also publishes the site as a container image. The server pulls images instead of receiving files: it applies only a tag signed by the owner that names the exact image digest, so the pipeline's job ends at producing the image and a signed statement of where it came from.
+
+The `publish-image` job of the `Release gate` workflow (`.github/workflows/release.yml`) runs only on a push to `main` and only after `release-checks` has passed (`needs`). It:
+
+1. Looks in the registry for `sha-<commit>` (after logging in with the job token). If the tag already exists, the job was re-run: it reuses that digest, skips steps 2 to 5 and goes straight to step 6. Rebuilding would give new file dates, hence a new digest, and the push would move the tag away from a digest the owner may already have signed. Its contents were checked when it was first pushed.
+2. Downloads the `site` artifact (the build that just passed the accessibility tests, the same one `deploy` uploads) into `site-image/` and writes `site-image/version.json` with `node scripts/write-version.mjs`. The file holds only the full commit, `{"commit": "<40-character sha>"}`, and ends up served as `/version.json`. `npm run generate` does not create it, so local builds and the build tests never see it.
+3. Builds `Dockerfile.site` with plain `docker build`: `FROM scratch` plus a `COPY` of `site-image/` into `/site/`, with no `RUN`, `CMD`, `ENTRYPOINT`, `ARG` or secrets. The image is never run, only unpacked. `.dockerignore` ignores everything except `site-image/` and always excludes `.env*` and `.git`.
+4. Checks the image before pushing anything (`scripts/verify-site-image.mjs`, tested by `tests/verify-site-image.test.ts`). It reads the layers of `docker save` and fails if there is anything that is not a regular file or a directory (symlinks, hard links, devices), any `.git` or `.env*` path, anything outside `/site/`, or if `/site/version.json` is missing or does not hold exactly this commit. A failing check means nothing is published.
+5. Pushes `ghcr.io/v-pelaez/portfolio-site:sha-<full commit sha>` (there is no `latest`), with the OCI labels `source` and `revision`.
+6. Creates a build provenance attestation for that digest with `actions/attest-build-provenance`, stored in the registry next to the image, and verifies it with `gh attestation verify`.
+
+Verify an image by hand (needs `gh` signed in; the digest is in the run summary):
+
+```bash
+gh attestation verify oci://ghcr.io/v-pelaez/portfolio-site@sha256:<digest> --repo v-pelaez/portfolio
+```
+
+The output names the repository and the commit. To run the image check locally, build the site, copy `.output/public` to `site-image/`, then:
+
+```bash
+node scripts/write-version.mjs site-image "$(git rev-parse HEAD)"
+docker build -f Dockerfile.site -t portfolio-site:local .
+docker save portfolio-site:local -o site-image.tar
+node scripts/verify-site-image.mjs site-image.tar "$(git rev-parse HEAD)"
+```
+
+Pending owner step: GHCR creates the package as private. After the first push to `main`, make `portfolio-site` public (GitHub, Packages, `portfolio-site`, Package settings, Change visibility), so the server can pull it without credentials. Once the pull-based deploy replaces `deploy`, that job can be removed.
 
 ## About this repository
 

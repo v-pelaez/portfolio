@@ -48,7 +48,9 @@ describe('miniaturas del hero', () => {
     for (const s of HERO_SHOTS) {
       const file = pub(heroShotSrc(s.slug))
       expect(existsSync(file), file).toBe(true)
-      expect(statSync(file).size).toBeLessThan(8000)
+      expect(statSync(file).size).toBeLessThan(12_000)
+      // Por qué: por debajo de 480 px Lighthouse marca la miniatura como imagen de baja resolución (se ve a ~500 px en escritorio)
+      expect(s.width, `${s.slug} ancho`).toBeGreaterThanOrEqual(480)
       expect('dark' in s, `${s.slug} declara dark`).toBe(false)
       sizes.push(statSync(file).size)
     }
@@ -73,6 +75,12 @@ describe('capturas nuevas en el hero (PF-150)', () => {
   it('build-hero-shots.mjs lista las mismas capturas que HERO_SHOTS', () => {
     const script = readFileSync(join(import.meta.dirname, '..', 'scripts', 'build-hero-shots.mjs'), 'utf8')
     for (const s of HERO_SHOTS) expect(script, s.slug).toContain(`'${s.slug}'`)
+  })
+
+  it('cada miniatura se oculta hasta descargarse y entonces hace el fundido (para no contar como LCP)', () => {
+    const vue = readFileSync(join(import.meta.dirname, '..', 'app', 'components', 'home', 'HeroFragments.vue'), 'utf8')
+    expect(vue).toContain(`:class="loaded[shot.slug] ? 'animate-shot-in' : 'opacity-0'"`)
+    expect(vue).toContain('@load="loaded[shot.slug] = true"')
   })
 
   it('las miniaturas llevan un borde con el token --line', () => {

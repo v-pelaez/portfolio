@@ -1,0 +1,6 @@
+# Imagen del sitio estático: solo lleva los ficheros, nunca se ejecuta (sin CMD ni ENTRYPOINT).
+# El servidor la descarga y desempaqueta `/site/`; el sitio ya está construido fuera de Docker
+# (job `publish-image` de .github/workflows/release.yml), así que aquí no hay RUN, ni secretos, ni ARG.
+# `site-image/` es la carpeta de preparación del job: el build generado + version.json.
+FROM scratch
+COPY site-image/ /site/
