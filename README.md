@@ -149,6 +149,35 @@ Day to day:
 - **Roll back:** revert the merge commit on `main` through a pull request; its push deploys the previous build.
 - **Re-run a failed deploy:** `gh run rerun <run id> --failed` re-runs only the failed job and reuses the build artifact. The deploy only uploads if the run's commit is still the tip of `main`; otherwise it skips with a notice, so an old run can never overwrite a newer build.
 
+## Site image on GitHub Container Registry
+
+Besides the `rsync` deploy above, every push to `main` also publishes the site as a container image. The server pulls images instead of receiving files: it applies only a tag signed by the owner that names the exact image digest, so the pipeline's job ends at producing the image and a signed statement of where it came from.
+
+The `publish-image` job of the `Release gate` workflow (`.github/workflows/release.yml`) runs only on a push to `main` and only after `release-checks` has passed (`needs`). It:
+
+1. Downloads the `site` artifact (the build that just passed the accessibility tests, the same one `deploy` uploads) into `site-image/` and writes `site-image/version.json` with `node scripts/write-version.mjs`. The file holds only the full commit, `{"commit": "<40-character sha>"}`, and ends up served as `/version.json`. `npm run generate` does not create it, so local builds and the build tests never see it.
+2. Builds `Dockerfile.site` with plain `docker build`: `FROM scratch` plus a `COPY` of `site-image/` into `/site/`, with no `RUN`, `CMD`, `ENTRYPOINT`, `ARG` or secrets. The image is never run, only unpacked. `.dockerignore` ignores everything except `site-image/` and always excludes `.env*` and `.git`.
+3. Checks the image before logging in to the registry (`scripts/verify-site-image.mjs`, tested by `tests/verify-site-image.test.ts`). It reads the layers of `docker save` and fails if there is anything that is not a regular file or a directory (symlinks, hard links, devices), any `.git` or `.env*` path, anything outside `/site/`, or if `/site/version.json` is missing or does not hold exactly this commit. A failing check means nothing is published.
+4. Pushes `ghcr.io/v-pelaez/portfolio-site:sha-<full commit sha>` (there is no `latest`), with the OCI labels `source` and `revision`.
+5. Creates a build provenance attestation for that digest with `actions/attest-build-provenance`, stored in the registry next to the image, and verifies it with `gh attestation verify`.
+
+Verify an image by hand (needs `gh` signed in; the digest is in the run summary):
+
+```bash
+gh attestation verify oci://ghcr.io/v-pelaez/portfolio-site@sha256:<digest> --repo v-pelaez/portfolio
+```
+
+The output names the repository and the commit. To run the image check locally, build the site, copy `.output/public` to `site-image/`, then:
+
+```bash
+node scripts/write-version.mjs site-image "$(git rev-parse HEAD)"
+docker build -f Dockerfile.site -t portfolio-site:local .
+docker save portfolio-site:local -o site-image.tar
+node scripts/verify-site-image.mjs site-image.tar "$(git rev-parse HEAD)"
+```
+
+Pending owner step: GHCR creates the package as private. After the first push to `main`, make `portfolio-site` public (GitHub, Packages, `portfolio-site`, Package settings, Change visibility), so the server can pull it without credentials. Once the pull-based deploy replaces `deploy`, that job can be removed.
+
 ## About this repository
 
 Codes such as `PF-23` or `PF-D175` in commits, comments and documentation refer to tickets and decisions on a private planning board. They record why something was done; none of them is needed to read or run the code.
