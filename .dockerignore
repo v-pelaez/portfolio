@@ -1,0 +1,7 @@
+# Lista blanca: el contexto de build solo puede contener la carpeta de preparación `site-image/`
+# (el sitio generado + version.json). Todo lo demás (.git, .env*, node_modules, código...) queda fuera
+*
+!/site-image
+# Aunque algo se colara dentro de la carpeta de preparación, estas rutas nunca entran en el contexto
+**/.env*
+**/.git
