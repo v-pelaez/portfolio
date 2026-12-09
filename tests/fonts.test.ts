@@ -64,7 +64,7 @@ const root = new URL('../.output/public/', import.meta.url)
 const built = existsSync(new URL('index.html', root))
 
 describe.skipIf(!built)('tipografías en el HTML generado', () => {
-  const pages = ['index.html', 'es/index.html', 'projects/gearflow-api/index.html']
+  const pages = ['index.html', 'es/index.html', 'projects/gearflow-api/index.html', '404.html', '200.html']
 
   it.each(pages)('%s precarga solo las tipografías del primer pintado', (file) => {
     const html = readFileSync(new URL(file, root), 'utf8')

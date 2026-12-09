@@ -4,7 +4,7 @@
    completa de @fontsource-variable/fraunces con `npm run build:fonts`, que toma el unicode-range de aquí abajo.
    Pesa ~56 KB en vez de ~150 KB y es la descarga más grande de cada página. La redonda no se usa nunca (todo font-serif
    va en cursiva) y los caracteres fuera de este rango (solo hay inglés y español) caen al serif del sistema
-   (tests/fonts.test.ts avisa si un texto usa alguno). Se precarga en app.vue. */
+   (tests/fonts.test.ts avisa si un texto usa alguno). Se precarga desde nuxt.config.ts. */
 @font-face {
   font-family: 'Fraunces Variable';
   font-style: italic;

@@ -42,6 +42,18 @@ export default defineNuxtConfig({
     },
   },
 
+  // Precarga de Fraunces: el logo de la cabecera y la letra tachada del titular la necesitan en el primer pintado,
+  // y sin precarga el texto cambia de tipografía tarde (salto de layout).
+  // Se marca en el manifiesto del build y no con useHead porque 404.html y 200.html se generan sin ejecutar
+  // ningún componente (ni app.vue ni error.vue): del manifiesto salen los <link> de todas las páginas.
+  hooks: {
+    'build:manifest': (manifest) => {
+      for (const resource of Object.values(manifest)) {
+        if (/^fraunces-italic-latin\..*\.woff2$/.test(resource.file)) resource.preload = true
+      }
+    },
+  },
+
   vite: {
     plugins: [tailwindcss()],
   },
