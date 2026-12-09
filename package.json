@@ -16,6 +16,7 @@
     "test": "vitest run",
     "build:og-image": "node scripts/build-og-image.mjs",
     "build:hero-shots": "node scripts/build-hero-shots.mjs",
+    "build:fonts": "node scripts/build-fonts.mjs",
     "build:favicon": "node scripts/build-favicon.mjs",
     "build:portrait": "node scripts/build-portrait.mjs",
     "build:cv": "node scripts/build-cv.mjs",

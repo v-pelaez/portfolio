@@ -69,11 +69,21 @@ export default defineNuxtConfig({
   },
 
   // Self-hosted: @nuxt/fonts descarga en build y sirve desde el propio dominio.
-  // Fraunces (ejes opsz/SOFT/WONK/wght) se importa desde @fontsource-variable en main.css
-  // porque la API de Google no expone estos ejes de forma fiable.
+  // Unbounded solo se usa en 700 (font-bold) y 800 (font-extrabold) y solo en inglés y español, así que se piden
+  // esos dos pesos y los subsets latin y latin-ext (los demás solo añadían @font-face sin usar al HTML de cada página).
+  // Se precargan los dos pesos del subset latin porque salen en el primer pintado (cabecera, kicker y titular del hero).
+  // Fraunces no pasa por aquí: tiene su @font-face recortado en main.css (ver scripts/build-fonts.mjs).
   fonts: {
     provider: 'fontsource',
-    families: [{ name: 'Unbounded', provider: 'fontsource', weights: [400, 500, 700, 800, 900] }],
+    families: [
+      {
+        name: 'Unbounded',
+        provider: 'fontsource',
+        weights: [700, 800],
+        subsets: ['latin', 'latin-ext'],
+        preload: { subsets: ['latin'], weights: [700, 800] },
+      },
+    ],
   },
 
   typescript: {
