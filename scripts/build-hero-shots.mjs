@@ -1,4 +1,4 @@
-// Genera las miniaturas del fondo del hero en public/images/hero/ (240 px de ancho, webp).
+// Genera las miniaturas del fondo del hero en public/images/hero/ (560 px de ancho, webp).
 // Uso: npm run build:hero-shots (a mano; los ficheros generados se commitean).
 // Por qué sin sharp: no es dependencia; se reescala con el Edge instalado (canvas) vía playwright-core.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -6,8 +6,10 @@ import { join, resolve } from 'node:path'
 import { chromium } from 'playwright-core'
 
 const root = resolve(import.meta.dirname, '..')
-const WIDTH = 240
-const QUALITY = 0.55
+// Por qué 560 px: la miniatura se ve a ~230 px en móvil y ~500 px en escritorio; con menos ancho Lighthouse avisa de imagen de baja resolución.
+// Por qué calidad baja: el CSS la desenfoca 14 px, así que el detalle fino no se ve y se ahorran bytes.
+const WIDTH = 560
+const QUALITY = 0.2
 // Cada nombre es un fichero de public/images/projects/<nombre>.jpg. Debe coincidir con HERO_SHOTS de app/utils/heroShots.ts
 const names = [
   'compendium-1',

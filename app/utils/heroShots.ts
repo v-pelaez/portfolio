@@ -1,4 +1,4 @@
-// Miniaturas (240 px, webp) del fondo del hero: public/images/hero/<slug>.webp (npm run build:hero-shots)
+// Miniaturas (560 px, webp) del fondo del hero: public/images/hero/<slug>.webp (npm run build:hero-shots)
 export interface HeroShot {
   // Nombre de la captura (public/images/projects/<slug>.jpg); un proyecto puede aportar varias
   slug: string
@@ -7,16 +7,16 @@ export interface HeroShot {
 }
 
 export const HERO_SHOTS: readonly HeroShot[] = [
-  { slug: 'compendium-1', width: 240, height: 121 },
-  { slug: 'compendium-2', width: 240, height: 121 },
-  { slug: 'compendium-3', width: 240, height: 121 },
-  { slug: 'compendium-4', width: 240, height: 121 },
-  { slug: 'gearflow-playground', width: 240, height: 129 },
-  { slug: 'hnospelaez-1', width: 240, height: 121 },
-  { slug: 'oasis-climb-ui-1', width: 240, height: 121 },
-  { slug: 'oasis-climb-ui-2', width: 240, height: 121 },
-  { slug: 'oasis-climb-ui-3', width: 240, height: 121 },
-  { slug: 'oasis-climb-ui-4', width: 240, height: 121 },
+  { slug: 'compendium-1', width: 560, height: 282 },
+  { slug: 'compendium-2', width: 560, height: 282 },
+  { slug: 'compendium-3', width: 560, height: 282 },
+  { slug: 'compendium-4', width: 560, height: 282 },
+  { slug: 'gearflow-playground', width: 560, height: 300 },
+  { slug: 'hnospelaez-1', width: 560, height: 282 },
+  { slug: 'oasis-climb-ui-1', width: 560, height: 282 },
+  { slug: 'oasis-climb-ui-2', width: 560, height: 282 },
+  { slug: 'oasis-climb-ui-3', width: 560, height: 282 },
+  { slug: 'oasis-climb-ui-4', width: 560, height: 282 },
 ]
 
 export const HERO_SHOT_COUNT = 3

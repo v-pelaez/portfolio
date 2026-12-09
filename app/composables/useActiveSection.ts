@@ -34,7 +34,9 @@ export function useActiveSection(isHome: Ref<boolean>) {
   }
 
   onMounted(() => {
-    update()
+    // Por qué schedule() y no update(): medir las secciones justo al hidratar fuerza un cálculo de layout síncrono dentro de
+    // la misma tarea larga (Lighthouse lo marca como forced reflow). En el siguiente frame el navegador ya lo habrá hecho.
+    schedule()
     window.addEventListener('scroll', schedule, { passive: true })
     window.addEventListener('resize', schedule, { passive: true })
   })

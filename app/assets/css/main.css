@@ -1,8 +1,18 @@
 @import 'tailwindcss';
 @import './tokens.css';
-/* Fraunces con los cuatro ejes (opsz, SOFT, WONK, wght), roman + italic, self-hosted vía npm */
-@import '@fontsource-variable/fraunces/full.css';
-@import '@fontsource-variable/fraunces/full-italic.css';
+/* Fraunces: solo cursiva latina, pesos 300-600 y sin el eje SOFT (que la web no usa). El fichero sale de la fuente
+   completa de @fontsource-variable/fraunces con `npm run build:fonts`, que toma el unicode-range de aquí abajo.
+   Pesa ~56 KB en vez de ~150 KB y es la descarga más grande de cada página. La redonda no se usa nunca (todo font-serif
+   va en cursiva) y los caracteres fuera de este rango (solo hay inglés y español) caen al serif del sistema
+   (tests/fonts.test.ts avisa si un texto usa alguno). Se precarga desde nuxt.config.ts. */
+@font-face {
+  font-family: 'Fraunces Variable';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 300 600;
+  src: url('../fonts/fraunces-italic-latin.woff2') format('woff2-variations');
+  unicode-range: U+0020-007E, U+00A0-00A1, U+00A9, U+00AB, U+00B0, U+00B7, U+00BB, U+00BF, U+00C1, U+00C9, U+00CD, U+00D1, U+00D3, U+00DA, U+00DC, U+00E1, U+00E9, U+00ED, U+00F1, U+00F3, U+00FA, U+00FC, U+2013-2014, U+2018-201D, U+2022, U+2026, U+20AC, U+2122, U+2190-2193, U+2212;
+}
 
 /* "inline" para que las utilidades lean var(--bg) en runtime y el cambio de tema no requiera recompilar */
 @theme inline {
