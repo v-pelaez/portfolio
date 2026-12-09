@@ -3,7 +3,8 @@ name: Release gate
 # Comprobaciones propias de `main`; lint, typecheck, generate y test ya los corre ci.yml en todas las ramas.
 # `main` está protegida por el ruleset `protect-main`: exige pull request con los checks `check` y `release-checks`
 # en verde, y prohíbe force push y borrado de la rama.
-# Tras un push a `main` con el gate en verde, el job `deploy` publica el sitio en el VPS.
+# Tras un push a `main` con el gate en verde, el job `deploy` publica el sitio en el VPS y el job
+# `publish-image` lo empaqueta como imagen en GHCR (con su atestación de procedencia).
 on:
   pull_request:
     branches: [main]
@@ -147,3 +148,112 @@ jobs:
           live=$(curl -sS --retry 5 --retry-delay 5 "$base/_nuxt/builds/latest.json" | jq -r .id)
           echo "Build esperado: $expected / en vivo: $live"
           [ -n "$expected" ] && [ "$expected" = "$live" ]
+
+  # Imagen del sitio en GHCR, para el despliegue por descarga: el servidor solo aplica la etiqueta firmada
+  # por el dueño que nombra el digest exacto de esta imagen. Corre solo en el push a `main` (no en
+  # pull requests ni en ejecuciones manuales) y solo si `release-checks` terminó bien (`needs`).
+  # `npm audit` es informativo (`continue-on-error`), así que no bloquea nada aquí.
+  # No cambia nada del job `deploy`, que sigue su camino
+  publish-image:
+    needs: release-checks
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # Permisos solo de este job: leer el repo, escribir el paquete y firmar la atestación (OIDC)
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    # Una publicación a la vez y nunca se corta a medias. Si llegan varios pushes seguidos, GitHub
+    # conserva solo el más reciente de los que esperan: la punta de `main` siempre se publica
+    concurrency:
+      group: publish-image
+      cancel-in-progress: false
+    env:
+      IMAGE: ghcr.io/v-pelaez/portfolio-site
+    steps:
+      # Se necesitan Dockerfile.site, .dockerignore y los scripts; no hace falta `npm ci`
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      # Se empaqueta el build exacto que acaba de pasar los tests de accesibilidad (y que usa `deploy`),
+      # no se genera otro. La carpeta `site-image/` es la única que el contexto de Docker deja entrar
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: site-image/
+
+      - name: Write version.json
+        run: node scripts/write-version.mjs site-image "$GITHUB_SHA"
+
+      # Sin secretos ni build args: el contexto es solo `site-image/` (ver .dockerignore).
+      # Docker plano en vez de build-push-action: la misma imagen que se revisa abajo es la que se sube
+      - name: Build the image
+        run: |
+          docker build --file Dockerfile.site \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.title=portfolio-site" \
+            --tag "$IMAGE:sha-$GITHUB_SHA" \
+            .
+
+      # Antes de iniciar sesión en el registro y de subir nada: si la imagen no pasa, no se publica
+      - name: Check the image contents
+        run: |
+          docker save "$IMAGE:sha-$GITHUB_SHA" --output "$RUNNER_TEMP/site-image.tar"
+          node scripts/verify-site-image.mjs "$RUNNER_TEMP/site-image.tar" "$GITHUB_SHA"
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Push the image
+        id: push
+        run: |
+          set -o pipefail
+          docker push "$IMAGE:sha-$GITHUB_SHA" | tee "$RUNNER_TEMP/push.log"
+          digest=$(grep -oE 'digest: sha256:[0-9a-f]{64}' "$RUNNER_TEMP/push.log" | head -n 1 | cut -d' ' -f2)
+          [ -n "$digest" ] || { echo "No digest in the push output"; exit 1; }
+          # El registro tiene que tener ese digest
+          docker buildx imagetools inspect "$IMAGE@$digest" > /dev/null
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Site image"
+            echo
+            echo "- Commit: \`$GITHUB_SHA\`"
+            echo "- Tag: \`$IMAGE:sha-$GITHUB_SHA\`"
+            echo "- Digest: \`$digest\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # La atestación de procedencia se firma por OIDC y se sube al registro junto a la imagen.
+      # create-storage-record apagado: pediría el permiso extra `artifact-metadata` y no hace falta
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+          create-storage-record: false
+
+      # Es la misma comprobación que hará el servidor: la atestación debe verificar contra este repo
+      # y nombrar este commit. Reintenta un poco por si la API tarda en ver la atestación recién creada
+      - name: Verify the attestation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          for attempt in 1 2 3 4 5; do
+            if out=$(gh attestation verify "oci://$IMAGE@$DIGEST" --repo "$GITHUB_REPOSITORY" --format json); then
+              grep -qF "$GITHUB_SHA" <<< "$out" || { echo "The attestation does not name $GITHUB_SHA"; exit 1; }
+              echo "Attestation verified for $GITHUB_SHA"
+              exit 0
+            fi
+            echo "Attempt $attempt failed"
+            sleep 10
+          done
+          exit 1
