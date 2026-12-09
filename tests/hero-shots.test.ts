@@ -77,6 +77,12 @@ describe('capturas nuevas en el hero (PF-150)', () => {
     for (const s of HERO_SHOTS) expect(script, s.slug).toContain(`'${s.slug}'`)
   })
 
+  it('cada miniatura se oculta hasta descargarse y entonces hace el fundido (para no contar como LCP)', () => {
+    const vue = readFileSync(join(import.meta.dirname, '..', 'app', 'components', 'home', 'HeroFragments.vue'), 'utf8')
+    expect(vue).toContain(`:class="loaded[shot.slug] ? 'animate-shot-in' : 'opacity-0'"`)
+    expect(vue).toContain('@load="loaded[shot.slug] = true"')
+  })
+
   it('las miniaturas llevan un borde con el token --line', () => {
     const vue = readFileSync(join(import.meta.dirname, '..', 'app', 'components', 'home', 'HeroFragments.vue'), 'utf8')
     expect(vue).toMatch(/<img[^>]*class="[^"]*border border-line/s)
