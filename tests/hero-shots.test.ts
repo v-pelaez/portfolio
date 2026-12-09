@@ -48,7 +48,9 @@ describe('miniaturas del hero', () => {
     for (const s of HERO_SHOTS) {
       const file = pub(heroShotSrc(s.slug))
       expect(existsSync(file), file).toBe(true)
-      expect(statSync(file).size).toBeLessThan(8000)
+      expect(statSync(file).size).toBeLessThan(12_000)
+      // Por qué: por debajo de 480 px Lighthouse marca la miniatura como imagen de baja resolución (se ve a ~500 px en escritorio)
+      expect(s.width, `${s.slug} ancho`).toBeGreaterThanOrEqual(480)
       expect('dark' in s, `${s.slug} declara dark`).toBe(false)
       sizes.push(statSync(file).size)
     }
