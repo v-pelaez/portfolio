@@ -23,8 +23,9 @@ describe('site image: Dockerfile and build context', () => {
     expect(rules.indexOf('**/.git')).toBeGreaterThan(rules.indexOf('!/site-image'))
   })
 
-  it('keeps the staging folder out of git', () => {
+  it('keeps the staging folder and the local docker save tar out of git', () => {
     expect(lines('.gitignore')).toContain('site-image')
+    expect(lines('.gitignore')).toContain('site-image.tar')
   })
 })
 
@@ -51,12 +52,33 @@ describe('GitHub Actions workflows', () => {
     expect(job).toMatch(/cancel-in-progress: false/)
     expect(job).not.toMatch(/:latest/)
     expect(job).not.toMatch(/secrets\./)
-    // La comprobación de la imagen va antes de iniciar sesión en el registro y de subir nada
+    // La comprobación de la imagen va antes de subir nada
     const at = (needle: string) => job.indexOf(needle)
     expect(at('verify-site-image.mjs')).toBeGreaterThan(-1)
-    expect(at('verify-site-image.mjs')).toBeLessThan(at('docker/login-action'))
-    expect(at('docker/login-action')).toBeLessThan(at('docker push'))
+    expect(at('verify-site-image.mjs')).toBeLessThan(at('docker push'))
     expect(at('docker push')).toBeLessThan(at('attest-build-provenance'))
     expect(job).toMatch(/push-to-registry: true/)
+  })
+
+  it('release.yml reuses the digest of an existing sha tag instead of rebuilding on a rerun', () => {
+    const text = read(`${dir}/release.yml`)
+    const job = text.slice(text.indexOf('\n  publish-image:'))
+    const at = (needle: string) => job.indexOf(needle)
+    // Se inicia sesión y se consulta el registro antes de construir o subir nada
+    expect(at('docker/login-action')).toBeGreaterThan(-1)
+    expect(at('docker/login-action')).toBeLessThan(at('id: existing'))
+    expect(at('imagetools inspect "$IMAGE:sha-$GITHUB_SHA"')).toBeGreaterThan(at('id: existing'))
+    expect(at('id: existing')).toBeLessThan(at('docker build'))
+    // Construir, revisar y subir solo ocurren si la etiqueta no existía
+    const guard = "if: steps.existing.outputs.digest == ''"
+    for (const step of ['Write version.json', 'Build the image', 'Check the image contents', 'Push the image']) {
+      const start = at(`- name: ${step}`)
+      expect(start, step).toBeGreaterThan(-1)
+      expect(job.slice(start, start + 120), step).toContain(guard)
+    }
+    // La atestación y su verificación usan el digest existente o, si no, el recién subido
+    const digest = 'steps.existing.outputs.digest || steps.push.outputs.digest'
+    expect(job).toContain(`subject-digest: \${{ ${digest} }}`)
+    expect(job).toContain(`DIGEST: \${{ ${digest} }}`)
   })
 })

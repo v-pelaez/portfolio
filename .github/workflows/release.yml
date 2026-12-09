@@ -180,19 +180,55 @@ jobs:
         with:
           node-version: 24
 
+      # El inicio de sesión va primero solo para poder preguntar al registro si este commit ya tiene
+      # imagen. La imagen se sigue revisando antes de subir nada (ver `Check the image contents`)
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      # Una reejecución del job no reconstruye: una imagen nueva tendría otras fechas de archivo, por tanto
+      # otro digest, y movería la etiqueta `sha-<commit>` dejando sin etiqueta el digest que el dueño pudo
+      # haber firmado ya. Si la etiqueta existe, se reutiliza su digest y se saltan construcción y subida.
+      # Su contenido ya se revisó cuando se subió. Solo "no existe" cuenta como ausente; otro error falla
+      - name: Look for an existing image
+        id: existing
+        run: |
+          if digest=$(docker buildx imagetools inspect "$IMAGE:sha-$GITHUB_SHA" --format '{{.Manifest.Digest}}' 2> "$RUNNER_TEMP/inspect.err"); then
+            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "Unexpected digest: $digest"; exit 1; }
+            echo "digest=$digest" >> "$GITHUB_OUTPUT"
+            {
+              echo "### Site image"
+              echo
+              echo "- Commit: \`$GITHUB_SHA\`"
+              echo "- Tag: \`$IMAGE:sha-$GITHUB_SHA\`"
+              echo "- Digest: \`$digest\`"
+              echo "- Already published: reused, not rebuilt"
+            } >> "$GITHUB_STEP_SUMMARY"
+          elif grep -qiE 'not found|manifest unknown|name unknown|denied' "$RUNNER_TEMP/inspect.err"; then
+            echo "No image for $GITHUB_SHA yet"
+          else
+            cat "$RUNNER_TEMP/inspect.err"
+            exit 1
+          fi
+
       # Se empaqueta el build exacto que acaba de pasar los tests de accesibilidad (y que usa `deploy`),
       # no se genera otro. La carpeta `site-image/` es la única que el contexto de Docker deja entrar
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - if: steps.existing.outputs.digest == ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: site
           path: site-image/
 
       - name: Write version.json
+        if: steps.existing.outputs.digest == ''
         run: node scripts/write-version.mjs site-image "$GITHUB_SHA"
 
       # Sin secretos ni build args: el contexto es solo `site-image/` (ver .dockerignore).
       # Docker plano en vez de build-push-action: la misma imagen que se revisa abajo es la que se sube
       - name: Build the image
+        if: steps.existing.outputs.digest == ''
         run: |
           docker build --file Dockerfile.site \
             --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
@@ -201,20 +237,16 @@ jobs:
             --tag "$IMAGE:sha-$GITHUB_SHA" \
             .
 
-      # Antes de iniciar sesión en el registro y de subir nada: si la imagen no pasa, no se publica
+      # Antes de subir nada: si la imagen no pasa, no se publica
       - name: Check the image contents
+        if: steps.existing.outputs.digest == ''
         run: |
           docker save "$IMAGE:sha-$GITHUB_SHA" --output "$RUNNER_TEMP/site-image.tar"
           node scripts/verify-site-image.mjs "$RUNNER_TEMP/site-image.tar" "$GITHUB_SHA"
 
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ github.token }}
-
       - name: Push the image
         id: push
+        if: steps.existing.outputs.digest == ''
         run: |
           set -o pipefail
           docker push "$IMAGE:sha-$GITHUB_SHA" | tee "$RUNNER_TEMP/push.log"
@@ -236,7 +268,7 @@ jobs:
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-name: ${{ env.IMAGE }}
-          subject-digest: ${{ steps.push.outputs.digest }}
+          subject-digest: ${{ steps.existing.outputs.digest || steps.push.outputs.digest }}
           push-to-registry: true
           create-storage-record: false
 
@@ -245,7 +277,7 @@ jobs:
       - name: Verify the attestation
         env:
           GH_TOKEN: ${{ github.token }}
-          DIGEST: ${{ steps.push.outputs.digest }}
+          DIGEST: ${{ steps.existing.outputs.digest || steps.push.outputs.digest }}
         run: |
           for attempt in 1 2 3 4 5; do
             if out=$(gh attestation verify "oci://$IMAGE@$DIGEST" --repo "$GITHUB_REPOSITORY" --format json); then
