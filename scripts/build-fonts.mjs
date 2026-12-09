@@ -6,7 +6,7 @@
 //   - los ejes opsz y WONK, pero nunca SOFT (siempre queda en su valor por defecto, 0);
 //   - los caracteres de los textos, todos en latín básico, latín-1 y algo de puntuación.
 // subset-font (harfbuzz) fija SOFT=0, limita wght a 300-600 y se queda solo con esos caracteres. El resultado
-// se ve igual que la fuente completa y pesa ~50 KB. Los caracteres válidos son el `unicode-range` del
+// se ve igual que la fuente completa y pesa ~56 KB. Los caracteres válidos son el `unicode-range` del
 // @font-face de main.css (una sola fuente de verdad: tests/fonts.test.ts comprueba que los textos caben en él).
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
