@@ -12,6 +12,10 @@ const pages: [string, string][] = [
   ['/projects/compendium', 'projects/compendium/index.html'],
 ]
 
+// IHDR: ancho y alto como enteros de 32 bits big-endian en los bytes 16 y 20
+const card = readFileSync(new URL('../public/og-image.png', import.meta.url))
+const cardSize = { width: card.readUInt32BE(16), height: card.readUInt32BE(20) }
+
 it.runIf(!!process.env.CI)('build exists in CI', () => {
   expect(built, '.output/public/index.html missing: run `npm run generate` before `npm test`').toBe(true)
 })
@@ -22,8 +26,8 @@ describe.skipIf(!built)('generated HTML SEO tags', () => {
     expect(html).toMatch(/<link[^>]+rel="canonical"/)
     expect(html).toMatch(/<meta[^>]+property="og:title"/)
     expect(html).toMatch(/<meta[^>]+property="og:image"/)
-    expect(html).toMatch(/<meta[^>]+property="og:image:width"[^>]+content="1200"/)
-    expect(html).toMatch(/<meta[^>]+property="og:image:height"[^>]+content="630"/)
+    expect(html).toMatch(new RegExp(`<meta[^>]+property="og:image:width"[^>]+content="${cardSize.width}"`))
+    expect(html).toMatch(new RegExp(`<meta[^>]+property="og:image:height"[^>]+content="${cardSize.height}"`))
     expect(html).toMatch(/<meta[^>]+property="og:image:type"[^>]+content="image\/png"/)
     expect(html).toMatch(/<meta[^>]+name="twitter:card"[^>]+content="summary_large_image"/)
     for (const lang of ['en', 'es', 'x-default']) {
@@ -71,10 +75,8 @@ describe('favicon files', () => {
 
 describe('public/og-image.png', () => {
   it('is a 1200x630 PNG', () => {
-    const png = readFileSync(new URL('../public/og-image.png', import.meta.url))
-    expect(png.subarray(1, 4).toString('ascii')).toBe('PNG')
-    // IHDR: ancho y alto como enteros de 32 bits big-endian en los bytes 16 y 20
-    expect(png.readUInt32BE(16)).toBe(1200)
-    expect(png.readUInt32BE(20)).toBe(630)
+    // Por qué: la firma PNG respalda también el og:image:type declarado
+    expect(card.subarray(1, 4).toString('ascii')).toBe('PNG')
+    expect(cardSize).toEqual({ width: 1200, height: 630 })
   })
 })
