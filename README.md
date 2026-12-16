@@ -120,7 +120,7 @@ GitHub Actions (`.github/workflows/`) follow the same rule: move to a new versio
 ## Content
 
 - UI text lives in `i18n/locales/{en,es}.json`; project content lives in `app/data/projects.ts` as typed `{ en, es }` text. Case studies are drafted from each project's repository (code, git history, docs) and reviewed by the owner on `dev`; published figures must come from a measurement or the repo's history.
-- The portfolio shows four projects: Compendium (private repo, no live link), gearflow-api (source only, no deployment), Hermanos Peláez and Oasis Climb UI.
+- The portfolio shows four projects: Compendium (private repo, no live link), gearflow-api (live demo and API docs at gearflow.vpelaez.com), Hermanos Peláez and Oasis Climb UI.
 - Project captures go in `public/images/projects/<slug>.jpg` with `.webp` and `.avif` siblings at the same size (a test checks they exist); reuse the screenshots in each repo's `docs/` when they are good enough. Example with ffmpeg:
 
   ```bash

@@ -145,7 +145,7 @@ export const projects: readonly PortfolioProject[] = [
       en: 'Sole developer: design, architecture and testing.',
       es: 'Desarrollador único: diseño, arquitectura y pruebas.',
     },
-    deployment: 'SOURCE_ONLY',
+    deployment: 'DEMO',
     repo: 'PUBLIC',
     category: 'BACKEND',
     badges: ['OPEN_SOURCE', 'BACKEND_API'],
@@ -154,8 +154,8 @@ export const projects: readonly PortfolioProject[] = [
       es: 'API de alquiler de equipo audiovisual para pymes que necesitan montar su logística con rapidez: lleva cada pedido de la reserva a la devolución, con los márgenes de mantenimiento y los cambios de unidad incluidos.\n\nSus decisiones de diseño están documentadas en el repositorio y **las ha revisado un desarrollador senior**. Las pruebas automáticas cubren los casos difíciles, como dos peticiones simultáneas sobre el mismo equipo.',
     },
     context: {
-      en: 'During a company-sponsored corporate bootcamp, I built **a warehouse, inventory and order system** for real use in Appian (a *low-code* platform, that is, visual programming).\n\ngearflow-api is its logistics core, rewritten in NestJS and TypeScript, the ecosystem where I am most at home. Appian needs its own environment and cannot be shown openly, so **this repository is how I show my backend work**.\n\nI chose rental over sale because it adds the challenge of time: dates, returns and maintenance.\n\nFor now it runs locally: it starts with Docker following the [README instructions](https://github.com/v-pelaez/gearflow-api#quick-start), and it has a playground at `/demo`.',
-      es: 'Durante un bootcamp corporativo becado por la empresa, desarrollé en Appian (una plataforma *low-code*, de programación visual) **un sistema de almacenes, inventario y pedidos** para un uso real.\n\ngearflow-api es su núcleo logístico, reescrito en NestJS y TypeScript, el ecosistema en el que mejor me muevo. Appian necesita su propio entorno y no puede enseñarse en abierto, así que **este repositorio es la forma de mostrar mi trabajo de backend**.\n\nElegí el alquiler frente a la venta porque añade el reto del tiempo: fechas, devoluciones y mantenimiento.\n\nPor ahora se ejecuta en local: se levanta con Docker siguiendo las [instrucciones del README](https://github.com/v-pelaez/gearflow-api#quick-start) y tiene un *playground* en `/demo`.',
+      en: 'During a company-sponsored corporate bootcamp, I built **a warehouse, inventory and order system** for real use in Appian (a *low-code* platform, that is, visual programming).\n\ngearflow-api is its logistics core, rewritten in NestJS and TypeScript, the ecosystem where I am most at home. Appian needs its own environment and cannot be shown openly, so **this repository is how I show my backend work**.\n\nI chose rental over sale because it adds the challenge of time: dates, returns and maintenance.\n\nA live instance runs on my own server with a concurrency [playground](https://gearflow.vpelaez.com/demo) and interactive [API documentation](https://gearflow.vpelaez.com/api/docs); it can also be started locally with Docker following the [README instructions](https://github.com/v-pelaez/gearflow-api#quick-start).',
+      es: 'Durante un bootcamp corporativo becado por la empresa, desarrollé en Appian (una plataforma *low-code*, de programación visual) **un sistema de almacenes, inventario y pedidos** para un uso real.\n\ngearflow-api es su núcleo logístico, reescrito en NestJS y TypeScript, el ecosistema en el que mejor me muevo. Appian necesita su propio entorno y no puede enseñarse en abierto, así que **este repositorio es la forma de mostrar mi trabajo de backend**.\n\nElegí el alquiler frente a la venta porque añade el reto del tiempo: fechas, devoluciones y mantenimiento.\n\nHay una instancia en línea en mi propio servidor con un [*playground* de concurrencia](https://gearflow.vpelaez.com/demo) y la [documentación interactiva de la API](https://gearflow.vpelaez.com/api/docs); también puede levantarse en local con Docker siguiendo las [instrucciones del README](https://github.com/v-pelaez/gearflow-api#quick-start).',
     },
     decisions: [
       {
@@ -251,6 +251,8 @@ export const projects: readonly PortfolioProject[] = [
       'GitHub Actions',
     ],
     links: {
+      live: 'https://gearflow.vpelaez.com/demo',
+      apiDocs: 'https://gearflow.vpelaez.com/api/docs',
       github: 'https://github.com/v-pelaez/gearflow-api',
     },
     media: {
@@ -262,14 +264,14 @@ export const projects: readonly PortfolioProject[] = [
       },
       screenshot: {
         image: { src: '/images/projects/gearflow-playground.jpg', width: 1600, height: 858 },
-        address: 'localhost:3000/demo',
+        address: 'gearflow.vpelaez.com/demo',
         caption: {
-          en: 'The `/demo` page included in the repository, firing five parallel confirmations.',
-          es: 'La página `/demo` incluida en el repositorio, lanzando cinco confirmaciones en paralelo.',
+          en: 'The live `/demo` playground, firing five parallel confirmations.',
+          es: 'El *playground* `/demo` en línea, lanzando cinco confirmaciones en paralelo.',
         },
         alt: {
-          en: 'Screenshot of the /demo playground in the gearflow-api repository: five parallel confirmations for the same unit and dates, one confirmed and four rejected with 409',
-          es: 'Captura del playground /demo del repositorio de gearflow-api: cinco confirmaciones en paralelo para la misma unidad y fechas, una confirmada y cuatro rechazadas con 409',
+          en: 'Screenshot of the /demo playground at gearflow.vpelaez.com/demo: five parallel confirmations for the same unit and dates, one confirmed and four rejected with 409',
+          es: 'Captura del playground /demo en gearflow.vpelaez.com/demo: cinco confirmaciones en paralelo para la misma unidad y fechas, una confirmada y cuatro rechazadas con 409',
         },
       },
     },

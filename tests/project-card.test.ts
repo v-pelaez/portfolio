@@ -78,9 +78,10 @@ describe('ProjectCard', () => {
     expect(html).toContain('href="/projects/compendium#demo"')
   })
 
-  it('gearflow-api shows no API DOCS and no live link', async () => {
+  it('gearflow-api shows the live demo, API docs and GitHub links', async () => {
     const html = await render(bySlug('gearflow-api'), 1)
-    expect(html).not.toContain('actions.apiDocs')
+    expect(html).toContain('actions.liveDemo')
+    expect(html).toContain('actions.apiDocs')
     expect(html).not.toContain('actions.liveSite')
     expect(html).toContain('actions.github')
   })

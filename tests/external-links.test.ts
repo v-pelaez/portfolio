@@ -1,6 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { projects } from '../app/data/projects'
+import en from '../i18n/locales/en.json'
+import es from '../i18n/locales/es.json'
 
 // Por qué: en local se salta si no hay build (`npm run check` no debe depender de `generate`);
 // en CI el build es obligatorio y su falta hace fallar, para que no se salte en silencio
@@ -47,5 +49,22 @@ describe.skipIf(!built)('generated HTML external links', () => {
     expect(existsSync(new URL(file, root)), `${file} missing from the build`).toBe(true)
     const html = readFileSync(new URL(file, root), 'utf8')
     expect(externalWithoutNewTab(html, ['vpelaez.com', 'www.vpelaez.com'])).toEqual([])
+  })
+})
+
+// Por qué: la ficha usa composables de Nuxt y no se renderiza suelta; se comprueba sobre el HTML generado
+describe.skipIf(!built)('generated gearflow-api case study actions', () => {
+  it.each([
+    ['projects/gearflow-api/index.html', en],
+    ['es/projects/gearflow-api/index.html', es],
+  ])('%s links the live demo and the API docs', (file, locale) => {
+    const html = readFileSync(new URL(file, root), 'utf8')
+    const anchors = [...html.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/g)].map((m) => m[0])
+    for (const [href, label] of [
+      ['https://gearflow.vpelaez.com/demo', locale.actions.liveDemo],
+      ['https://gearflow.vpelaez.com/api/docs', locale.actions.apiDocs],
+    ]) {
+      expect(anchors.some((a) => a.includes(`href="${href}"`) && a.includes(label!))).toBe(true)
+    }
   })
 })
