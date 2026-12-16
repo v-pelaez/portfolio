@@ -22,6 +22,9 @@ describe.skipIf(!built)('generated HTML SEO tags', () => {
     expect(html).toMatch(/<link[^>]+rel="canonical"/)
     expect(html).toMatch(/<meta[^>]+property="og:title"/)
     expect(html).toMatch(/<meta[^>]+property="og:image"/)
+    expect(html).toMatch(/<meta[^>]+property="og:image:width"[^>]+content="1200"/)
+    expect(html).toMatch(/<meta[^>]+property="og:image:height"[^>]+content="630"/)
+    expect(html).toMatch(/<meta[^>]+property="og:image:type"[^>]+content="image\/png"/)
     expect(html).toMatch(/<meta[^>]+name="twitter:card"[^>]+content="summary_large_image"/)
     for (const lang of ['en', 'es', 'x-default']) {
       expect(html).toMatch(new RegExp(`<link[^>]+hreflang="${lang}"`))

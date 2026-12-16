@@ -43,6 +43,10 @@ export function usePageSeo(options: PageSeoOptions) {
     ogDescription: options.description,
     ogUrl: canonical,
     ogImage: image,
+    // Por qué: con las medidas declaradas, LinkedIn no genera una miniatura de baja resolución en la primera lectura
+    ogImageWidth: 1200,
+    ogImageHeight: 630,
+    ogImageType: 'image/png',
     ogImageAlt: () => t('seo.ogImageAlt'),
     ogType: options.type ?? 'website',
     ogLocale: () => ogLocale(language.value),
