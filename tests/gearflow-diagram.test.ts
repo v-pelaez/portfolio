@@ -96,15 +96,15 @@ describe('gearflow figures: diagram vs screenshot', () => {
   it.each(['en', 'es'])('%s has a visible label for each figure type', (lang) => {
     const pp = lookup(load(lang), 'projectPage') as Record<string, string>
     expect(pp.figureDiagram).toMatch(lang === 'en' ? /^How it works$/ : /^Diagrama de funcionamiento$/)
-    expect(pp.figureScreenshot).toMatch(lang === 'en' ? /^Screenshot · \/demo in the repo$/ : /^Captura · \/demo del repo$/)
+    expect(pp.figureScreenshot).toMatch(lang === 'en' ? /^Screenshot · live \/demo$/ : /^Captura · \/demo en línea$/)
   })
 
   it('draws the screenshot in a browser frame with its address, and the diagram without one', async () => {
-    expect(media.screenshot?.address).toBe('localhost:3000/demo')
+    expect(media.screenshot?.address).toBe('gearflow.vpelaez.com/demo')
     const shot = await render({ label: 'Screenshot', address: media.screenshot?.address })
     expect(shot).toContain('data-testid="figure-label"')
     expect(shot).toContain('data-testid="browser-frame"')
-    expect(shot).toContain('localhost:3000/demo')
+    expect(shot).toContain('gearflow.vpelaez.com/demo')
     const diagram = await render({ label: 'Diagram' })
     expect(diagram).toContain('data-testid="figure-label"')
     expect(diagram).not.toContain('browser-frame')

@@ -82,8 +82,11 @@ describe('catalog', () => {
     expect(without.takeaways).toBeUndefined()
   })
 
-  it('gearflow-api has no API docs link', () => {
-    expect(getProject('gearflow-api')?.links.apiDocs).toBeUndefined()
+  it('gearflow-api links its live demo and API docs', () => {
+    const p = getProject('gearflow-api')
+    expect(p?.deployment).toBe('DEMO')
+    expect(p?.links.live).toBe('https://gearflow.vpelaez.com/demo')
+    expect(p?.links.apiDocs).toBe('https://gearflow.vpelaez.com/api/docs')
   })
   it('hnospelaez shows the short title but keeps the full name in the alt', () => {
     const p = getProject('hnospelaez')
