@@ -157,6 +157,12 @@ describe('.forgejo files keep the private server out of the repository', () => {
     }
   })
 
+  it('uses the Forgejo-patched artifact actions, not the upstream release commits', () => {
+    const publish = readFileSync(join(forgejoDir, 'workflows', 'publish-image.yml'), 'utf8')
+    expect(publish).toContain('forgejo/upload-artifact@16871d9e8cfcf27ff31822cac382bbb5450f1e1e')
+    expect(publish).toContain('forgejo/download-artifact@d8d0a99033603453ad2255e58720b460a0555e1e')
+  })
+
   it('the run: parser sees a pasted expression and the patterns see a key', () => {
     const sample = ['steps:', '  - run: |', '      echo ${{ secrets.X }}', '  - name: next'].join('\n')
     expect(runBlocks(sample).join('\n')).toContain('${{')
