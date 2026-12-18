@@ -148,6 +148,15 @@ describe('.forgejo files keep the private server out of the repository', () => {
     expect(publish).toContain('REGISTRY_HOST: ${{ vars.REGISTRY_HOST }}')
   })
 
+  it('pins every action in the workflows to a full commit SHA', () => {
+    for (const name of ['ci.yml', 'publish-image.yml', 'deploy.yml']) {
+      const text = readFileSync(join(forgejoDir, 'workflows', name), 'utf8')
+      for (const [, ref] of text.matchAll(/^\s*(?:-\s+)?uses:\s*(\S+)/gm)) {
+        expect(ref, `${name}: ${ref}`).toMatch(/@[0-9a-f]{40}$/)
+      }
+    }
+  })
+
   it('the run: parser sees a pasted expression and the patterns see a key', () => {
     const sample = ['steps:', '  - run: |', '      echo ${{ secrets.X }}', '  - name: next'].join('\n')
     expect(runBlocks(sample).join('\n')).toContain('${{')

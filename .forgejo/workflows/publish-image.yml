@@ -22,12 +22,12 @@ jobs:
       # This alone is not enough, the token is also in the job environment, so `main`
       # must be protected too: all branches and tags, not only `main`
       # (see "Protect branches and tags" in .forgejo/README.md).
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       # Portfolio requires Node >= 24 (package.json engines + .npmrc engine-strict=true)
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
 
@@ -60,7 +60,7 @@ jobs:
       # Hidden files are included (e.g. a future `.well-known`), which the action skips by default.
       # Forgejo needs its own fork of the artifact actions: the ones from actions/ do not work there
       - name: Save the generated site
-        uses: forgejo/upload-artifact@v4
+        uses: forgejo/upload-artifact@5d5d22a31266ced268874388b861e4b58bb5c2f3 # v4.3.1
         with:
           name: site
           path: .output/public
@@ -77,12 +77,12 @@ jobs:
     runs-on: docker
     steps:
       # For the scripts, not for the site, which is the artifact
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       # The build that passed the checks, not a new one
-      - uses: forgejo/download-artifact@v4
+      - uses: forgejo/download-artifact@c850b930e6ba138125429b7e5c93fc707a7f8427 # v4.1.4
         with:
           name: site
           path: site-build/

@@ -12,7 +12,7 @@ So the two sets never run twice, and the GitHub ones are untouched.
 | `workflows/publish-image.yml` | push to `main`, manual run | Job `verify`: runs `lint`, `typecheck`, `generate`, `test`, `check:content`, `check:links`, and saves `.output/public` as the `site` artifact (`test:a11y` stays in GitHub `release.yml` and local runs because the `node:22-bookworm` runner has no Microsoft Edge and no privileges for Chromium's sandbox). Job `publish-image`: builds the image from that site, checks it with `scripts/verify-site-image.mjs`, and only as the last step pushes `<REGISTRY_HOST>/<owner>/portfolio:sha-<commit>`. It prints `digest=sha256:...`; the owner signs `image=<REGISTRY_HOST>/<owner>/portfolio@<that digest>` in the tag message (the deploy tools find it themselves). The full `image=` line is not printed because Forgejo hides in the logs every value equal to a secret, and the owner in the image name is usually `REGISTRY_USER`, so it would come out as `image=<REGISTRY_HOST>/***/portfolio@...` and could not be copied. |
 | `workflows/deploy.yml` | tags `deploy-portfolio-*` | Copies the signed tag and the image it names (`<REGISTRY_HOST>/<owner>/portfolio@sha256:...`) to the VPS drop-off over SFTP. The server picks it up from there. |
 
-All Node jobs use `actions/setup-node@v4` with `node-version: 24` because `package.json`
+All Node jobs use `actions/setup-node` (pinned to a full commit SHA, like every action in these workflows) with `node-version: 24` because `package.json`
 requires `node >= 24` and `.npmrc` sets `engine-strict=true`.
 
 There are two jobs in `publish-image.yml` on purpose: the token that can write packages is

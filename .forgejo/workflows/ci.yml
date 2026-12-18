@@ -22,12 +22,12 @@ jobs:
       # This alone is not enough, the token is also in the job environment, so `main`
       # must be protected too: all branches and tags, not only `main`
       # (see "Protect branches and tags" in .forgejo/README.md).
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       # Portfolio requires Node >= 24 (package.json engines + .npmrc engine-strict=true)
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
 
