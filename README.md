@@ -131,33 +131,28 @@ GitHub Actions (`.github/workflows/`) follow the same rule: move to a new versio
 
 ## Deployment
 
-The site is served as static files by nginx on a self-hosted VPS. Every push to `main` deploys it, through the `Release gate` workflow (`.github/workflows/release.yml`):
+The site is served as static files by nginx on a self-hosted VPS. It goes live from the private Forgejo copy of the repository, not from GitHub: the `Release gate` workflow of GitHub (`.github/workflows/release.yml`) only runs the release checks and publishes the image described below. It deploys nothing and holds no deploy secrets.
 
-1. `release-checks` runs the release checks; its `test:a11y` step generates `.output/public`, which is saved as the `site` artifact. A failing check means no deploy.
-2. `deploy` uploads that artifact with `rsync` over SSH, as the `portfolio-deploy` user. On the server its key is restricted by `rrsync -wo` to writing inside the site folder: it cannot open a shell, run commands or read files.
-3. A smoke test then checks the live site: `/`, `/es`, a project page, a CV PDF and a `_nuxt` asset must answer 200, an unknown path must answer 404, and `/_nuxt/builds/latest.json` must carry the id of the build just uploaded.
+How a release goes live:
 
-`rsync --delete-delay --delay-updates` moves the new files into place at the end and deletes old ones only after that, so a visitor never gets HTML that points at missing `_nuxt` files.
+1. A push to `main` runs `.forgejo/workflows/publish-image.yml`, which runs the checks, generates the site and packages it as an image in Forgejo's own registry. The job prints the image digest.
+2. The owner signs a tag `deploy-portfolio-<date>` that names that digest.
+3. A Forgejo workflow delivers the tag and the image to the server's drop-off folder, and the server applies them only after checking the owner's signature, then runs its smoke tests and rolls back by itself if they fail.
 
-Setup on GitHub:
-
-- Environment `production`, limited to the `main` branch, with the secrets `DEPLOY_SSH_KEY` (private key), `DEPLOY_KNOWN_HOSTS` (the server's pinned host key), `DEPLOY_HOST` and `DEPLOY_PORT`.
-- Repository variable `PORTFOLIO_DEPLOY`: the switch. Only `true` deploys; `gh variable set PORTFOLIO_DEPLOY --body false` stops deploys without changing code.
+The workflows, their variables and secrets, and the protection of branches and tags are in `.forgejo/README.md`. Setup, rollback and failures on the server are in the `vps-deploy` runbook of the `vps-infra` repository (`docs/runbooks/app-deploy.md`).
 
 Day to day:
 
-- **Deploy:** merge the release pull request `dev` → `main`.
-- **Roll back:** revert the merge commit on `main` through a pull request; its push deploys the previous build.
-- **Re-run a failed deploy:** `gh run rerun <run id> --failed` re-runs only the failed job and reuses the build artifact. The deploy only uploads if the run's commit is still the tip of `main`; otherwise it skips with a notice, so an old run can never overwrite a newer build.
+- **Deploy:** merge the release pull request `dev` → `main` on Forgejo, wait for the image, then sign the deploy tag.
 
 ## Site image on GitHub Container Registry
 
-Besides the `rsync` deploy above, every push to `main` also publishes the site as a container image. The server pulls images instead of receiving files: it applies only a tag signed by the owner that names the exact image digest, so the pipeline's job ends at producing the image and a signed statement of where it came from.
+Every push to `main` also publishes the site as a container image on GitHub. The server does not pull from here any more (it deploys the Forgejo image, above), and the rule is the same: it applies only a tag signed by the owner that names the exact image digest, so the pipeline's job ends at producing the image and a signed statement of where it came from.
 
 The `publish-image` job of the `Release gate` workflow (`.github/workflows/release.yml`) runs only on a push to `main` and only after `release-checks` has passed (`needs`). It:
 
 1. Looks in the registry for `sha-<commit>` (after logging in with the job token). If the tag already exists, the job was re-run: it reuses that digest, skips steps 2 to 5 and goes straight to step 6. Rebuilding would give new file dates, hence a new digest, and the push would move the tag away from a digest the owner may already have signed. Its contents were checked when it was first pushed.
-2. Downloads the `site` artifact (the build that just passed the accessibility tests, the same one `deploy` uploads) into `site-image/` and writes `site-image/version.json` with `node scripts/write-version.mjs`. The file holds only the full commit, `{"commit": "<40-character sha>"}`, and ends up served as `/version.json`. `npm run generate` does not create it, so local builds and the build tests never see it.
+2. Downloads the `site` artifact (the build that just passed the accessibility tests) into `site-image/` and writes `site-image/version.json` with `node scripts/write-version.mjs`. The file holds only the full commit, `{"commit": "<40-character sha>"}`, and ends up served as `/version.json`. `npm run generate` does not create it, so local builds and the build tests never see it.
 3. Builds `Dockerfile.site` with plain `docker build`: `FROM scratch` plus a `COPY` of `site-image/` into `/site/`, with no `RUN`, `CMD`, `ENTRYPOINT`, `ARG` or secrets. The image is never run, only unpacked. `.dockerignore` ignores everything except `site-image/` and always excludes `.env*` and `.git`.
 4. Checks the image before pushing anything (`scripts/verify-site-image.mjs`, tested by `tests/verify-site-image.test.ts`). It reads the layers of `docker save` and fails if there is anything that is not a regular file or a directory (symlinks, hard links, devices), any `.git` or `.env*` path, anything outside `/site/`, or if `/site/version.json` is missing or does not hold exactly this commit. A failing check means nothing is published.
 5. Pushes `ghcr.io/v-pelaez/portfolio-site:sha-<full commit sha>` (there is no `latest`), with the OCI labels `source` and `revision`.
