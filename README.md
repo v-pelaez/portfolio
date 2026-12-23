@@ -17,7 +17,7 @@ The source of the personal portfolio of Víctor Peláez, a full-stack TypeScript
 
 ## Getting started
 
-The repository is published as `v-pelaez/portfolio` on GitHub. Requires Node 24.15 or newer (npm 11). Installing and building need network access: the build downloads the Unbounded font and then serves it from the site itself.
+The repository is published as `v-pelaez/portfolio` on GitHub. Requires Node 24.15 or newer in the 24 line, or 26 and later (npm 11). Installing and building need network access: the build downloads the Unbounded font and then serves it from the site itself.
 
 ```bash
 git clone https://github.com/v-pelaez/portfolio.git
@@ -71,7 +71,7 @@ What runs on the private Forgejo instance (Node 24):
 
 `test:a11y` and `npm audit` are not run automatically. The workflows in `.github/workflows/` do not run: GitHub Actions is disabled on the copy.
 
-The tests that read the build (`seo-output`, `external-links` and part of `fonts`) are skipped locally when there is no `.output/public`, but fail in CI (`CI` set). To run them locally, run `npm test` after `npm run generate`.
+The tests that read the build (`seo-output`, `external-links` and part of `fonts`) are skipped when there is no `.output/public`; in CI (`CI` set), `seo-output` and `external-links` fail instead. To run them locally, run `npm test` after `npm run generate`.
 
 ## Manual scripts
 
@@ -98,7 +98,7 @@ When the pinned CV commit changes (`SHA` in `scripts/build-cv.mjs`), redo the En
 Dependencies are updated by hand, with no bots. The root `.npmrc` sets two rules for everyone who installs the project:
 
 - `min-release-age=7`: npm does not install versions published less than 7 days ago, so a hijacked or broken release has time to be detected and pulled. npm 11.10 or newer applies it; older npm versions silently ignore the rule (at most they print a warning), so check `npm -v` before updating.
-- `engine-strict=true`: npm refuses to install with a Node version that does not satisfy the `engines` field of the project or of any dependency, instead of only warning. Nuxt 4.7 needs Node 24.15 or newer.
+- `engine-strict=true`: npm refuses to install with a Node version that does not satisfy the `engines` field of the project or of any dependency, instead of only warning. Nuxt 4.7 needs Node 24.15 or newer in the 24 line, or 26 and later.
 
 Update routine:
 
