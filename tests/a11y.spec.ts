@@ -651,7 +651,7 @@ describe('texto sin cortes ni desbordes', () => {
   })
 })
 
-describe('cabecera: enlaces, sección activa y 1024px (PF-197)', () => {
+describe('cabecera: enlaces, sección activa y 1024px', () => {
   it.each(['/', '/es'])('%s: orden de enlaces, una sola línea a 1024px y sin desborde', async (path) => {
     const context = await browser.newContext({ viewport: { width: 1024, height: 800 } })
     const page = await context.newPage()
@@ -745,7 +745,7 @@ describe('cabecera: enlaces, sección activa y 1024px (PF-197)', () => {
   })
 })
 
-describe('Sobre mí, Enfoque y ticker (PF-199)', () => {
+describe('Sobre mí, Enfoque y ticker', () => {
   it.each(themes)('titular de Sobre mí con fondo sólido bg-bg y sin text-shadow en tema %s', async (theme) => {
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })
     await context.addInitScript((t) => localStorage.setItem('theme', t), theme)

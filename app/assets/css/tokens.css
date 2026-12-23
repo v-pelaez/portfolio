@@ -1,6 +1,6 @@
 /* Tokens Gruvbox: único sitio con colores literales. Light por defecto en :root; dark (opción B) con
    [data-theme="dark"] en <html>, que solo pone el script del head si localStorage.theme === 'dark'.
-   Contraste AA (PF-23, recalculado en PF-65). Ratios sobre --bg:
+   Contraste AA. Ratios sobre --bg:
    light: fg/display/focus 14.45, muted 5.74, hot 3.86 (solo texto >= 24px o decorativo),
    acid 2.23 (nunca texto, solo relleno/decoración); --field-fg sobre --field 6.27.
    dark: fg 14.45, muted 7.53, display 6.49, hot/acid/focus 7.79; --field-fg sobre --field 5.39. */

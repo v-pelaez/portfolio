@@ -5,7 +5,7 @@ import type { LocalizedText } from '../app/types/portfolio'
 import en from '../i18n/locales/en.json'
 import es from '../i18n/locales/es.json'
 
-// Reglas de redacción de PF-D100. Si una falla, no se «arregla» el test: se corrige el texto.
+// Reglas de redacción de los textos. Si una falla, no se «arregla» el test: se corrige el texto.
 
 const LOCALES = ['en', 'es'] as const
 
@@ -55,7 +55,7 @@ function offenders(fields: readonly Field[], re: RegExp) {
   return fields.filter((f) => re.test(f.text)).map((f) => f.where)
 }
 
-describe('copy rules (PF-D100)', () => {
+describe('copy rules', () => {
   it('shows no internal codes, tool names or private jargon', () => {
     expect(offenders(allTexts, /\b(CMP|GFA|RFP|PF)-\d+/)).toEqual([])
     expect(offenders(allTexts, /Agora|Forgejo|Gemini/)).toEqual([])
@@ -100,7 +100,7 @@ describe('copy rules (PF-D100)', () => {
   it('does not ship an unverified claim about Hnos. Peláez', () => {
     const p = projects.find((x) => x.slug === 'hnospelaez')!
     expect(offenders(projectFields(p), /gratis|gratuito|free hosting|CLIENT/i)).toEqual([])
-    // PF-132: the owner confirmed the CLIENT and OPEN_SOURCE badges (the licence file is another ticket)
+    // The owner confirmed the CLIENT and OPEN_SOURCE badges (the licence file is another ticket)
     expect(p.badges).toEqual(['PRODUCTION', 'OPEN_SOURCE', 'CLIENT'])
   })
 

@@ -1,7 +1,7 @@
 import type { PortfolioProject } from '../types/portfolio'
 
 // Catálogo ordenado: la posición en el array define el índice visible (01, 02...).
-// Textos reescritos en PF-115 siguiendo PF-D100 (capas para RR. HH. y para el lead técnico, sin disculpas, voz única en ES y EN).
+// Reglas de redacción de los textos (capas para RR. HH. y para el lead técnico, sin disculpas, voz única en ES y EN).
 // Los textos TODO: son placeholders; `npm run check:content` falla hasta que se sustituyan.
 export const projects: readonly PortfolioProject[] = [
   {
@@ -89,7 +89,7 @@ export const projects: readonly PortfolioProject[] = [
       'Nginx',
     ],
     links: {},
-    // Capturas en modo oscuro con una campaña ficticia (PF-158): ficha de un personaje como la ve su jugador, comparativa de cambios de una propuesta, editor de fragmentos y búsqueda con retratos. El vídeo demo (PF-26) las usará de póster
+    // Capturas en modo oscuro con una campaña ficticia: ficha de un personaje como la ve su jugador, comparativa de cambios de una propuesta, editor de fragmentos y búsqueda con retratos. El vídeo demo las usará de póster
     media: {
       kind: 'image',
       images: [
@@ -369,7 +369,7 @@ export const projects: readonly PortfolioProject[] = [
       live: 'https://hermanospelaez.com',
       github: 'https://github.com/v-pelaez/hnospelaez',
     },
-    // Una sola captura (PF-158): la portada con el botón completo. El resto de vistas muestran datos personales reales del taller
+    // Una sola captura: la portada con el botón completo. El resto de vistas muestran datos personales reales del taller
     media: {
       kind: 'image',
       images: [

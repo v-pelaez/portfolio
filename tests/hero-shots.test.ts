@@ -60,7 +60,7 @@ describe('miniaturas del hero', () => {
   })
 })
 
-describe('capturas nuevas en el hero (PF-150)', () => {
+describe('capturas nuevas en el hero', () => {
   it('incluye todas las capturas de la galería de cada proyecto', () => {
     const slugs = new Set(HERO_SHOTS.map((s) => s.slug))
     for (const p of projects) {

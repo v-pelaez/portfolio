@@ -6,7 +6,7 @@ import ExperienceList from './ExperienceList.vue'
 
 defineProps<{ locale: LocaleCode; localePath: (path: string) => string }>()
 
-// Por qué: sección propia tras los proyectos y antes del enfoque. PF-116 la había subido justo tras el ticker; PF-156 revierte ese orden y los proyectos vuelven a ir primero.
+// Por qué: sección propia tras los proyectos y antes del enfoque. Estuvo justo tras el ticker; se revirtió ese orden y los proyectos vuelven a ir primero.
 // El cruce cae en la P de EXPERIENCE / EXPERIENCIA; la regla de letras vive en crossedHeadlines
 const { t } = useI18n()
 const title = computed(() => t('experience.title'))

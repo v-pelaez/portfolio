@@ -9,7 +9,7 @@ import es from '../i18n/locales/es.json'
 
 const src = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 
-describe('experience on the home (PF-116)', () => {
+describe('experience on the home', () => {
   it('is its own section after the selected work and before the focus', () => {
     const page = src('app/pages/index.vue')
     const order = ['<HomeTicker', '<HomeSelectedWork', '<HomeExperienceSection', '<HomeEngineeringFocus'].map((t) =>
@@ -63,7 +63,7 @@ async function renderList(locale: 'en' | 'es') {
   return renderToString(app)
 }
 
-describe('rich text in the experience (PF-157)', () => {
+describe('rich text in the experience', () => {
   it.each(['en', 'es'] as const)('%s: has bold text and at most one <strong> per point', async (locale) => {
     const html = await renderList(locale)
     expect(html).toMatch(/<strong[^>]*>/)

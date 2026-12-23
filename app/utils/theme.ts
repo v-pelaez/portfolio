@@ -7,7 +7,7 @@ export function isTheme(value: unknown): value is Theme {
   return value === 'dark' || value === 'light'
 }
 
-// Orden de decisión: preferencia guardada -> light. No se mira prefers-color-scheme (PF-D55).
+// Orden de decisión: preferencia guardada -> light. No se mira prefers-color-scheme.
 // Recibe la lectura ya hecha (no toca window) para poder probarla en node.
 export function resolveTheme(stored: unknown): Theme {
   return isTheme(stored) ? stored : DEFAULT_THEME
