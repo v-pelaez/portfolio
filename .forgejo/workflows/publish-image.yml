@@ -22,14 +22,13 @@ jobs:
       # This alone is not enough, the token is also in the job environment, so `main`
       # must be protected too: all branches and tags, not only `main`
       # (see "Protect branches and tags" in .forgejo/README.md).
-      # actions/* stay on v4, the line tested with Forgejo runners. v7 needs a runner that runs
-      # node24 actions: test it before moving.
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      # actions/* v7 runs on node24, so the Forgejo runner has to support node24 actions
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       # Portfolio requires Node >= 24 (package.json engines + .npmrc engine-strict=true)
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
 
@@ -80,7 +79,7 @@ jobs:
     runs-on: docker
     steps:
       # For the scripts, not for the site, which is the artifact
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
