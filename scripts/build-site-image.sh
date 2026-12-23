@@ -21,7 +21,6 @@
 set -euo pipefail
 
 # The only lines a site needs to change when it copies this script.
-# Keep the labels in step with Dockerfile.site.
 TITLE="portfolio-site"
 DESCRIPTION="Static build of the Portfolio site, packaged to be unpacked, not run"
 LICENSE="MIT"
@@ -55,7 +54,7 @@ for tool in skopeo tar node sha256sum; do
   fi
 done
 
-# Same as the Dockerfile's REPO_URL: the server and repository the runner reports,
+# The server and repository the runner reports,
 # or the default when run by hand
 if [ -n "${GITHUB_SERVER_URL:-}" ] && [ -n "${GITHUB_REPOSITORY:-}" ]; then
   repo_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
@@ -66,14 +65,14 @@ fi
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-# One layer with the site under /site/, like `COPY site/ /site/` in the Dockerfile.
+# One layer with the site under /site/, as `COPY site/ /site/` would do.
 # Sorted names and a fixed owner and date, so the same site gives the same layer
 tar -C "$context_dir" --sort=name --owner=0 --group=0 --numeric-owner --mtime=@0 \
   -cf "$work/layer.tar" site
 diff_id=$(sha256sum "$work/layer.tar" | cut -d' ' -f1)
 
 # The image description. The platform is written here, so it is checked below rather than
-# left empty. The labels match Dockerfile.site
+# left empty.
 node -e '
   const fs = require("fs")
   const [dir, diffId, title, description, source, revision, licenses] = process.argv.slice(1)
