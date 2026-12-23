@@ -1,6 +1,6 @@
 import type { LocaleCode, LocalizedText } from '../types/portfolio'
 
-// Trayectoria del bloque About (PF-96, reescrita en PF-115 con PF-D100).
+// Trayectoria del bloque About.
 // Fechas confirmadas por el owner: prácticas feb–abr 2026, bootcamp de finales de abril a junio de 2026.
 // Reglas: duraciones exactas, sin nombrar al cliente, «co-coordinación» (nunca «colíder»).
 // Appian solo vive aquí (Formación) y en la línea secundaria de FOCUS (focus.also): no añadirlo al stack de los proyectos, a las columnas de FOCUS ni al kicker.

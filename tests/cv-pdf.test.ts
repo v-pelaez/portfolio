@@ -21,7 +21,7 @@ describe.each(['en', 'es'] as const)('CV PDF (%s)', (lang) => {
   })
 
   it('does not use the abbreviation TFG', async () => {
-    // Terminología PF-D100: siempre «proyecto final» / «final project»
+    // Terminología: siempre «proyecto final» / «final project»
     expect(await pdfText(lang)).not.toMatch(/\bTFG\b/)
   })
 

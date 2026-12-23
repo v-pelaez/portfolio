@@ -12,7 +12,7 @@ export interface CrossedWordParts {
   tail: string
 }
 
-// Letras que se ven bien cruzadas en mayúscula junto a Unbounded (PF-D39).
+// Letras que se ven bien cruzadas en mayúscula junto a Unbounded.
 export const CROSSABLE_LETTERS = ['O', 'C', 'G', 'Q', 'A', 'S', 'M', 'W', 'P', 'N'] as const
 
 export function isCrossableLetter(char: string): boolean {

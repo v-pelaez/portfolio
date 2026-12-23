@@ -63,7 +63,7 @@ describe('AboutSection', () => {
   })
 })
 
-describe('EngineeringFocus and HomeTicker (PF-199)', () => {
+describe('EngineeringFocus and HomeTicker', () => {
   it('orders focus columns as backend, frontend, delivery', () => {
     const src = readFileSync(join(process.cwd(), 'app/components/home/EngineeringFocus.vue'), 'utf8')
     expect(src).toContain("const KEYS = ['backend', 'frontend', 'delivery'] as const")
