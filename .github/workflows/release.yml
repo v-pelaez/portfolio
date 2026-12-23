@@ -1,10 +1,9 @@
 name: Release gate
 
 # Comprobaciones propias de `main`; lint, typecheck, generate y test ya los corre ci.yml en todas las ramas.
-# `main` está protegida por el ruleset `protect-main`: exige pull request con los checks `check` y `release-checks`
-# en verde, y prohíbe force push y borrado de la rama.
-# Este workflow solo comprueba: la imagen del sitio se publica y se despliega desde Forgejo, con una
-# etiqueta firmada por el dueño (ver `.forgejo/README.md`).
+# Ahora no se ejecuta en ningún sitio: el repo de GitHub es solo una copia, con Actions desactivado, y Forgejo
+# ignora `.github/`. `check:content` y `check:links` corren en `.forgejo/workflows/publish-image.yml`;
+# `test:a11y` y `npm audit` se lanzan a mano.
 on:
   pull_request:
     branches: [main]

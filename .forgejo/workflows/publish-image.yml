@@ -43,8 +43,7 @@ jobs:
 
       # generate before test: build tests read .output/public and fail under CI=true if missing.
       # test:a11y is intentionally omitted here because the node:22-bookworm runner has no
-      # Microsoft Edge and no privileges for Chromium's sandbox (it stays in GitHub release.yml
-      # and local runs).
+      # Microsoft Edge and no privileges for Chromium's sandbox (it is run by hand).
       - name: Generate static site
         run: npm run generate
 

@@ -33,7 +33,7 @@ describe('parseRichText', () => {
   })
 })
 
-describe('parseInline: énfasis y enlaces internos (PF-D154)', () => {
+describe('parseInline: énfasis y enlaces internos', () => {
   it('reconoce **negrita**, *cursiva* y [texto](/ruta)', () => {
     expect(parseInline('a **b** c *d* e [f](/projects/x) g')).toEqual([
       { type: 'text', value: 'a ' },

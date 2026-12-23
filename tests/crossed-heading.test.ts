@@ -111,7 +111,7 @@ describe('CrossedHeading', () => {
   })
 })
 
-describe('crossed letter rule (PF-D39)', () => {
+describe('crossed letter rule', () => {
   const allowed = [...CROSSABLE_LETTERS] as string[]
   const pick = (obj: unknown, key: string) =>
     key.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown>)[k], obj) as string
@@ -151,14 +151,14 @@ describe('crossed letter rule (PF-D39)', () => {
     expect(html).not.toContain('normal-case')
   })
 
-  it('crosses the P in EXPERIENCE and EXPERIENCIA (PF-D124)', () => {
+  it('crosses the P in EXPERIENCE and EXPERIENCIA', () => {
     for (const messages of [en, es]) {
       const text = messages.experience.title
       expect(splitCrossed(text, headlineCrossIndex('experience.title', text)).crossed).toBe('P')
     }
   })
 
-  it('never crosses the first letter of a headline or project (PF-D124)', () => {
+  it('never crosses the first letter of a headline or project', () => {
     for (const messages of [en, es]) {
       for (const { key } of crossedHeadlines) {
         const text = pick(messages, key)
@@ -170,7 +170,7 @@ describe('crossed letter rule (PF-D39)', () => {
     }
   })
 
-  it('no two projects in the list share a crossed letter (PF-D124)', () => {
+  it('no two projects in the list share a crossed letter', () => {
     const letters = projects.map((p) => Array.from(p.title)[p.crossedIndex]!.toUpperCase())
     expect(new Set(letters).size).toBe(letters.length)
   })
@@ -180,7 +180,7 @@ describe('crossed letter rule (PF-D39)', () => {
     expect(splitCrossed(c.title, c.crossedIndex).crossed.toUpperCase()).toBe('N')
   })
 
-  it('repeats no crossed letter in more than two headlines (PF-D124)', () => {
+  it('repeats no crossed letter in more than two headlines', () => {
     const letters = [
       ...crossedHeadlines.map((h) => h.letter),
       ...projects.map((p) => Array.from(p.title)[p.crossedIndex]!.toUpperCase()),

@@ -3,7 +3,7 @@ import { renderToString } from 'vue/server-renderer'
 import { describe, expect, it } from 'vitest'
 import ActionIcon, { type ActionKind } from '../app/components/home/ActionIcon.vue'
 
-// Record obliga a listar aquí cualquier kind nuevo (typecheck); el nombre Lucide fija el símbolo de cada acción (PF-D125)
+// Record obliga a listar aquí cualquier kind nuevo (typecheck); el nombre Lucide fija el símbolo de cada acción
 const symbols: Record<ActionKind, string> = {
   go: 'arrow-right',
   reach: 'arrow-up-right',

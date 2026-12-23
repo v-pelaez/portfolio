@@ -33,7 +33,7 @@ describe('externalWithoutNewTab', () => {
   })
 })
 
-describe('internal links (PF-157)', () => {
+describe('internal links', () => {
   it('do not count as external: a localized path needs no target', () => {
     expect(externalWithoutNewTab('<a href="/es/projects/gearflow-api" class="rich-link">x</a>', ['vpelaez.com'])).toEqual([])
   })

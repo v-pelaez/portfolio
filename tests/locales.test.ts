@@ -17,13 +17,13 @@ describe('locales', () => {
     expect(keyPaths(load('es')).sort()).toEqual(keyPaths(load('en')).sort())
   })
 
-  it('both locales have the about.experience labels (PF-96)', () => {
+  it('both locales have the about.experience labels', () => {
     for (const name of ['en', 'es']) {
       expect(keyPaths(load(name)).filter((k) => k.startsWith('about.experience.')).length).toBeGreaterThan(0)
     }
   })
 
-  it('both locales have nav.experience (PF-197)', () => {
+  it('both locales have nav.experience', () => {
     for (const name of ['en', 'es']) {
       const l = load(name) as { nav: Record<string, string> }
       expect(l.nav.experience).toBeTruthy()
