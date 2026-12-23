@@ -3,7 +3,7 @@
 The source of the personal portfolio of Víctor Peláez, a full-stack TypeScript developer: a home page and one case study per project, in English and Spanish.
 
 - **Stack:** Nuxt 4 (static site generation), Vue 3, TypeScript in strict mode, Tailwind CSS v4, Nuxt i18n, Vitest.
-- **Live:** [vpelaez.com](https://vpelaez.com), deployed automatically from `main` (see [Deployment](#deployment)).
+- **Live:** [vpelaez.com](https://vpelaez.com), released from `main` with a tag signed by the owner (see [Deployment](#deployment)).
 
 ## Highlights
 
@@ -131,49 +131,15 @@ GitHub Actions (`.github/workflows/`) follow the same rule: move to a new versio
 
 ## Deployment
 
-The site is served as static files by nginx on a self-hosted VPS. It goes live from the private Forgejo copy of the repository, not from GitHub: the `Release gate` workflow of GitHub (`.github/workflows/release.yml`) only runs the release checks and publishes the image described below. It deploys nothing and holds no deploy secrets.
+The site is served as static files by nginx on a self-hosted VPS. A push does not deploy anything on its own:
 
-How a release goes live:
+1. A push to `main` on the private Forgejo instance runs the checks and publishes the site as a container image, tagged with the commit.
+2. The owner signs a `deploy-portfolio-*` tag that names the exact digest of that image.
+3. A workflow delivers the tag and the image to the VPS, which checks the signature before serving the new site, then runs its smoke tests (a few requests to the live site) and rolls back to the previous version by itself if they fail.
 
-1. A push to `main` runs `.forgejo/workflows/publish-image.yml`, which runs the checks, generates the site and packages it as an image in Forgejo's own registry. The job prints the image digest.
-2. The owner signs a tag `deploy-portfolio-<date>` that names that digest.
-3. A Forgejo workflow delivers the tag and the image to the server's drop-off folder, and the server applies them only after checking the owner's signature, then runs its smoke tests and rolls back by itself if they fail.
+The workflows, their variables and secrets are described in [.forgejo/README.md](.forgejo/README.md). Setup, rollback and failures on the server are in the `vps-deploy` runbook of the private infrastructure repository `vps-infra` (`docs/runbooks/app-deploy.md`). `/version.json` on the live site names the commit being served.
 
-The workflows, their variables and secrets, and the protection of branches and tags are in `.forgejo/README.md`. Setup, rollback and failures on the server are in the `vps-deploy` runbook of the `vps-infra` repository (`docs/runbooks/app-deploy.md`).
-
-Day to day:
-
-- **Deploy:** merge the release pull request `dev` → `main` on Forgejo, wait for the image, then sign the deploy tag.
-
-## Site image on GitHub Container Registry
-
-Every push to `main` also publishes the site as a container image on GitHub. The server does not pull from here any more (it deploys the Forgejo image, above), and the rule is the same: it applies only a tag signed by the owner that names the exact image digest, so the pipeline's job ends at producing the image and a signed statement of where it came from.
-
-The `publish-image` job of the `Release gate` workflow (`.github/workflows/release.yml`) runs only on a push to `main` and only after `release-checks` has passed (`needs`). It:
-
-1. Looks in the registry for `sha-<commit>` (after logging in with the job token). If the tag already exists, the job was re-run: it reuses that digest, skips steps 2 to 5 and goes straight to step 6. Rebuilding would give new file dates, hence a new digest, and the push would move the tag away from a digest the owner may already have signed. Its contents were checked when it was first pushed.
-2. Downloads the `site` artifact (the build that just passed the accessibility tests) into `site-image/` and writes `site-image/version.json` with `node scripts/write-version.mjs`. The file holds only the full commit, `{"commit": "<40-character sha>"}`, and ends up served as `/version.json`. `npm run generate` does not create it, so local builds and the build tests never see it.
-3. Builds `Dockerfile.site` with plain `docker build`: `FROM scratch` plus a `COPY` of `site-image/` into `/site/`, with no `RUN`, `CMD`, `ENTRYPOINT`, `ARG` or secrets. The image is never run, only unpacked. `.dockerignore` ignores everything except `site-image/` and always excludes `.env*` and `.git`.
-4. Checks the image before pushing anything (`scripts/verify-site-image.mjs`, tested by `tests/verify-site-image.test.ts`). It reads the layers of `docker save` and fails if there is anything that is not a regular file or a directory (symlinks, hard links, devices), any `.git` or `.env*` path, anything outside `/site/`, or if `/site/version.json` is missing or does not hold exactly this commit. A failing check means nothing is published.
-5. Pushes `ghcr.io/v-pelaez/portfolio-site:sha-<full commit sha>` (there is no `latest`), with the OCI labels `source` and `revision`.
-6. Creates a build provenance attestation for that digest with `actions/attest-build-provenance`, stored in the registry next to the image, and verifies it with `gh attestation verify`.
-
-Verify an image by hand (needs `gh` signed in; the digest is in the run summary):
-
-```bash
-gh attestation verify oci://ghcr.io/v-pelaez/portfolio-site@sha256:<digest> --repo v-pelaez/portfolio
-```
-
-The output names the repository and the commit. To run the image check locally, build the site, copy `.output/public` to `site-image/`, then:
-
-```bash
-node scripts/write-version.mjs site-image "$(git rev-parse HEAD)"
-docker build -f Dockerfile.site -t portfolio-site:local .
-docker save portfolio-site:local -o site-image.tar
-node scripts/verify-site-image.mjs site-image.tar "$(git rev-parse HEAD)"
-```
-
-Pending owner step: GHCR creates the package as private. After the first push to `main`, make `portfolio-site` public (GitHub, Packages, `portfolio-site`, Package settings, Change visibility), so the server can pull it without credentials. Once the pull-based deploy replaces `deploy`, that job can be removed.
+GitHub only runs the checks (`ci.yml` and the `Release gate` workflow).
 
 ## About this repository
 

@@ -1,8 +1,6 @@
 node_modules
 .nuxt
 .output
-site-image
-site-image.tar
 .data
 dist
 .env
