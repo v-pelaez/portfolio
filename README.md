@@ -17,7 +17,7 @@ The source of the personal portfolio of Víctor Peláez, a full-stack TypeScript
 
 ## Getting started
 
-The repository is published as `v-pelaez/portfolio` on GitHub. Requires Node 24 or newer (npm 11). Installing and building need network access: the build downloads the Unbounded font and then serves it from the site itself.
+The repository is published as `v-pelaez/portfolio` on GitHub. Requires Node 24.15 or newer (npm 11). Installing and building need network access: the build downloads the Unbounded font and then serves it from the site itself.
 
 ```bash
 git clone https://github.com/v-pelaez/portfolio.git
@@ -71,7 +71,7 @@ What runs on the private Forgejo instance (Node 24):
 
 `test:a11y` and `npm audit` are not run automatically. The workflows in `.github/workflows/` do not run: GitHub Actions is disabled on the copy.
 
-The tests that read the build (`seo-output`, `external-links`) are skipped locally when there is no `.output/public`, but fail in CI (`CI` set). To run them locally, run `npm test` after `npm run generate`.
+The tests that read the build (`seo-output`, `external-links` and part of `fonts`) are skipped locally when there is no `.output/public`, but fail in CI (`CI` set). To run them locally, run `npm test` after `npm run generate`.
 
 ## Manual scripts
 

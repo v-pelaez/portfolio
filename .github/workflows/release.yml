@@ -1,6 +1,6 @@
 name: Release gate
 
-# Comprobaciones propias de `main`; lint, typecheck, generate y test ya los corre ci.yml en todas las ramas.
+# Comprobaciones propias de `main`, pensadas para complementar a ci.yml (lint, typecheck, generate y test).
 # Ahora no se ejecuta en ningún sitio: el repo de GitHub es solo una copia, con Actions desactivado, y Forgejo
 # ignora `.github/`. `check:content` y `check:links` corren en `.forgejo/workflows/publish-image.yml`;
 # `test:a11y` y `npm audit` se lanzan a mano.

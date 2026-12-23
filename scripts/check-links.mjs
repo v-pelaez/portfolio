@@ -1,7 +1,7 @@
 // Falla si algún enlace externo no responde 200 o si queda un placeholder (`TODO:` o `example.com`).
-// Necesita red, por eso NO forma parte de `npm run check` ni de ci.yml: corre en el gate de `main`
-// (.github/workflows/release.yml) y se puede lanzar a mano antes de publicar.
-// Excepciones: no se pide nada bajo el origen de `site.url` (la web no existe hasta desplegar `main`)
+// Necesita red, por eso NO forma parte de `npm run check` ni de ci.yml: corre en cada push a `main`
+// (.forgejo/workflows/publish-image.yml) y se puede lanzar a mano antes de publicar.
+// Excepciones: no se pide nada bajo el origen de `site.url` (las páginas nuevas no existen hasta desplegar `main`)
 // y se aceptan el 999 y el 429 solo de LinkedIn.
 // Los ficheros, el `fetch` y `siteUrl` son inyectables para probarlo sin tocar la red.
 import { readFileSync } from 'node:fs'
