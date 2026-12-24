@@ -1,14 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { extractText, getDocumentProxy } from 'unpdf'
+import { extractLinks, extractText, getDocumentProxy } from 'unpdf'
 import { ALLOWED_EMAIL, findHtmlLeaks, findLeaks, sanitizeCv } from '../scripts/cv/sanitize.mjs'
 
 // Se lee el texto de los PDF versionados (lo que de verdad se descarga), no el HTML de origen:
 // así el test también cazaría un PDF regenerado a mano o con otro script. unpdf es pdf.js
 // empaquetado sin dependencias, pensado para Node; el texto del script no serviría para esto.
-async function pdfText(lang: 'en' | 'es') {
+async function pdfDocument(lang: 'en' | 'es') {
   const data = new Uint8Array(readFileSync(new URL(`../public/cv/victor-pelaez-fullstack-${lang}.pdf`, import.meta.url)))
-  const { text } = await extractText(await getDocumentProxy(data), { mergePages: true })
+  return getDocumentProxy(data)
+}
+
+async function pdfText(lang: 'en' | 'es') {
+  const { text } = await extractText(await pdfDocument(lang), { mergePages: true })
   return text
 }
 
@@ -23,6 +27,21 @@ describe.each(['en', 'es'] as const)('CV PDF (%s)', (lang) => {
   it('does not use the abbreviation TFG', async () => {
     // Terminología: siempre «proyecto final» / «final project»
     expect(await pdfText(lang)).not.toMatch(/\bTFG\b/)
+  })
+
+  it('fits on one page', async () => {
+    expect((await pdfDocument(lang)).numPages).toBe(1)
+  })
+
+  it('lists the gearflow-api project and no Cloudflare hosting', async () => {
+    const text = await pdfText(lang)
+    expect(text).toContain('gearflow-api')
+    expect(text).not.toMatch(/cloudflare/i)
+  })
+
+  it('links to the portfolio in its own language', async () => {
+    const { links } = await extractLinks(await pdfDocument(lang))
+    expect(links.flat()).toContain(lang === 'es' ? 'https://vpelaez.com/es' : 'https://vpelaez.com/')
   })
 
   it('shows the name and the role', async () => {

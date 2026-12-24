@@ -113,7 +113,7 @@
         "items": [
           "Docker",
           "Git/GitHub Actions",
-          "Cloudflare",
+          "Nginx",
           "Testing (Vitest/Supertest)",
           "ESLint/Prettier",
           "Arquitectura proporcional al problema"
