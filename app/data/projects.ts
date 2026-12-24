@@ -205,8 +205,8 @@ export const projects: readonly PortfolioProject[] = [
         es: 'Demostrar que aguanta peticiones simultáneas. Una prueba de extremo a extremo contra un PostgreSQL real lanza 10 confirmaciones simultáneas sobre la misma unidad y fechas: **gana exactamente una, las otras nueve reciben un 409** y nunca hay un error de servidor. El *playground* `/demo` lo muestra con cinco confirmaciones en paralelo: una confirmada y cuatro rechazadas.',
       },
       {
-        en: 'Making the decisions checkable. The repository documents [36 architecture decisions](https://github.com/v-pelaez/gearflow-api/tree/main/docs/adr) (ADR), two of them superseded by later ones, with their context, discarded alternatives and consequences.',
-        es: 'Hacer las decisiones comprobables. El repositorio documenta [36 decisiones de arquitectura](https://github.com/v-pelaez/gearflow-api/tree/main/docs/adr) (ADR), dos de ellas sustituidas por otras posteriores, con su contexto, las alternativas descartadas y las consecuencias.',
+        en: 'Making the decisions checkable. The repository documents [38 architecture decisions](https://github.com/v-pelaez/gearflow-api/tree/main/docs/adr) (ADR), two of them superseded by later ones, with their context, discarded alternatives and consequences.',
+        es: 'Hacer las decisiones comprobables. El repositorio documenta [38 decisiones de arquitectura](https://github.com/v-pelaez/gearflow-api/tree/main/docs/adr) (ADR), dos de ellas sustituidas por otras posteriores, con su contexto, las alternativas descartadas y las consecuencias.',
       },
       {
         en: 'Putting the requirement to the test with a real case. A web channel lets in-store and online rentals hit the same inventory at once, which is where the no-overlap requirement would break. The API documentation uses Scalar instead of Swagger UI because it is easier for reviewers ([ADR 0017](https://github.com/v-pelaez/gearflow-api/blob/main/docs/adr/0017-scalar-instead-of-swagger-ui.md)).',
@@ -248,7 +248,7 @@ export const projects: readonly PortfolioProject[] = [
       'Vitest',
       'Supertest',
       'Docker',
-      'GitHub Actions',
+      'CI/CD',
     ],
     links: {
       live: 'https://gearflow.vpelaez.com/demo',
@@ -290,8 +290,8 @@ export const projects: readonly PortfolioProject[] = [
     category: 'FRONTEND',
     badges: ['PRODUCTION', 'OPEN_SOURCE', 'CLIENT'],
     summary: {
-      en: 'Website for a carpentry workshop in Huelva, with brand, photography and site all made from scratch.\n\nIt replaces a WordPress site with a €47-a-month maintenance plan. The new site has no server or content management system to maintain, the only cost is the domain, and after a technical review it **scores 100 in SEO and accessibility**.',
-      es: 'Web de una carpintería de Huelva, con marca, fotografía y sitio hechos desde cero.\n\nSustituye a un WordPress con un plan de mantenimiento de 47 € al mes. La nueva web no tiene servidor ni gestor de contenidos que mantener, el único coste es el dominio y, tras una revisión técnica, **obtiene 100 en SEO y en accesibilidad**.',
+      en: 'Website for a carpentry workshop in Huelva, with brand, photography and site all made from scratch.\n\nIt replaces a WordPress site with a €47-a-month maintenance plan. The new site has no content management system to maintain, hosting costs about €5 a month, and after a technical review it **scores 100 in SEO and accessibility**.',
+      es: 'Web de una carpintería de Huelva, con marca, fotografía y sitio hechos desde cero.\n\nSustituye a un WordPress con un plan de mantenimiento de 47 € al mes. La nueva web no tiene gestor de contenidos que mantener, el alojamiento cuesta unos 5 € al mes y, tras una revisión técnica, **obtiene 100 en SEO y en accesibilidad**.',
     },
     context: {
       en: "My father's carpentry workshop, now run by my brothers, had a WordPress site. It was slow to navigate, ranked poorly in search and **its maintenance cost €47 a month**.\n\nI designed the brand, took photos of the workshop and rebuilt the site as a static one. Real work for a real business.",
@@ -300,12 +300,12 @@ export const projects: readonly PortfolioProject[] = [
     decisions: [
       {
         title: {
-          en: 'A site with no server or content management system to maintain',
-          es: 'Una web sin servidor ni gestor de contenidos que mantener',
+          en: 'A site with no content management system to maintain',
+          es: 'Una web sin gestor de contenidos que mantener',
         },
         description: {
-          en: 'The site went **from a €47-a-month maintenance offer to €0**: only the annual domain is paid for. Every page is generated in advance with Nuxt and the catalogue is a versioned JSON file, so there is no content management system to update. The catalogue changes only a few times a year, so editing a JSON file and regenerating the site is a matter of minutes. A content management system would add cost and maintenance for something that rarely changes. I discarded staying on WordPress because of that cost and the maintenance load.',
-          es: 'La web pasó **de una oferta de mantenimiento de 47 € al mes a 0 €**: solo se paga el dominio anual. Todas las páginas se generan de antemano con Nuxt y el catálogo es un archivo JSON versionado, así que no hay gestor de contenidos que actualizar. El catálogo cambia solo unas pocas veces al año, así que editar un JSON y regenerar la web es cuestión de minutos. Un gestor de contenidos añadiría coste y mantenimiento para algo que casi nunca cambia. Descarté seguir con WordPress por ese coste y por la carga de mantenimiento.',
+          en: 'The site went **from a €47-a-month maintenance offer to hosting at about €5 a month**. Every page is generated in advance with Nuxt and the content is versioned with the code, so there is no content management system to update. The content changes only a few times a year, so editing it and publishing the site again is a matter of minutes. A content management system would add cost and maintenance for something that rarely changes. I discarded staying on WordPress because of that cost and the maintenance load.',
+          es: 'La web pasó **de una oferta de mantenimiento de 47 € al mes a un alojamiento de unos 5 € al mes**. Todas las páginas se generan de antemano con Nuxt y el contenido se versiona junto al código, así que no hay gestor de contenidos que actualizar. El contenido cambia solo unas pocas veces al año, así que editarlo y volver a publicar la web es cuestión de minutos. Un gestor de contenidos añadiría coste y mantenimiento para algo que casi nunca cambia. Descarté seguir con WordPress por ese coste y por la carga de mantenimiento.',
         },
       },
       {
@@ -314,8 +314,8 @@ export const projects: readonly PortfolioProject[] = [
           es: 'Componentes reutilizables en lugar de HTML escrito a mano',
         },
         description: {
-          en: 'I chose Nuxt and Vue for **development speed**, not for runtime performance: header, footer and catalogue cards are components I write once and fill from JSON, and static generation still sends visitors ready-made HTML. I discarded hand-written HTML and CSS: it would have shipped less JavaScript but taken longer to build and maintain.',
-          es: 'Elegí Nuxt y Vue por **rapidez de desarrollo**, no por rendimiento en el navegador: cabecera, pie y tarjetas del catálogo son componentes que escribo una vez y relleno desde JSON, y la generación estática sigue enviando al visitante HTML ya hecho. Descarté HTML y CSS a mano: habría enviado menos JavaScript, pero habría tardado más en construirse y mantenerse.',
+          en: 'I chose Nuxt and Vue for **development speed**, not for runtime performance: header, footer and page sections are components I write once, the client logos come from a data file, and static generation still sends visitors ready-made HTML. I discarded hand-written HTML and CSS: it would have shipped less JavaScript but taken longer to build and maintain.',
+          es: 'Elegí Nuxt y Vue por **rapidez de desarrollo**, no por rendimiento en el navegador: cabecera, pie y secciones de la página son componentes que escribo una vez, los logotipos de clientes salen de un archivo de datos, y la generación estática sigue enviando al visitante HTML ya hecho. Descarté HTML y CSS a mano: habría enviado menos JavaScript, pero habría tardado más en construirse y mantenerse.',
         },
       },
       {
@@ -324,8 +324,8 @@ export const projects: readonly PortfolioProject[] = [
           es: 'Contacto directo por WhatsApp y correo, sin formulario',
         },
         description: {
-          en: 'WhatsApp (`wa.me`) and email (`mailto:`) links replace a contact form, which would have needed a server and spam protection.',
-          es: 'Los enlaces de WhatsApp (`wa.me`) y de correo (`mailto:`) sustituyen a un formulario, que habría necesitado un servidor y protegerse del spam.',
+          en: 'WhatsApp (`wa.me`) and email (`mailto:`) links replace a contact form, which would have needed server-side code and spam protection.',
+          es: 'Los enlaces de WhatsApp (`wa.me`) y de correo (`mailto:`) sustituyen a un formulario, que habría necesitado código de servidor y protegerse del spam.',
         },
       },
     ],
@@ -335,22 +335,22 @@ export const projects: readonly PortfolioProject[] = [
         es: 'Hacer que la elección de cookies del visitante funcione. El banner no aplicaba la elección y un segundo banner duplicaba la lógica; los unifiqué en uno solo. Con el modo de consentimiento de Google (Consent Mode v2), todas las señales empiezan denegadas y el script de analítica solo se carga si el visitante acepta. Las trazas de red muestran **cero peticiones a Google antes de aceptar o tras rechazar**, y un enlace en el pie reabre el banner.',
       },
       {
-        en: 'Measuring before claiming. The technical review of the preview version raised **accessibility from 95 to 100 and best practices from 82 to 100**. In production (Lighthouse 13.6, mobile, median of three runs), SEO and accessibility are 100 and the main content appears in about 0.7 seconds. Best practices reads 81 because of an anti-bot script that Cloudflare injects, and performance is 74.',
-        es: 'Medir antes de afirmar. La revisión técnica de la versión de prueba subió **la accesibilidad de 95 a 100 y las buenas prácticas de 82 a 100**. En producción (Lighthouse 13.6, móvil, mediana de tres ejecuciones), SEO y accesibilidad son 100 y el contenido principal aparece en unos 0,7 segundos. Las buenas prácticas marcan 81 por un script antibots que inyecta Cloudflare, y el rendimiento es 74.',
+        en: 'Measuring before claiming. The technical review of the preview version raised **accessibility from 95 to 100 and best practices from 82 to 100**. In production (Lighthouse 13.9, mobile, median of three runs), accessibility, best practices and SEO are 100, and the page loads smoothly.',
+        es: 'Medir antes de afirmar. La revisión técnica de la versión de prueba subió **la accesibilidad de 95 a 100 y las buenas prácticas de 82 a 100**. En producción (Lighthouse 13.9, móvil, mediana de tres ejecuciones), la accesibilidad, las buenas prácticas y el SEO son 100, y la página carga con fluidez.',
       },
       {
         en: 'Making the site easy to find. Every page is generated in advance with its own title, description, canonical address and social preview, and the sitemap leaves the legal pages out.',
         es: 'Hacer que la web sea fácil de encontrar. Cada página se genera de antemano con su propio título, descripción, dirección canónica y vista previa para redes sociales, y el sitemap deja fuera las páginas legales.',
       },
       {
-        en: 'Keeping the hosting setup versioned. I removed leftover GitHub Pages files and added `wrangler.jsonc` and `public/_headers` (security and cache headers) to the repository, so the configuration is reviewed in pull requests and can be rewritten for another server. I also restored type checking, which was failing under TypeScript 7: it now passes and runs with the other checks on every pull request.',
-        es: 'Dejar el alojamiento versionado. Eliminé restos de GitHub Pages y añadí al repositorio `wrangler.jsonc` y `public/_headers` (cabeceras de seguridad y de caché), de modo que la configuración se revisa en pull requests y se puede reescribir para otro servidor. También recuperé la comprobación de tipos, que fallaba bajo TypeScript 7: ahora pasa y se ejecuta con el resto de comprobaciones en cada pull request.',
+        en: 'Keeping the deployment versioned. I removed leftover GitHub Pages files and moved the site from Cloudflare Workers to a server running nginx: **CI builds the site image and a signed tag deploys it**, so what goes live is always a known version. I also restored type checking, which was failing under TypeScript 7: it now passes and runs with the other checks on every pull request.',
+        es: 'Dejar el despliegue versionado. Eliminé restos de GitHub Pages y pasé la web de Cloudflare Workers a un servidor con nginx: **la integración continua construye la imagen del sitio y una etiqueta firmada la despliega**, así que lo publicado es siempre una versión conocida. También recuperé la comprobación de tipos, que fallaba bajo TypeScript 7: ahora pasa y se ejecuta con el resto de comprobaciones en cada pull request.',
       },
     ],
     limitations: [
       {
-        en: "Cloudflare serves many websites from the same IP addresses. During football matches, LaLiga's court-ordered blocks against illegal streaming cut off some of those addresses in Spain, and **this site can become unreachable along with them**. The next step is a server of its own at around €5 a month, far below the €47 of WordPress maintenance. Since everything is static (`.output/public`), moving is simple: only the headers, the 404 page, the `www` redirect and `robots.txt`, which Cloudflare manages today, must be rebuilt in nginx or Caddy.",
-        es: 'Cloudflare sirve muchas webs desde las mismas direcciones IP. Durante los partidos de fútbol, los bloqueos que LaLiga ha obtenido por vía judicial contra la emisión ilegal cortan en España algunas de esas direcciones, y **esta web puede quedar inaccesible junto con ellas**. El siguiente paso es un servidor propio de unos 5 € al mes, muy por debajo de los 47 € del mantenimiento de WordPress. Como todo es estático (`.output/public`), mudarse es sencillo: solo hay que rehacer en nginx o Caddy las cabeceras, la página 404, la redirección de `www` y `robots.txt`, que hoy gestiona Cloudflare.',
+        en: '**The content is edited in the code**, with the texts in the page components and the client logos in a data file. It was a scope decision for a site that changes only a few times a year. The next step would be a simple editor for the workshop.',
+        es: '**El contenido se edita en el código**, con los textos en los componentes de la página y los logotipos de clientes en un archivo de datos. Fue una decisión de alcance para una web que cambia solo unas pocas veces al año. El siguiente paso sería un editor sencillo para el taller.',
       },
     ],
     takeaways: {
@@ -363,7 +363,7 @@ export const projects: readonly PortfolioProject[] = [
       'TypeScript',
       'Tailwind CSS',
       'PrimeVue (unstyled)',
-      'Cloudflare Workers',
+      'Nginx',
     ],
     links: {
       live: 'https://hermanospelaez.com',

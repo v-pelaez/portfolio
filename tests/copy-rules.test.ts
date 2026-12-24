@@ -99,7 +99,9 @@ describe('copy rules', () => {
 
   it('does not ship an unverified claim about Hnos. Peláez', () => {
     const p = projects.find((x) => x.slug === 'hnospelaez')!
-    expect(offenders(projectFields(p), /gratis|gratuito|free hosting|CLIENT/i)).toEqual([])
+    expect(offenders(projectFields(p), /gratis|gratuito|free hosting/i)).toEqual([])
+    // Solo en mayúsculas: la marca CLIENT no debe salir en el texto, la palabra «cliente/client» sí puede
+    expect(offenders(projectFields(p), /CLIENT/)).toEqual([])
     // The owner confirmed the CLIENT and OPEN_SOURCE badges (the licence file is another ticket)
     expect(p.badges).toEqual(['PRODUCTION', 'OPEN_SOURCE', 'CLIENT'])
   })
