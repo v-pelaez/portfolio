@@ -745,6 +745,112 @@ describe('cabecera: enlaces, sección activa y 1024px', () => {
   })
 })
 
+// El dado del pie: enlace a HexCompass (otra aplicación del mismo dominio)
+describe.each(themes)('dado del pie en tema %s', (theme) => {
+  const open = async (path: string, width: number, reducedMotion: 'reduce' | 'no-preference') => {
+    const context = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion })
+    await context.addInitScript((t) => localStorage.setItem('theme', t), theme)
+    const page = await context.newPage()
+    await page.goto(base + path)
+    await page.waitForLoadState('networkidle')
+    await page.evaluate(() => document.fonts.ready)
+    const die = page.locator('footer a').last()
+    await die.scrollIntoViewIfNeeded()
+    return { context, page, die }
+  }
+  const look = (die: import('playwright-core').Locator) =>
+    die.evaluate((a) => ({
+      color: getComputedStyle(a).color,
+      rotate: getComputedStyle(a.querySelector('svg')!).rotate,
+      name: getComputedStyle(a.querySelector('span')!).opacity,
+    }))
+
+  it.each([
+    ['/', 'https://vpelaez.com/hexcompass/', 'HexCompass, tabletop RPG tools (opens in a new tab)'],
+    ['/es', 'https://vpelaez.com/hexcompass/es/', 'HexCompass, herramientas de rol (se abre en otra pestaña)'],
+  ])('%s: enlace en el idioma, en pestaña nueva y con 44 px; el foco muestra el nombre y gira', async (path, href, label) => {
+    const { context, page, die } = await open(path, 1280, 'no-preference')
+    expect(await die.getAttribute('href')).toBe(href)
+    expect(await die.getAttribute('target')).toBe('_blank')
+    expect(await die.getAttribute('aria-label')).toBe(label)
+    const box = (await die.boundingBox())!
+    expect([box.width, box.height]).toEqual([44, 44])
+    const rest = await look(die)
+    expect(rest).toMatchObject({ rotate: 'none', name: '0' })
+    // Por qué: se llega con el teclado para que se aplique :focus-visible
+    await page.locator('footer a').first().focus()
+    await page.keyboard.press('Tab')
+    await page.waitForTimeout(800)
+    const focused = await look(die)
+    expect(focused).toMatchObject({ rotate: '360deg', name: '1' })
+    expect(focused.color).not.toBe(rest.color)
+    expect(await die.evaluate((a) => getComputedStyle(a).outlineStyle)).toBe('solid')
+    await context.close()
+  })
+
+  it('con prefers-reduced-motion muestra el nombre sin girar', async () => {
+    const { context, die } = await open('/', 1280, 'reduce')
+    await die.hover()
+    expect(await look(die)).toMatchObject({ rotate: 'none', name: '1' })
+    await context.close()
+  })
+
+  it.each(['/', '/es'])('%s: a 320 y 360px el pie no desborda y el nombre cabe en pantalla', async (path) => {
+    for (const width of [320, 360]) {
+      const { context, page, die } = await open(path, width, 'reduce')
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+      expect(overflow, `${width}`).toBeLessThanOrEqual(0)
+      const name = (await die.locator('span').boundingBox())!
+      expect(name.x, `${width}`).toBeGreaterThanOrEqual(0)
+      expect(name.x + name.width, `${width}`).toBeLessThanOrEqual(width)
+      // A 360px el dado ocupa el hueco de la fila de «Built with»: el pie no gana una fila
+      if (width === 360) {
+        const builtWith = (await page.locator('footer p').last().boundingBox())!
+        expect((await die.boundingBox())!.y).toBe(builtWith.y)
+      }
+      await context.close()
+    }
+  })
+})
+
+describe('dado del pie: barrido de anchos', () => {
+  // Por qué cada 10px: el ancho donde el pie cambia de filas depende del texto de cada idioma
+  it.each(['/', '/es'])('%s: de 320 a 1300px el dado queda a la derecha, su nombre en pantalla y las filas justificadas', async (path) => {
+    const context = await browser.newContext({ viewport: { width: 320, height: 800 }, reducedMotion: 'reduce' })
+    const page = await context.newPage()
+    await page.goto(base + path)
+    await page.waitForLoadState('networkidle')
+    await page.evaluate(() => document.fonts.ready)
+    const bad: string[] = []
+    for (let width = 320; width <= 1300; width += 10) {
+      await page.setViewportSize({ width, height: 800 })
+      const problems = await page.locator('footer').evaluate((footer) => {
+        const style = getComputedStyle(footer)
+        const box = footer.getBoundingClientRect()
+        const left = box.left + parseFloat(style.paddingLeft)
+        const right = box.right - parseFloat(style.paddingRight)
+        const near = (a: number, b: number) => Math.abs(a - b) < 1
+        const items = [...footer.children].map((el) => el.getBoundingClientRect())
+        const die = items.at(-1)!
+        const name = footer.querySelector('a:last-child span')!.getBoundingClientRect()
+        const found: string[] = []
+        if (!near(die.right, right)) found.push('die not on the right')
+        if (name.left < 0 || name.right > document.documentElement.clientWidth) found.push('name off screen')
+        for (const top of new Set(items.map((r) => r.top))) {
+          const row = items.filter((r) => r.top === top)
+          if (row.length < 2) continue
+          const gaps = row.slice(1).map((r, i) => r.left - row[i]!.right)
+          if (!near(row[0]!.left, left) || !near(row.at(-1)!.right, right) || !gaps.every((g) => near(g, gaps[0]!))) found.push('row not justified')
+        }
+        return found
+      })
+      bad.push(...problems.map((p) => `${width}px: ${p}`))
+    }
+    expect(bad).toEqual([])
+    await context.close()
+  })
+})
+
 describe('Sobre mí, Enfoque y ticker', () => {
   it.each(themes)('titular de Sobre mí con fondo sólido bg-bg y sin text-shadow en tema %s', async (theme) => {
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })

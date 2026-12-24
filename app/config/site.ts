@@ -8,6 +8,7 @@ export const site: SiteConfig = {
   github: 'https://github.com/v-pelaez',
   linkedin: 'https://www.linkedin.com/in/v-pelaez/',
   sourceRepo: 'https://github.com/v-pelaez/portfolio',
+  hexcompass: { en: 'https://vpelaez.com/hexcompass/', es: 'https://vpelaez.com/hexcompass/es/' },
   location: { en: 'Huelva, Spain', es: 'Huelva, España' },
   cv: { en: '/cv/victor-pelaez-fullstack-en.pdf', es: '/cv/victor-pelaez-fullstack-es.pdf' },
 }

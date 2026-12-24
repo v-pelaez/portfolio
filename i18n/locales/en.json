@@ -167,7 +167,8 @@
   "footer": {
     "sourceCode": "Source code",
     "builtWith": "Built with Nuxt, Vue and Tailwind CSS",
-    "copyright": "© {year} Víctor Peláez"
+    "copyright": "© {year} Víctor Peláez",
+    "hexcompass": "HexCompass, tabletop RPG tools (opens in a new tab)"
   },
   "project": {
     "context": "Context & Problem",

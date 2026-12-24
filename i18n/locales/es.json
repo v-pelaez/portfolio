@@ -167,7 +167,8 @@
   "footer": {
     "sourceCode": "Código fuente",
     "builtWith": "Hecho con Nuxt, Vue y Tailwind CSS",
-    "copyright": "© {year} Víctor Peláez"
+    "copyright": "© {year} Víctor Peláez",
+    "hexcompass": "HexCompass, herramientas de rol (se abre en otra pestaña)"
   },
   "project": {
     "context": "Contexto y problema",

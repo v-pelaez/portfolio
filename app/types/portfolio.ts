@@ -91,6 +91,8 @@ export interface SiteConfig {
   readonly github: string
   readonly linkedin: string
   readonly sourceRepo: string
+  // Portada de HexCompass en cada idioma: otra aplicación en el mismo dominio, no una ruta de Nuxt
+  readonly hexcompass: Readonly<Record<LocaleCode, string>>
   readonly location: LocalizedText
   // Ruta del PDF por idioma; null si falta (la UI cae al del otro idioma o no pinta el botón)
   readonly cv: Readonly<Record<LocaleCode, string | null>>
