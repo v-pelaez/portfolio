@@ -20,7 +20,7 @@ const CSP =
 
 // Doble del rastreador: imita lo documentado (atributos data-*, una vista al cargar y otra cuando
 // pushState/replaceState cambian la URL ya normalizada)
-const STUB = `(() => {
+const makeStub = (immediate: boolean) => `(() => {
   const script = document.currentScript
   const data = (name) => script.getAttribute('data-' + name)
   const website = data('website-id')
@@ -28,6 +28,7 @@ const STUB = `(() => {
   const normalize = (raw) => {
     const url = new URL(raw, location.href)
     if (data('exclude-hash') === 'true') url.hash = ''
+    if (data('exclude-search') === 'true') url.search = ''
     return url.toString()
   }
   let current = normalize(location.href)
@@ -50,7 +51,8 @@ const STUB = `(() => {
       send()
     }
   }
-  if (document.readyState === 'complete') send()
+  if (${immediate}) send()
+  else if (document.readyState === 'complete') send()
   else addEventListener('load', send)
 })()`
 
@@ -80,7 +82,7 @@ afterAll(async () => {
   server?.close()
 })
 
-async function visit({ scriptFails = false, scriptHangs = false } = {}) {
+async function visit({ scriptFails = false, scriptHangs = false, scriptImmediate = false } = {}) {
   const context = (open = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' }))
   const scripts: string[] = []
   const views: { website: string; hostname: string; url: string }[] = []
@@ -110,7 +112,7 @@ async function visit({ scriptFails = false, scriptHangs = false } = {}) {
       scripts.push(request.url())
       if (scriptFails) return route.abort()
       if (scriptHangs) return void hung.push(route)
-      return route.fulfill({ status: 200, contentType: 'application/javascript', headers: cors, body: STUB })
+      return route.fulfill({ status: 200, contentType: 'application/javascript', headers: cors, body: makeStub(scriptImmediate) })
     }
     if (pathname === '/api/send') {
       if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
@@ -170,6 +172,27 @@ describe('statistics tracker', () => {
     expect(views).toHaveLength(1)
     expect(problems).toEqual([])
   })
+
+  it.each(['?utm_source=x', '?gclid=x', '?fbclid=x'])('arriving at /%s counts once', async (query) => {
+    const { page, views, external, problems } = await visit()
+    await page.goto(`${SITE}/${query}`)
+    await settle(page)
+    expect(views).toEqual([{ website: site.analytics.websiteId, hostname: 'vpelaez.com', url: `${SITE}/` }])
+    expect(external).toEqual([])
+    expect(problems).toEqual([])
+  })
+
+  it.each(['/', '/#work', '/?utm_source=x', '/?gclid=x', '/?fbclid=x'])(
+    'arriving at %s counts once when the tracker script runs immediately',
+    async (path) => {
+      const { page, views, external, problems } = await visit({ scriptImmediate: true })
+      await page.goto(`${SITE}${path}`)
+      await settle(page)
+      expect(views).toEqual([{ website: site.analytics.websiteId, hostname: 'vpelaez.com', url: `${SITE}/` }])
+      expect(external).toEqual([])
+      expect(problems).toEqual([])
+    },
+  )
 
   it('sends nothing from another hostname', async () => {
     const { page, scripts, views, external } = await visit()

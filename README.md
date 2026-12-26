@@ -119,10 +119,11 @@ The actions used by the workflows (`.forgejo/workflows/` and `.github/workflows/
 
 ## Statistics
 
-Visits are counted with a self-hosted [Umami](https://umami.is) (`stats.vpelaez.com`), which sets no cookies. Only page views are sent: no custom events and no performance or error tracking. The script and website id are in `app/config/site.ts`; `nuxt.config.ts` adds the tag to every page of a production build, never in `npm run dev`. It loads with `async`, not `defer`: deferred scripts run in the same ordered queue as the app's modules, so a slow or hanging statistics server would delay the app starting. Two attributes matter:
+Visits are counted with a self-hosted [Umami](https://umami.is) (`stats.vpelaez.com`), which sets no cookies. Only page views are sent: no custom events and no performance or error tracking. The script and website id are in `app/config/site.ts`; `nuxt.config.ts` adds the tag to every page of a production build, never in `npm run dev`. It loads with `async`, not `defer`: deferred scripts run in the same ordered queue as the app's modules, so a slow or hanging statistics server would delay the app starting. Three attributes matter:
 
 - `data-domains`: the tracker sends nothing from any other hostname, so `npm run preview`, the browser tests or a local copy do not add visits to the real figures.
 - `data-exclude-hash`: Umami counts a view whenever the URL changes, and this site removes and restores the `#section` part of it, which would count one visit several times.
+- `data-exclude-search`: for the same reason, query parameters are ignored: on startup the Nuxt router removes and restores the query string (`?utm_source=...`, `?gclid=...`, etc.), which would otherwise count one visit three times. The accepted tradeoff is that campaign attribution from URL query parameters is lost.
 
 The CSP (Content Security Policy, the header that lists where a page may load from and send to) is set by nginx in the private `vps-infra` repository. It must allow `https://stats.vpelaez.com` in `script-src` and `connect-src`.
 

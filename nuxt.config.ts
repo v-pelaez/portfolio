@@ -59,6 +59,9 @@ export default defineNuxtConfig({
             'data-domains': new URL(site.url).hostname,
             // Umami cuenta una vista en cada cambio de URL: sin esto, quitar y reponer el `#sección` contaría de más
             'data-exclude-hash': 'true',
+            // Lo mismo con los parámetros de consulta (`?utm_source=...`, `?gclid=...`, etc.): en el arranque el
+            // router los quita y repone, lo que contaría 3 vistas. Se acepta perder la atribución por query string.
+            'data-exclude-search': 'true',
           },
         ],
       },

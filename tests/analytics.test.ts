@@ -14,6 +14,7 @@ const expected = {
   'data-website-id': '24f2f8f7-cd92-4553-9b06-5cff24322e62',
   'data-domains': 'vpelaez.com',
   'data-exclude-hash': 'true',
+  'data-exclude-search': 'true',
 }
 
 type Script = Record<string, unknown>
