@@ -71,7 +71,7 @@ What runs on the private Forgejo instance (Node 24):
 
 `test:a11y` and `npm audit` are not run automatically. The workflows in `.github/workflows/` do not run: GitHub Actions is disabled on the copy.
 
-The tests that read the build (`seo-output`, `external-links` and part of `fonts`) are skipped when there is no `.output/public`; in CI (`CI` set), `seo-output` and `external-links` fail instead. To run them locally, run `npm test` after `npm run generate`.
+The tests that read the build (`seo-output`, `external-links`, part of `analytics` and part of `fonts`) are skipped when there is no `.output/public`; in CI (`CI` set), `seo-output`, `external-links` and `analytics` fail instead. To run them locally, run `npm test` after `npm run generate`.
 
 ## Manual scripts
 
@@ -85,7 +85,7 @@ These scripts are not part of `npm run check` or `npm run generate`. "Edge" mean
 | `npm run build:og-image` | Renders the social card (the preview shown when a link is shared) to `public/og-image.png`. | Edge, network (fetches the Unbounded font with `npm pack`), `tar` |
 | `npm run build:hero-shots` | Resizes the project captures listed in the script into 560 px WebP thumbnails for the home page background, in `public/images/hero/`. | Edge |
 | `npm run build:fonts` | Cuts the Fraunces italic font down to what the site uses (italic only, weights 300 to 600, no SOFT axis, the characters of the `unicode-range` in `main.css`) and writes `app/assets/fonts/fraunces-italic-latin.woff2`, about 56 KB instead of 150 KB. Run it again if the `unicode-range` changes. | nothing beyond `npm install` |
-| `npm run test:a11y` | Builds the site and runs the browser accessibility suite (`tests/a11y.spec.ts`) against it. | Edge, network (for the build) |
+| `npm run test:a11y` | Builds the site and runs the browser suites against it: accessibility (`tests/a11y.spec.ts`) and statistics (`tests/analytics.spec.ts`, which replaces the statistics host with a local stand-in). | Edge, network (for the build) |
 | `npm run check:content` | Fails while an unfinished-content marker remains in the project data, the site settings or the UI text, or if the home page points to a placeholder portrait. | nothing beyond `npm install` |
 | `npm run check:links` | Requests every external link in the site settings and the project data and fails if one does not answer with 200, or if an unfinished-content marker or an `example.com` placeholder remains. Links to the site's own domain are skipped, and LinkedIn's 429 and 999 replies to automated requests are accepted. | network |
 
@@ -116,6 +116,18 @@ The actions used by the workflows (`.forgejo/workflows/` and `.github/workflows/
 - Per-route metadata, canonical and hreflang (`en`, `es`, `x-default`) come from `app/composables/usePageSeo.ts`; the pure URL logic lives in `app/utils/seo.ts`.
 - The public URL is `site.url` in `app/config/site.ts` (feeds the sitemap, canonical and `og:url`). `public/robots.txt` hardcodes the same URL in its `Sitemap:` line: update both at deploy time.
 - Regenerate the social card with `npm run build:og-image` (drives the installed Microsoft Edge through `playwright-core`). It writes `public/og-image.png` (1200x630) and reads the domain from `site.url`.
+
+## Statistics
+
+Visits are counted with a self-hosted [Umami](https://umami.is) (`stats.vpelaez.com`), which sets no cookies. Only page views are sent: no custom events and no performance or error tracking. The script and website id are in `app/config/site.ts`; `nuxt.config.ts` adds the tag to every page of a production build, never in `npm run dev`. It loads with `async`, not `defer`: deferred scripts run in the same ordered queue as the app's modules, so a slow or hanging statistics server would delay the app starting. Three attributes matter:
+
+- `data-domains`: the tracker sends nothing from any other hostname, so `npm run preview`, the browser tests or a local copy do not add visits to the real figures.
+- `data-exclude-hash`: Umami counts a view whenever the URL changes, and this site removes and restores the `#section` part of it, which would count one visit several times.
+- `data-exclude-search`: for the same reason, query parameters are ignored: on startup the Nuxt router removes and restores the query string (`?utm_source=...`, `?gclid=...`, etc.), which would otherwise count one visit three times. The accepted tradeoff is that campaign attribution from URL query parameters is lost.
+
+The CSP (Content Security Policy, the header that lists where a page may load from and send to) is set by nginx in the private `vps-infra` repository. It must allow `https://stats.vpelaez.com` in `script-src` and `connect-src`.
+
+`check:links` requests the script too, on purpose: a push to `main` publishes nothing until the statistics host answers.
 
 ## Content
 

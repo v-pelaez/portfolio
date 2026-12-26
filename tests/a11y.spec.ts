@@ -4,6 +4,7 @@ import type { Browser } from 'playwright-core'
 import type { Server } from 'node:http'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { projects } from '../app/data/projects'
+import { OFFLINE_ARGS } from './helpers/offline'
 import { serveStatic } from './helpers/static-server'
 
 // Requiere `npm run generate` previo (script test:a11y) y Edge instalado (sin descarga de navegador)
@@ -17,7 +18,7 @@ const themes = ['dark', 'light'] as const
 
 beforeAll(async () => {
   ;({ url: base, server } = await serveStatic('.output/public'))
-  browser = await chromium.launch({ channel: 'msedge' })
+  browser = await chromium.launch({ channel: 'msedge', args: OFFLINE_ARGS })
 })
 
 afterAll(async () => {
