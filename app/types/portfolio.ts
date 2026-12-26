@@ -96,4 +96,6 @@ export interface SiteConfig {
   readonly location: LocalizedText
   // Ruta del PDF por idioma; null si falta (la UI cae al del otro idioma o no pinta el botón)
   readonly cv: Readonly<Record<LocaleCode, string | null>>
+  // Estadísticas de visitas (Umami autoalojado). El id es público: viaja en el HTML
+  readonly analytics: { readonly src: string; readonly websiteId: string }
 }

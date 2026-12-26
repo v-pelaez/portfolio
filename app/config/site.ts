@@ -11,4 +11,6 @@ export const site: SiteConfig = {
   hexcompass: { en: 'https://vpelaez.com/hexcompass/', es: 'https://vpelaez.com/hexcompass/es/' },
   location: { en: 'Huelva, Spain', es: 'Huelva, España' },
   cv: { en: '/cv/victor-pelaez-fullstack-en.pdf', es: '/cv/victor-pelaez-fullstack-es.pdf' },
+  // Solo en producción (nuxt.config.ts). `check:links` pide el script: no se publica si el servidor no responde
+  analytics: { src: 'https://stats.vpelaez.com/script.js', websiteId: '24f2f8f7-cd92-4553-9b06-5cff24322e62' },
 }

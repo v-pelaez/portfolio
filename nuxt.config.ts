@@ -42,6 +42,29 @@ export default defineNuxtConfig({
     },
   },
 
+  // Estadísticas sin cookies (Umami), solo páginas vistas y solo en el build de producción, nunca en `nuxt dev`.
+  // En la config y no con useHead: 404.html y 200.html se generan sin ejecutar ningún componente.
+  $production: {
+    app: {
+      head: {
+        script: [
+          {
+            src: site.analytics.src,
+            // async y no defer: los defer comparten cola con los módulos y, si el servidor no contesta, la app no arrancaría
+            async: true,
+            // Sin esto unhead adelanta los async a theme-init, que tiene que ser lo primero en ejecutarse
+            tagPriority: 50,
+            'data-website-id': site.analytics.websiteId,
+            // El rastreador no envía nada desde otro dominio: `preview`, los tests o una copia local no suman visitas
+            'data-domains': new URL(site.url).hostname,
+            // Umami cuenta una vista en cada cambio de URL: sin esto, quitar y reponer el `#sección` contaría de más
+            'data-exclude-hash': 'true',
+          },
+        ],
+      },
+    },
+  },
+
   // Precarga de Fraunces: el logo de la cabecera y la letra tachada del titular la necesitan en el primer pintado,
   // y sin precarga el texto cambia de tipografía tarde (salto de layout).
   // Se marca en el manifiesto del build y no con useHead porque 404.html y 200.html se generan sin ejecutar
