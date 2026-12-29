@@ -43,6 +43,7 @@
   "seo": {
     "homeTitle": "Víctor Peláez — Full-Stack TypeScript Developer",
     "homeDescription": "I build maintainable web applications and transactional backends with Vue.js, Nuxt, NestJS, and PostgreSQL.",
+    "jobTitle": "Full-Stack TypeScript Developer",
     "ogImageAlt": "Víctor Peláez, Full-Stack TypeScript Developer: name, role and stack on a light typographic card with the P of Peláez crossed in red",
     "notFoundDescription": "Page not found"
   },

@@ -1,5 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { site } from '../app/config/site'
+import en from '../i18n/locales/en.json'
+import es from '../i18n/locales/es.json'
 
 // Por qué: en local se salta si no hay build (`npm run check` no debe depender de `generate`);
 // en CI el build es obligatorio y su falta hace fallar, para que no se salte en silencio
@@ -33,6 +36,44 @@ describe.skipIf(!built)('generated HTML SEO tags', () => {
     for (const lang of ['en', 'es', 'x-default']) {
       expect(html).toMatch(new RegExp(`<link[^>]+hreflang="${lang}"`))
     }
+  })
+
+  it.each([
+    { file: 'index.html', url: `${site.url}/`, inLanguage: 'en-US', jobTitle: en.seo.jobTitle },
+    { file: 'es/index.html', url: `${site.url}/es`, inLanguage: 'es-ES', jobTitle: es.seo.jobTitle },
+  ])('$file has valid ProfilePage + Person JSON-LD', ({ file, url, inLanguage, jobTitle }) => {
+    const html = readFileSync(new URL(file, root), 'utf8')
+    const match = /<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/.exec(html)
+    expect(match?.[1], 'missing application/ld+json script').toBeTruthy()
+
+    const parsed = JSON.parse(match![1]!) as {
+      '@context': string
+      '@type': string
+      url: string
+      inLanguage: string
+      mainEntity: {
+        '@type': string
+        '@id': string
+        name: string
+        jobTitle: string
+        url: string
+        knowsAbout: string[]
+        sameAs: string[]
+      }
+    }
+
+    expect(parsed['@context']).toBe('https://schema.org')
+    expect(parsed['@type']).toBe('ProfilePage')
+    expect(parsed.url).toBe(url)
+    expect(parsed.inLanguage).toBe(inLanguage)
+    expect(parsed.mainEntity['@type']).toBe('Person')
+    expect(parsed.mainEntity['@id']).toBe(`${site.url}/#person`)
+    expect(parsed.mainEntity.name).toBe(site.author)
+    expect(parsed.mainEntity.jobTitle).toBe(jobTitle)
+    expect(parsed.mainEntity.url).toBe(`${site.url}/`)
+    expect(Array.isArray(parsed.mainEntity.knowsAbout)).toBe(true)
+    expect(parsed.mainEntity.knowsAbout.length).toBeGreaterThan(0)
+    expect(parsed.mainEntity.sameAs).toEqual([site.github, site.linkedin])
   })
 })
 

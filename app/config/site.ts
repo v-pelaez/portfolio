@@ -3,6 +3,7 @@ import type { SiteConfig } from '../types/portfolio'
 // Valores provisionales: `npm run check:content` falla mientras quede algún TODO:
 // PDF del CV por idioma: los genera `npm run build:cv` desde my-cv (scripts/build-cv.mjs) y se versionan en public/cv/
 export const site: SiteConfig = {
+  author: 'Víctor Peláez',
   url: 'https://vpelaez.com',
   email: 'contact@vpelaez.com',
   github: 'https://github.com/v-pelaez',

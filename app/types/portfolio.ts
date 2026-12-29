@@ -86,6 +86,7 @@ export interface PortfolioProject {
 }
 
 export interface SiteConfig {
+  readonly author: string
   readonly url: string
   readonly email: string
   readonly github: string
