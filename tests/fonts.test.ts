@@ -91,13 +91,15 @@ describe.skipIf(!built)('tipografías en el HTML generado', () => {
   it('Unbounded solo declara los pesos 700 y 800 y los subsets latin y latin-ext', () => {
     const html = readFileSync(new URL('index.html', root), 'utf8')
     const faces = (html.match(/@font-face\{[^}]*font-family:Unbounded;[^}]*\}/g) ?? []).filter((f) => !f.includes('Fallback'))
-    expect(faces.length).toBeGreaterThan(0)
-    const weights = new Set(faces.map((f) => f.match(/font-weight:(\d+)/)?.[1]))
-    expect([...weights].sort()).toEqual(['700', '800'])
-    // Los rangos cirílico (U+460) y vietnamita (U+1EA0) solo añadían @font-face sin usar al HTML
-    for (const f of faces) {
-      expect(f).not.toContain('U+460')
-      expect(f).not.toContain('U+1EA0')
+    // Cada subset se reconoce por una letra propia: Fontsource reparte los rangos a su manera y puede cambiarlos
+    // (latin llegó a incluir U+1EA0, que antes servía para detectar el vietnamita)
+    const subset = (range: string) => {
+      const fits = inRange(range)
+      if (fits('a')) return 'latin'
+      return fits('Ł') ? 'latin-ext' : range
     }
+    const found = faces.map((f) => `${f.match(/font-weight:(\d+)/)?.[1]} ${subset(f.match(/unicode-range:([^;}]+)/)?.[1] ?? '')}`)
+    // Lista exacta: otro peso u otro subset (cirílico, vietnamita) solo añadiría @font-face sin usar al HTML
+    expect(found.sort()).toEqual(['700 latin', '700 latin-ext', '800 latin', '800 latin-ext'])
   })
 })
