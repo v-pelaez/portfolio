@@ -427,8 +427,8 @@ export const projects: readonly PortfolioProject[] = [
           es: 'Vue en lugar de Angular y React',
         },
         description: {
-          en: 'I weighed Angular and React and **chose Vue**. Its learning curve suited the course timeline, I was already learning it on my own, and a senior developer outside the course recommended it. As a consequence, the JavaScript grew from 79 kB to 116 kB compressed, a trade-off explained under Scope and next steps.',
-          es: 'Barajé Angular y React y **elegí Vue**. Su curva de aprendizaje encajaba con el calendario de la asignatura, ya lo estaba aprendiendo por mi cuenta y me lo recomendó un desarrollador senior ajeno al curso. Como consecuencia, el JavaScript pasó de 79 kB a 116 kB comprimido, un compromiso que se explica en Alcance y siguientes pasos.',
+          en: 'I weighed Angular and React and **chose Vue**. Its learning curve suited the course timeline, I was already learning it on my own, and a senior developer outside the course recommended it.',
+          es: 'Barajé Angular y React y **elegí Vue**. Su curva de aprendizaje encajaba con el calendario de la asignatura, ya lo estaba aprendiendo por mi cuenta y me lo recomendó un desarrollador senior ajeno al curso.',
         },
       },
       {
@@ -437,8 +437,8 @@ export const projects: readonly PortfolioProject[] = [
           es: 'Tokens Sass y Reka UI en lugar de Tailwind',
         },
         description: {
-          en: 'Every brand value lives in one `tokens.scss`, and dialogs, tabs and search use accessible Reka UI parts. I discarded Tailwind because, with a small design and a fixed style guide, it would spread design values through the markup. **Styles went from 70 kB to 6 kB compressed**.',
-          es: 'Cada valor de marca vive en un único `tokens.scss`, y los diálogos, pestañas y el buscador usan piezas accesibles de Reka UI. Descarté Tailwind porque, con un diseño pequeño y una guía de estilo fija, repartiría los valores de diseño por el marcado. **Los estilos pasaron de 70 kB a 6 kB comprimidos**.',
+          en: 'Every brand value lives in one `tokens.scss`, and dialogs, tabs and search use accessible Reka UI parts. I discarded Tailwind because, with a small design and a fixed style guide, it would spread design values through the markup. **Styles went from 70 kB to 6 kB compressed**. Adding the Reka UI components and the second language (vue-i18n) grew the JavaScript from 79 kB to 116 kB compressed, a trade-off explained under Scope and next steps.',
+          es: 'Cada valor de marca vive en un único `tokens.scss`, y los diálogos, pestañas y el buscador usan piezas accesibles de Reka UI. Descarté Tailwind porque, con un diseño pequeño y una guía de estilo fija, repartiría los valores de diseño por el marcado. **Los estilos pasaron de 70 kB a 6 kB comprimidos**. Añadir los componentes de Reka UI y el segundo idioma (vue-i18n) hizo crecer el JavaScript de 79 kB a 116 kB comprimido, un compromiso que se explica en Alcance y siguientes pasos.',
         },
       },
       {
@@ -485,8 +485,8 @@ export const projects: readonly PortfolioProject[] = [
       },
     ],
     takeaways: {
-      en: 'Revisiting finished work taught me to **measure before changing anything**, and to see the real impact of a technology migration, even on a small project. That baseline let me show what improved and own what got worse, such as the JavaScript weight after moving to Vue.',
-      es: 'Volver sobre un trabajo terminado me enseñó a **medir antes de cambiar nada** y a ver el impacto real de migrar de tecnología, incluso en un proyecto pequeño. Gracias a esa medición de partida pude demostrar qué mejoró y reconocer qué empeoró, como el peso del JavaScript al pasar a Vue.',
+      en: 'Revisiting finished work taught me to **measure before changing anything**, and to see the real impact of a refactor, even on a small project. That baseline let me show what improved and own what got worse, such as the JavaScript weight after adding the second language and Reka UI components.',
+      es: 'Volver sobre un trabajo terminado me enseñó a **medir antes de cambiar nada** y a ver el impacto real de una refactorización, incluso en un proyecto pequeño. Gracias a esa medición de partida pude demostrar qué mejoró y reconocer qué empeoró, como el peso del JavaScript al añadir el segundo idioma y los componentes de Reka UI.',
     },
     stack: [
       'Vue 3',
