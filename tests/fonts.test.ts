@@ -9,7 +9,8 @@ const fraunces = css.match(/@font-face\s*{[^}]*Fraunces Variable[^}]*}/)?.[0] ??
 function inRange(range: string): (ch: string) => boolean {
   const spans = range.split(',').map((part) => {
     const [from, to = from] = part.trim().replace(/^U\+/i, '').split('-')
-    return [parseInt(from!, 16), parseInt(to, 16)] as const
+    // El build abrevia algunos rangos con comodín: U+?? es U+00-FF
+    return [parseInt(from!.replaceAll('?', '0'), 16), parseInt(to.replaceAll('?', 'F'), 16)] as const
   })
   return (ch) => spans.some(([a, b]) => ch.codePointAt(0)! >= a && ch.codePointAt(0)! <= b)
 }
