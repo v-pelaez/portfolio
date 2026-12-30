@@ -44,11 +44,41 @@ describe.each(['en', 'es'] as const)('CV PDF (%s)', (lang) => {
     expect(links.flat()).toContain(lang === 'es' ? 'https://vpelaez.com/es' : 'https://vpelaez.com/')
   })
 
-  it('shows the name and the role', async () => {
+  it('shows the name as separate words and the role', async () => {
     const text = await pdfText(lang)
-    // El extractor puede pegar las palabras del titular (kerning de la serif), por eso \s*
-    expect(text).toMatch(/Víctor\s*Peláez/)
+    expect(text).toMatch(/Víctor\s+Peláez/)
     expect(text).toContain('Full-Stack')
+  })
+
+  it('extracts each section heading directly before its own content', async () => {
+    const text = await pdfText(lang)
+    const sections: Array<[string, string]> =
+      lang === 'es'
+        ? [
+            ['Perfil Profesional', 'Desarrollador Full-Stack especializado en el ecosistema TypeScript'],
+            ['Stack Técnico', 'FRONTEND:'],
+            ['Experiencia Técnica', 'STEMDO'],
+            ['Proyectos Destacados', 'gearflow-api'],
+            ['Experiencia Previa Relevante', 'Movistar Plus+'],
+            ['Formación e Idiomas', 'IES San Sebastián'],
+          ]
+        : [
+            ['Professional Profile', 'Full-Stack Developer specialised in the TypeScript ecosystem'],
+            ['Tech Stack', 'FRONTEND:'],
+            ['Technical Experience', 'STEMDO'],
+            ['Featured Projects', 'gearflow-api'],
+            ['Relevant Prior Experience', 'Movistar Plus+'],
+            ['Education & Languages', 'IES San Sebastián'],
+          ]
+
+    let cursor = -1
+    for (const [heading, content] of sections) {
+      const headingIdx = text.indexOf(heading, cursor + 1)
+      expect(headingIdx, `heading "${heading}" after index ${cursor}`).toBeGreaterThan(cursor)
+      const contentIdx = text.indexOf(content, headingIdx + heading.length)
+      expect(contentIdx, `content "${content}" after "${heading}"`).toBeGreaterThan(headingIdx)
+      cursor = contentIdx
+    }
   })
 })
 

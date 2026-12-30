@@ -49,7 +49,22 @@ function download() {
   }
 }
 
-const es = sanitizeCv(download())
+const ATS_CSS_OVERRIDE = `<style>
+.candidate-name { letter-spacing: 0; }
+.section-title {
+  position: static;
+  border-bottom: 1px solid var(--rule-subtle);
+  border-image: linear-gradient(to right, var(--accent-teal) 26px, var(--rule-subtle) 26px) 1;
+}
+.section-title::after { content: none; }
+</style>`
+
+function patchAtsCss(html) {
+  if (!html.includes('</head>')) fail('expected </head> in ES CV HTML to inject ATS CSS override')
+  return html.replace('</head>', `${ATS_CSS_OVERRIDE}\n</head>`)
+}
+
+const es = patchAtsCss(sanitizeCv(download()))
 assertClean('sanitised ES CV', es)
 
 const dumpAt = process.argv.indexOf('--sanitized-out')
