@@ -34,10 +34,12 @@ const metaItems = computed(() => [
 
 const actions = computed(() =>
   [
-    { key: 'live', href: project.links.live, label: t(project.deployment === 'DEMO' ? 'actions.liveDemo' : 'actions.liveSite') },
-    { key: 'apiDocs', href: project.links.apiDocs, label: t('actions.apiDocs') },
-    { key: 'github', href: project.links.github, label: t('actions.github') },
-  ].filter((a): a is { key: string; href: string; label: string } => Boolean(a.href)),
+    { key: 'live', event: 'project-demo' as const, href: project.links.live, label: t(project.deployment === 'DEMO' ? 'actions.liveDemo' : 'actions.liveSite') },
+    { key: 'apiDocs', event: 'project-api-docs' as const, href: project.links.apiDocs, label: t('actions.apiDocs') },
+    { key: 'github', event: 'project-github' as const, href: project.links.github, label: t('actions.github') },
+  ].flatMap(({ href, event, ...action }) =>
+    href ? [{ ...action, href, event: { name: event, data: { project: project.slug } } }] : [],
+  ),
 )
 
 // Por qué: summary puede ser un placeholder TODO: mientras no haya contenido real; se publica tal cual, sin recortar en silencio
@@ -77,9 +79,15 @@ usePageSeo({
         <div>
           <RichText block class="max-w-[32em] text-[clamp(18px,1.4cqi+10px,26px)] leading-[1.35]" :text="loc(project.summary)" />
           <div v-if="actions.length" class="mt-5 flex flex-wrap gap-x-7 gap-y-0.5">
-            <ActionLink v-for="action in actions" :key="action.key" :href="action.href" to="reach" external>{{
-              action.label
-            }}</ActionLink>
+            <ActionLink
+              v-for="action in actions"
+              :key="action.key"
+              :href="action.href"
+              to="reach"
+              external
+              :event="action.event"
+              >{{ action.label }}</ActionLink
+            >
           </div>
         </div>
         <ProjectMeta :items="metaItems" />

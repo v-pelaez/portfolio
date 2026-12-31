@@ -1,8 +1,9 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { site } from '../app/config/site'
 import { projects } from '../app/data/projects'
+import { track } from '../app/utils/analytics'
 
 // Igual que seo-output: en local se salta si no hay build; en CI su falta hace fallar
 const root = fileURLToPath(new URL('../.output/public/', import.meta.url))
@@ -41,11 +42,50 @@ describe('statistics configuration', () => {
     expect(site.analytics).toEqual({ src: expected.src, websiteId: expected['data-website-id'] })
   })
 
-  it('sends page views only: no data-umami-event in app/', () => {
+  it('sends events from code only: no data-umami-event in app/', () => {
     const files = readdirSync(appDir, { recursive: true, withFileTypes: true }).filter((f) => f.isFile())
     expect(files.length).toBeGreaterThan(10)
     const found = files.filter((f) => readFileSync(`${f.parentPath}/${f.name}`, 'utf8').includes('data-umami'))
     expect(found.map((f) => f.name)).toEqual([])
+  })
+})
+
+describe('track', () => {
+  const event = { name: 'cv-download', data: { language: 'es' } } as const
+
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('passes the name and data to the tracker', () => {
+    const spy = vi.fn()
+    vi.stubGlobal('window', { umami: { track: spy } })
+    track(event)
+    expect(spy.mock.calls).toEqual([['cv-download', { language: 'es' }]])
+  })
+
+  it('does nothing without window (SSR) or without the tracker', () => {
+    expect(typeof window).toBe('undefined')
+    expect(() => track(event)).not.toThrow()
+    vi.stubGlobal('window', {})
+    expect(() => track(event)).not.toThrow()
+  })
+
+  it('swallows a tracker that throws', () => {
+    const spy = vi.fn(() => {
+      throw new Error('boom')
+    })
+    vi.stubGlobal('window', { umami: { track: spy } })
+    expect(() => track(event)).not.toThrow()
+    expect(spy).toHaveBeenCalledOnce()
+  })
+
+  it('handles a rejected promise from the tracker', async () => {
+    const rejected = Promise.reject(new Error('boom'))
+    const handled = vi.spyOn(rejected, 'then')
+    vi.stubGlobal('window', { umami: { track: () => rejected } })
+    expect(() => track(event)).not.toThrow()
+    await new Promise((resolve) => setTimeout(resolve))
+    // Si nadie se suscribiera, vitest además haría fallar la ejecución por el rechazo sin capturar
+    expect(handled).toHaveBeenCalled()
   })
 })
 

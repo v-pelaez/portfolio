@@ -3,6 +3,7 @@ import { headlineCrossIndex } from '../../utils/crossedHeadlines'
 import { ref, watch } from 'vue'
 import CrossedHeading from '../CrossedHeading.vue'
 import { useCopyToClipboard } from '../../composables/useCopyToClipboard'
+import { track } from '../../utils/analytics'
 import type { CvChoice } from '../../utils/cv'
 import ActionIcon from './ActionIcon.vue'
 import ActionLink from './ActionLink.vue'
@@ -27,6 +28,8 @@ function selectEmail() {
 }
 
 async function onCopy() {
+  // Se cuenta el intento: si el portapapeles falla, el email queda seleccionado para copiarlo a mano
+  track({ name: 'contact-email', data: { method: 'copy' } })
   const ok = await copy(props.email)
   if (!ok) selectEmail()
 }
@@ -59,6 +62,7 @@ const actionCls =
     <a
       ref="emailEl"
       :href="`mailto:${email}`"
+      @click="track({ name: 'contact-email', data: { method: 'link' } })"
       class="focus-ring mt-7 block font-display text-[min(5cqi,40px)] leading-[1.1] font-extrabold tracking-[-0.02em] [overflow-wrap:anywhere] text-fg underline decoration-acid decoration-[3px] underline-offset-[0.2em]"
       >{{ email }}</a
     >
@@ -79,9 +83,15 @@ const actionCls =
     </p>
 
     <div class="mt-[clamp(28px,5cqi,56px)] flex flex-wrap gap-x-8 border-t border-line pt-3">
-      <ActionLink v-if="isSet(github)" :href="github" to="reach" external>{{ $t('actions.github') }}</ActionLink>
-      <ActionLink v-if="isSet(linkedin)" :href="linkedin" to="reach" external>{{ $t('actions.linkedin') }}</ActionLink>
-      <ActionLink v-if="cv" :href="cv.href" to="download" download>
+      <ActionLink v-if="isSet(github)" :href="github" to="reach" external :event="{ name: 'contact-github' }">{{ $t('actions.github') }}</ActionLink>
+      <ActionLink v-if="isSet(linkedin)" :href="linkedin" to="reach" external :event="{ name: 'contact-linkedin' }">{{ $t('actions.linkedin') }}</ActionLink>
+      <ActionLink
+        v-if="cv"
+        :href="cv.href"
+        to="download"
+        download
+        :event="{ name: 'cv-download', data: { language: cv.locale } }"
+      >
         {{ cv.fallback ? $t('home.cvOther', { lang: cv.locale.toUpperCase() }) : $t('actions.downloadCv') }}
       </ActionLink>
     </div>
