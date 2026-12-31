@@ -90,7 +90,7 @@
           "opsz" 72,
           "SOFT" 15,
           "WONK" 0;
-        letter-spacing: -0.025em;
+        letter-spacing: 0;
         color: var(--ink-primary);
         line-height: 1.02;
       }
@@ -184,18 +184,8 @@
         padding-bottom: 3px;
         margin-bottom: 6.5px;
         border-bottom: 1px solid var(--rule-subtle);
-        position: relative;
-      }
-
-      /* Short teal stroke over the rule for visual rhythm without clutter */
-      .section-title::after {
-        content: "";
-        position: absolute;
-        left: 0;
-        bottom: -1px;
-        width: 26px;
-        height: 1.5px;
-        background-color: var(--accent-teal);
+        border-image: linear-gradient(to right, var(--accent-teal) 26px, var(--rule-subtle) 26px) 1;
+        position: static;
       }
 
       .profile-summary {

@@ -119,11 +119,23 @@ The actions used by the workflows (`.forgejo/workflows/` and `.github/workflows/
 
 ## Statistics
 
-Visits are counted with a self-hosted [Umami](https://umami.is) (`stats.vpelaez.com`), which sets no cookies. Only page views are sent: no custom events and no performance or error tracking. The script and website id are in `app/config/site.ts`; `nuxt.config.ts` adds the tag to every page of a production build, never in `npm run dev`. It loads with `async`, not `defer`: deferred scripts run in the same ordered queue as the app's modules, so a slow or hanging statistics server would delay the app starting. Three attributes matter:
+Visits are counted with a self-hosted [Umami](https://umami.is) (`stats.vpelaez.com`), which sets no cookies. Page views and the few events below are sent: no personal data and no performance or error tracking. The script and website id are in `app/config/site.ts`; `nuxt.config.ts` adds the tag to every page of a production build, never in `npm run dev`. It loads with `async`, not `defer`: deferred scripts run in the same ordered queue as the app's modules, so a slow or hanging statistics server would delay the app starting. Three attributes matter:
 
 - `data-domains`: the tracker sends nothing from any other hostname, so `npm run preview`, the browser tests or a local copy do not add visits to the real figures.
 - `data-exclude-hash`: Umami counts a view whenever the URL changes, and this site removes and restores the `#section` part of it, which would count one visit several times.
 - `data-exclude-search`: for the same reason, query parameters are ignored: on startup the Nuxt router removes and restores the query string (`?utm_source=...`, `?gclid=...`, etc.), which would otherwise count one visit three times. The accepted tradeoff is that campaign attribution from URL query parameters is lost.
+
+The events measure what shows hiring interest:
+
+| Event | Data | When |
+| --- | --- | --- |
+| `cv-download` | `language`: `en` or `es` (of the PDF) | The CV is downloaded. |
+| `contact-email` | `method`: `link` or `copy` | The email address is clicked, or the copy button is pressed. |
+| `contact-linkedin`, `contact-github` | none | The profile link in the contact section is opened. |
+| `project-demo` | `project`: slug | The live demo, live site or demo video of a project is opened. |
+| `project-github`, `project-api-docs` | `project`: slug | The repository or API documentation of a project is opened, from its card or page. |
+
+Links inside the case study text and in the footer are not counted, nor are middle clicks. Events are sent from code through `app/utils/analytics.ts`, which does nothing without the tracker (as in `npm run dev`) and never lets it break a link or button. Do not use the `data-umami-event` attribute: with it the tracker cancels the click on same-tab links and navigates by itself, which breaks the CV download.
 
 The CSP (Content Security Policy, the header that lists where a page may load from and send to) is set by nginx in the private `vps-infra` repository. It must allow `https://stats.vpelaez.com` in `script-src` and `connect-src`.
 

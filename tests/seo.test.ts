@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { alternateLinks, canonicalUrl, localizedPath, normalizeSiteUrl, ogLocale, pageTitle, type SeoInput } from '../app/utils/seo'
+import {
+  alternateLinks,
+  canonicalUrl,
+  localizedPath,
+  normalizeSiteUrl,
+  ogLocale,
+  pageTitle,
+  PROFILE_KNOWS_ABOUT,
+  profilePageJsonLd,
+  type SeoInput,
+} from '../app/utils/seo'
 
 const base: SeoInput = {
   siteUrl: 'https://example.com/',
@@ -39,5 +49,32 @@ describe('seo helpers', () => {
   it('formats og locale and titles', () => {
     expect(ogLocale('es-ES')).toBe('es_ES')
     expect(pageTitle('Compendium', 'BRAND')).toBe('Compendium — BRAND')
+  })
+
+  it('builds ProfilePage + Person JSON-LD', () => {
+    const ld = profilePageJsonLd({
+      siteUrl: 'https://example.com/',
+      pageUrl: 'https://example.com/es',
+      inLanguage: 'es-ES',
+      name: 'Víctor Peláez',
+      jobTitle: 'Desarrollador Full-Stack TypeScript',
+      knowsAbout: PROFILE_KNOWS_ABOUT,
+      sameAs: ['https://github.com/v-pelaez', 'https://www.linkedin.com/in/v-pelaez/'],
+    })
+    expect(ld).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'ProfilePage',
+      url: 'https://example.com/es',
+      inLanguage: 'es-ES',
+      mainEntity: {
+        '@type': 'Person',
+        '@id': 'https://example.com/#person',
+        name: 'Víctor Peláez',
+        jobTitle: 'Desarrollador Full-Stack TypeScript',
+        url: 'https://example.com/',
+        knowsAbout: [...PROFILE_KNOWS_ABOUT],
+        sameAs: ['https://github.com/v-pelaez', 'https://www.linkedin.com/in/v-pelaez/'],
+      },
+    })
   })
 })

@@ -69,3 +69,44 @@ export function ogImageUrl(siteUrl: string): string {
 export function pageTitle(title: string, brand: string): string {
   return `${title} — ${brand}`
 }
+
+export const PROFILE_KNOWS_ABOUT = [
+  'TypeScript',
+  'Vue.js',
+  'Nuxt',
+  'NestJS',
+  'PostgreSQL',
+  'Prisma',
+  'Docker',
+  'Tailwind CSS',
+] as const
+
+export interface ProfilePageJsonLdInput {
+  readonly siteUrl: string
+  readonly pageUrl: string
+  readonly inLanguage: string
+  readonly name: string
+  readonly jobTitle: string
+  readonly knowsAbout: readonly string[]
+  readonly sameAs: readonly string[]
+}
+
+// Datos estructurados Schema.org (ProfilePage + Person) para la portada localizada
+export function profilePageJsonLd(input: ProfilePageJsonLdInput) {
+  const base = normalizeSiteUrl(input.siteUrl)
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ProfilePage',
+    url: input.pageUrl,
+    inLanguage: input.inLanguage,
+    mainEntity: {
+      '@type': 'Person',
+      '@id': `${base}/#person`,
+      name: input.name,
+      jobTitle: input.jobTitle,
+      url: absoluteUrl(base, '/'),
+      knowsAbout: [...input.knowsAbout],
+      sameAs: [...input.sameAs],
+    },
+  }
+}

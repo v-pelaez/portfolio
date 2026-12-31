@@ -8,6 +8,7 @@ interface PageSeoOptions {
   path: MaybeRefOrGetter<string>
   type?: 'website' | 'article'
   noindex?: boolean
+  jsonLd?: (ctx: { canonical: string; language: string }) => Record<string, unknown>
 }
 
 // Metadatos por ruta e idioma. La URL base sale de site.url (misma fuente que nuxt.config).
@@ -33,7 +34,18 @@ export function usePageSeo(options: PageSeoOptions) {
   const links = computed<SeoLink[]>(() =>
     options.noindex ? [] : [{ rel: 'canonical', href: canonical.value }, ...alternateLinks(input.value)],
   )
-  useHead({ link: links as never })
+  useHead({
+    link: links as never,
+    script: options.jsonLd
+      ? [
+          {
+            key: 'page-jsonld',
+            type: 'application/ld+json',
+            innerHTML: () => JSON.stringify(options.jsonLd!({ canonical: canonical.value, language: language.value })),
+          },
+        ]
+      : undefined,
+  })
 
   useSeoMeta({
     title: options.title,

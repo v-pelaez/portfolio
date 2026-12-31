@@ -20,7 +20,9 @@ const CSP =
 
 // Doble del rastreador: imita lo documentado (atributos data-*, una vista al cargar y otra cuando
 // pushState/replaceState cambian la URL ya normalizada)
-const makeStub = (immediate: boolean) => `(() => {
+type Tracker = 'works' | 'throws' | 'rejects'
+
+const makeStub = (immediate: boolean, tracker: Tracker) => `(() => {
   const script = document.currentScript
   const data = (name) => script.getAttribute('data-' + name)
   const website = data('website-id')
@@ -32,13 +34,21 @@ const makeStub = (immediate: boolean) => `(() => {
     return url.toString()
   }
   let current = normalize(location.href)
-  const send = () => {
+  const send = (event) => {
     if (domains.length && !domains.includes(location.hostname)) return
     fetch(new URL(script.src).origin + '/api/send', {
       method: 'POST',
+      keepalive: true,
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ type: 'event', payload: { website, hostname: location.hostname, url: current } }),
+      body: JSON.stringify({ type: 'event', payload: { website, hostname: location.hostname, url: current, ...event } }),
     })
+  }
+  window.umami = {
+    track: (name, data) => {
+      if ('${tracker}' === 'throws') throw new Error('tracker failure')
+      if ('${tracker}' === 'rejects') return Promise.reject(new Error('tracker failure'))
+      send({ name, data })
+    },
   }
   for (const method of ['pushState', 'replaceState']) {
     const original = history[method]
@@ -53,7 +63,7 @@ const makeStub = (immediate: boolean) => `(() => {
   }
   if (${immediate}) send()
   else if (document.readyState === 'complete') send()
-  else addEventListener('load', send)
+  else addEventListener('load', () => send())
 })()`
 
 const cors = {
@@ -82,10 +92,11 @@ afterAll(async () => {
   server?.close()
 })
 
-async function visit({ scriptFails = false, scriptHangs = false, scriptImmediate = false } = {}) {
+async function visit({ scriptFails = false, scriptHangs = false, scriptImmediate = false, tracker = 'works' as Tracker } = {}) {
   const context = (open = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' }))
   const scripts: string[] = []
   const views: { website: string; hostname: string; url: string }[] = []
+  const events: { name: string; data?: Record<string, string> }[] = []
   const external: string[] = []
   const problems: string[] = []
   // Peticiones del rastreador que se dejan sin respuesta: la prueba las corta al acabar
@@ -112,11 +123,13 @@ async function visit({ scriptFails = false, scriptHangs = false, scriptImmediate
       scripts.push(request.url())
       if (scriptFails) return route.abort()
       if (scriptHangs) return void hung.push(route)
-      return route.fulfill({ status: 200, contentType: 'application/javascript', headers: cors, body: makeStub(scriptImmediate) })
+      return route.fulfill({ status: 200, contentType: 'application/javascript', headers: cors, body: makeStub(scriptImmediate, tracker) })
     }
     if (pathname === '/api/send') {
       if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
-      views.push((request.postDataJSON() as { payload: (typeof views)[number] }).payload)
+      const { payload } = request.postDataJSON() as { payload: (typeof views)[number] & { name?: string; data?: Record<string, string> } }
+      if (payload.name) events.push({ name: payload.name, ...(payload.data && { data: payload.data }) })
+      else views.push(payload)
       return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '{}' })
     }
     external.push(request.url())
@@ -131,7 +144,7 @@ async function visit({ scriptFails = false, scriptHangs = false, scriptImmediate
   page.on('console', (message) => {
     if (/Content Security Policy|CSP violation/i.test(message.text())) problems.push(message.text())
   })
-  return { page, scripts, views, external, problems, hung }
+  return { page, scripts, views, events, external, problems, hung }
 }
 
 // Espera a que la app termine y deja un margen para que llegue cualquier envío de más
@@ -238,5 +251,118 @@ describe('statistics tracker', () => {
     expect(hung).toHaveLength(1)
     expect(problems).toEqual([])
     await hung[0]!.abort()
+  })
+})
+
+// Pulsa un enlace o botón y devuelve si la app canceló la acción por defecto. La prueba la cancela después, para
+// no salir a la red ni abrir el programa de correo (salvo en las descargas y la navegación interna)
+async function press(page: Page, selector: string, { follow = false } = {}) {
+  await page.evaluate((keep) => {
+    window.addEventListener(
+      'click',
+      (event) => {
+        document.body.dataset.prevented = String(event.defaultPrevented)
+        if (!keep) event.preventDefault()
+      },
+      { once: true },
+    )
+  }, follow)
+  await page.locator(selector).first().click()
+  return page.evaluate(() => document.body.dataset.prevented === 'true')
+}
+
+async function downloadCv(page: Page, selector: string) {
+  const download = page.waitForEvent('download')
+  expect(await press(page, selector, { follow: true })).toBe(false)
+  return (await download).suggestedFilename()
+}
+
+const gearflow = projects.find((p) => p.links.apiDocs)!
+const card = (href: string) => `#work a[href="${href}"]`
+
+describe('statistics events', () => {
+  it.each([
+    ['/', 'en'],
+    ['/es', 'es'],
+  ])('%s counts CV downloads from the hero and the contact section, and they download', async (path, language) => {
+    const { page, events, problems } = await visit()
+    await page.goto(`${SITE}${path}`)
+    await settle(page)
+    const file = `victor-pelaez-fullstack-${language}.pdf`
+    for (const section of ['#top', '#contact']) {
+      expect(await downloadCv(page, `${section} a[download]`)).toBe(file)
+    }
+    await settle(page)
+    expect(events).toEqual([
+      { name: 'cv-download', data: { language } },
+      { name: 'cv-download', data: { language } },
+    ])
+    expect(problems).toEqual([])
+  })
+
+  it('counts email, copy, LinkedIn and GitHub in the contact section', async () => {
+    const { page, events, problems } = await visit()
+    await page.goto(`${SITE}/`)
+    await settle(page)
+    for (const selector of [
+      `#contact a[href="mailto:${site.email}"]`,
+      '#contact button',
+      `#contact a[href="${site.linkedin}"]`,
+      `#contact a[href="${site.github}"]`,
+    ]) {
+      expect(await press(page, selector)).toBe(false)
+    }
+    await settle(page)
+    expect(events).toEqual([
+      { name: 'contact-email', data: { method: 'link' } },
+      { name: 'contact-email', data: { method: 'copy' } },
+      { name: 'contact-linkedin' },
+      { name: 'contact-github' },
+    ])
+    expect(problems).toEqual([])
+  })
+
+  it.each([
+    ['card', '/', '#work'],
+    ['page', `/projects/${gearflow.slug}`, 'main'],
+  ])('counts demo, API docs and GitHub with the project from the project %s', async (_, path, scope) => {
+    const { page, events, problems } = await visit()
+    await page.goto(`${SITE}${path}`)
+    await settle(page)
+    const { live, apiDocs, github } = gearflow.links
+    for (const href of [live, apiDocs, github]) {
+      expect(await press(page, `${scope} a[href="${href}"]`)).toBe(false)
+    }
+    await settle(page)
+    const data = { project: gearflow.slug }
+    expect(events).toEqual([
+      { name: 'project-demo', data },
+      { name: 'project-api-docs', data },
+      { name: 'project-github', data },
+    ])
+    expect(problems).toEqual([])
+  })
+
+  it.each([
+    ['is missing', { scriptFails: true }],
+    ['throws', { tracker: 'throws' as const }],
+    ['rejects', { tracker: 'rejects' as const }],
+  ])('links and buttons still work when the tracker %s', async (_, options) => {
+    const { page, events, problems } = await visit(options)
+    await page.goto(`${SITE}/`)
+    await settle(page)
+    expect(await downloadCv(page, '#top a[download]')).toBe('victor-pelaez-fullstack-en.pdf')
+    expect(await press(page, `#contact a[href="mailto:${site.email}"]`)).toBe(false)
+    expect(await press(page, '#contact button')).toBe(false)
+    // El botón responde: copiado o, sin permiso de portapapeles, el aviso de fallo
+    await expect.poll(() => page.locator('#contact [data-testid="status"]').textContent()).not.toBe('')
+    const popup = page.waitForEvent('popup')
+    await page.locator(card(gearflow.links.github!)).click()
+    await (await popup).close()
+    await page.locator(`main a[href="/projects/${slug}"]`).first().click()
+    await page.waitForURL(`${SITE}/projects/${slug}`)
+    await settle(page)
+    expect(events).toEqual([])
+    expect(problems).toEqual([])
   })
 })

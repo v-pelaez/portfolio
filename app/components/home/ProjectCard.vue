@@ -80,14 +80,32 @@ const tilt = computed(() => ['-3deg', '2deg', '-2deg', '3deg'][props.index % 4])
       <RichText block class="max-w-[44ch]" :text="project.summary[locale]" />
       <div class="mt-2 flex flex-wrap gap-x-7 gap-y-0.5">
         <ActionLink :route="caseHref">{{ $t('actions.caseStudy') }}</ActionLink>
-        <ActionLink v-if="demoHref" :route="demoHref">{{ $t('actions.watchDemo') }}</ActionLink>
-        <ActionLink v-if="project.links.live" :href="project.links.live" to="reach" external>{{
+        <ActionLink v-if="demoHref" :route="demoHref" :event="{ name: 'project-demo', data: { project: project.slug } }">{{ $t('actions.watchDemo') }}</ActionLink>
+        <ActionLink
+          v-if="project.links.live"
+          :href="project.links.live"
+          to="reach"
+          external
+          :event="{ name: 'project-demo', data: { project: project.slug } }"
+          >{{
           project.deployment === 'DEMO' ? $t('actions.liveDemo') : $t('actions.liveSite')
         }}</ActionLink>
-        <ActionLink v-if="project.links.apiDocs" :href="project.links.apiDocs" to="reach" external>{{
+        <ActionLink
+          v-if="project.links.apiDocs"
+          :href="project.links.apiDocs"
+          to="reach"
+          external
+          :event="{ name: 'project-api-docs', data: { project: project.slug } }"
+          >{{
           $t('actions.apiDocs')
         }}</ActionLink>
-        <ActionLink v-if="project.links.github" :href="project.links.github" to="reach" external>{{
+        <ActionLink
+          v-if="project.links.github"
+          :href="project.links.github"
+          to="reach"
+          external
+          :event="{ name: 'project-github', data: { project: project.slug } }"
+          >{{
           $t('actions.github')
         }}</ActionLink>
       </div>

@@ -42,7 +42,8 @@ export default defineNuxtConfig({
     },
   },
 
-  // Estadísticas sin cookies (Umami), solo páginas vistas y solo en el build de producción, nunca en `nuxt dev`.
+  // Estadísticas sin cookies (Umami): páginas vistas y eventos de interés (app/utils/analytics.ts), solo en el build
+  // de producción, nunca en `nuxt dev`.
   // En la config y no con useHead: 404.html y 200.html se generan sin ejecutar ningún componente.
   $production: {
     app: {
